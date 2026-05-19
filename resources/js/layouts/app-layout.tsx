@@ -1,16 +1,20 @@
+import { useEffect } from 'react';
+import { Toaster } from 'sonner';
 import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
-import type { BreadcrumbItem } from '@/types';
+import type { AppLayoutProps } from '@/types';
 
-export default function AppLayout({
-    breadcrumbs = [],
-    children,
-}: {
-    breadcrumbs?: BreadcrumbItem[];
-    children: React.ReactNode;
-}) {
+export default ({ children, breadcrumbs, ...props }: AppLayoutProps) => {
+    useEffect(() => {
+        // Forzar light mode en el tenant
+        document.documentElement.classList.remove('dark');
+        document.documentElement.style.colorScheme = 'light';
+        localStorage.setItem('appearance', 'light');
+    }, []);
+
     return (
-        <AppLayoutTemplate breadcrumbs={breadcrumbs}>
+        <AppLayoutTemplate breadcrumbs={breadcrumbs} {...props}>
             {children}
+            <Toaster richColors position="top-right" />
         </AppLayoutTemplate>
     );
 }
