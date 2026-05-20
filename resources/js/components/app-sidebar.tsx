@@ -9,7 +9,9 @@ import {
     UserCog,
     Settings,
     BarChart3,
-    Wallet
+    PackagePlus,
+    PackageMinus,
+    FlaskConical,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -24,35 +26,48 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import type { NavItem, User } from '@/types';
 
 
 export function AppSidebar() {
 
-    const { auth } = usePage().props as { auth: { user: { role?: string } | null } };
-    const role = auth?.user?.role;
-    const isAdmin = role === 'employee' || role === 'admin' || role === 'super_admin';
+    const { auth } = usePage().props as {
+        auth: { user: User | null }
+    }
+    const role = auth?.user?.role
 
-    const coreNavItems: NavItem[] = [
-        ...(isAdmin ? [
-            { title: 'Dashboard', href: '/', icon: LayoutGrid },
-            { title: 'Categorias', href: '/categories', icon: Tag },
-            { title: 'Productos', href: '/products', icon: Package },
-            { title: 'Inventario', href: '/inventory', icon: Archive },
-            { title: 'Historial ventas', href: '/sales', icon: ClipboardList },
+    const isSuperAdmin = role === 'super_admin'
+    const isAdmin = role === 'admin' || isSuperAdmin
+    const isEmployee = role === 'employee' || isAdmin  // employee ve menos que admin
+
+    const operationsItems: NavItem[] = [
+        { title: 'Dashboard', href: '/', icon: LayoutGrid },
+
+        ...(isEmployee ? [
+            { title: 'Nueva salida', href: '/departures/create', icon: ScanBarcode },
+            { title: 'Ingresos', href: '/entries', icon: PackagePlus },
+            { title: 'Salidas', href: '/departures', icon: PackageMinus },
+            { title: 'Movimientos', href: '/stock-movements', icon: ClipboardList },
         ] : []),
-        { title: 'Ventas', href: '/sales/create', icon: ScanBarcode },
     ];
 
-    const secondaryNavItems: NavItem[] = [
+    const inventoryItems: NavItem[] = [
+        ...(isAdmin ? [
+            { title: 'Laboratorios', href: '/laboratories', icon: FlaskConical },
+            { title: 'Categorías', href: '/categories', icon: Tag },
+            { title: 'Productos', href: '/products', icon: Package },
+            { title: 'Lotes', href: '/batches', icon: Archive },
+        ] : []),
+    ];
+
+    const administrationItems: NavItem[] = [
         ...(isAdmin ? [
             { title: 'Reportes', href: '/reports', icon: BarChart3 },
             { title: 'Usuarios', href: '/users', icon: UserCog },
-            { title: 'ConfiguraciĆ³n', href: '/settings', icon: Settings },
-            { title: 'Cierre de caja', href: '/cash-register', icon: Wallet },
+        ] : []),
 
-            // { title: 'Clientes', href: '/customers', icon: Users },
-            // { title: 'Proveedores', href: '/suppliers', icon: Building2 },
+        ...(isSuperAdmin ? [
+            { title: 'Configuración', href: '/settings', icon: Settings },
         ] : []),
     ];
 
@@ -71,8 +86,9 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={coreNavItems} label="POS" />
-                <NavMain items={secondaryNavItems} label="AdministraciĆ³n" />
+                <NavMain items={operationsItems} label="Operaciones" />
+                <NavMain items={inventoryItems} label="Inventario" />
+                <NavMain items={administrationItems} label="Administración" />
             </SidebarContent>
 
             <SidebarFooter>

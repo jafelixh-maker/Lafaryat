@@ -2,6 +2,7 @@ export type * from './auth';
 export type * from './navigation';
 export type * from './ui';
 
+import type { User } from './auth';
 // ─── Paginación Laravel ───────────────────────────────────────────────────────
 
 export interface PaginatedData<T> {
@@ -13,22 +14,6 @@ export interface PaginatedData<T> {
     from: number;
     to: number;
     links: { url: string | null; label: string; active: boolean }[];
-}
-
-// ─── Usuario ──────────────────────────────────────────────────────────────────
-
-export interface Role {
-    id: number;
-    name: 'super_admin' | 'admin' | 'employee';
-}
-
-export interface User {
-    id: number;
-    name: string;
-    email: string;
-    roles: Role[];
-    created_at: string;
-    updated_at: string;
 }
 
 // ─── Categoría ────────────────────────────────────────────────────────────────
