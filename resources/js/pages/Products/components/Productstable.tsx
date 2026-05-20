@@ -2,6 +2,8 @@ import { useForm } from '@inertiajs/react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal, Pencil, Trash2, AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { DataTable } from '@/components/DataTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -12,8 +14,6 @@ import {
     Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
 } from '@/components/ui/tooltip'
 import type { Product } from '@/types'
-import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { DataTable } from '@/components/DataTable'
 
 interface Props {
     products: Product[]
