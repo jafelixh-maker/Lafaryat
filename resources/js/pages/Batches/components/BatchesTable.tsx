@@ -1,23 +1,18 @@
 import { useForm } from '@inertiajs/react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal, Pencil, Ban } from 'lucide-react'
+import { Ban } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { DataTable } from '@/components/DataTable'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
-import {
-    DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-    DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import type { Batch } from '@/types'
 
 interface Props {
     batches: Batch[]
-    onEdit: (batch: Batch) => void
 }
 
-export function BatchesTable({ batches, onEdit }: Props) {
+export function BatchesTable({ batches }: Props) {
     const [recalling, setRecalling] = useState<Batch | null>(null)
     const { patch, processing } = useForm()
 
@@ -31,7 +26,7 @@ export function BatchesTable({ batches, onEdit }: Props) {
         })
     }
 
-    function getDaysLabel(expirationDate: string) {
+    function getDaysInfo(expirationDate: string) {
         const days = Math.ceil(
             (new Date(expirationDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
         )
@@ -48,7 +43,7 @@ export function BatchesTable({ batches, onEdit }: Props) {
             return { label: `Vence en ${days}d`, color: 'text-amber-500' }
         }
 
-        return { label: `Vence en ${days}d`, color: 'text-gray-500' }
+        return { label: `Vence en ${days}d`, color: 'text-gray-400' }
     }
 
     const columns: ColumnDef<Batch>[] = [
@@ -75,7 +70,7 @@ export function BatchesTable({ batches, onEdit }: Props) {
             accessorKey: 'expiration_date',
             header: 'Vencimiento',
             cell: ({ row }) => {
-                const { label, color } = getDaysLabel(row.original.expiration_date)
+                const { label, color } = getDaysInfo(row.original.expiration_date)
 
                 return (
                     <div>
@@ -104,7 +99,8 @@ export function BatchesTable({ batches, onEdit }: Props) {
                         <span className="text-xs text-gray-400 ml-1">/ {b.initial_quantity}</span>
                         <div className="w-20 h-1.5 bg-gray-200 rounded-full mt-1">
                             <div
-                                className={`h-1.5 rounded-full ${pct > 50 ? 'bg-green-500' : pct > 20 ? 'bg-amber-500' : 'bg-red-500'}`}
+                                className={`h-1.5 rounded-full transition-all ${pct > 50 ? 'bg-green-500' : pct > 20 ? 'bg-amber-500' : 'bg-red-500'
+                                    }`}
                                 style={{ width: `${pct}%` }}
                             />
                         </div>
@@ -121,35 +117,20 @@ export function BatchesTable({ batches, onEdit }: Props) {
             id: 'actions',
             header: '',
             cell: ({ row }) => {
-                const b = row.original
-                const canRecall = b.status === 'active'
+                if (row.original.status !== 'active') {
+                    return null
+                }
 
                 return (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => onEdit(b)}>
-                                <Pencil className="h-4 w-4 mr-2" />
-                                Editar
-                            </DropdownMenuItem>
-                            {canRecall && (
-                                <>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem
-                                        onClick={() => setRecalling(b)}
-                                        className="text-orange-600 focus:text-orange-600"
-                                    >
-                                        <Ban className="h-4 w-4 mr-2" />
-                                        Marcar como retirado
-                                    </DropdownMenuItem>
-                                </>
-                            )}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 text-orange-600 hover:text-orange-700 hover:bg-orange-50 text-xs gap-1.5"
+                        onClick={() => setRecalling(row.original)}
+                    >
+                        <Ban className="h-3.5 w-3.5" />
+                        Retirar
+                    </Button>
                 )
             },
         },
@@ -160,7 +141,7 @@ export function BatchesTable({ batches, onEdit }: Props) {
             <DataTable
                 columns={columns}
                 data={batches}
-                emptyMessage="No hay lotes registrados."
+                emptyMessage="No hay lotes registrados. Se crean automáticamente al confirmar ingresos."
             />
             <ConfirmDialog
                 open={!!recalling}
