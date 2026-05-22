@@ -36,6 +36,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('batches/{batch}/recall', [BatchController::class, 'recall'])
         ->name('batches.recall');
 
+    Route::get('entries/create', function () {
+        return Inertia::render('Entries/create', [
+            'laboratories' => \App\Models\Laboratory::active()
+                ->select('id', 'name')->orderBy('name')->get(),
+        ]);
+    })->name('entries.create');
+
     Route::resource('entries', EntryController::class)
         ->only(['index', 'show', 'store']);
 

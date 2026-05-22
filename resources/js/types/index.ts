@@ -72,6 +72,7 @@ export interface Product {
     category?: Category;
     laboratory?: Laboratory;
     batches?: Batch[];
+    active_batches?: Batch[];
     created_at: string;
     updated_at: string;
 }
