@@ -58,6 +58,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('entries/{entry}/cancel', [EntryController::class, 'cancel'])
         ->name('entries.cancel');
 
+    Route::get('departures/create', function () {
+        return Inertia::render('Departures/create', [
+            'categories' => \App\Models\Category::active()
+                ->select('id', 'name')
+                ->orderBy('name')
+                ->get(),
+        ]);
+    })->name('departures.create');
+
     Route::resource('departures', DepartureController::class)
         ->only(['index', 'show', 'store']);
 

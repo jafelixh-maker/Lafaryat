@@ -20,14 +20,14 @@ class DepartureController extends Controller
 
         $departures = Departure::with(['user'])
             ->withCount('details')
-            ->when($request->search, fn ($q) => $q
+            ->when($request->search, fn($q) => $q
                 ->where('departure_number', 'like', "%{$request->search}%")
                 ->orWhere('customer_name', 'like', "%{$request->search}%")
                 ->orWhere('customer_document', 'like', "%{$request->search}%"))
-            ->when($request->departure_type, fn ($q) => $q->where('departure_type', $request->departure_type))
-            ->when($request->status, fn ($q) => $q->where('status', $request->status))
-            ->when($request->date_from, fn ($q) => $q->whereDate('departure_date', '>=', $request->date_from))
-            ->when($request->date_to, fn ($q) => $q->whereDate('departure_date', '<=', $request->date_to))
+            ->when($request->departure_type, fn($q) => $q->where('departure_type', $request->departure_type))
+            ->when($request->status, fn($q) => $q->where('status', $request->status))
+            ->when($request->date_from, fn($q) => $q->whereDate('departure_date', '>=', $request->date_from))
+            ->when($request->date_to, fn($q) => $q->whereDate('departure_date', '<=', $request->date_to))
             ->latest('departure_date')
             ->paginate(15)
             ->withQueryString();
@@ -44,11 +44,11 @@ class DepartureController extends Controller
 
         $departure->load([
             'user',
-            'details.product.laboratory',
+            'details.product.category',
             'details.batch',
         ]);
 
-        return Inertia::render('Departures/Show', [
+        return Inertia::render('Departures/show', [
             'departure' => $departure,
         ]);
     }
@@ -62,9 +62,10 @@ class DepartureController extends Controller
         $departure = $this->service->create($request->validated());
 
         return redirect()
-            ->route('departures.show', $departure)
+            ->route('departures.show', $departure->id)
             ->with('success', "Salida {$departure->departure_number} creada correctamente.");
     }
+
 
     /**
      * Confirma la salida: descuenta stock de lotes y genera movimientos.
