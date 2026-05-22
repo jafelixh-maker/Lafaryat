@@ -39,7 +39,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('entries/create', function () {
         return Inertia::render('Entries/create', [
             'laboratories' => \App\Models\Laboratory::active()
-                ->select('id', 'name')->orderBy('name')->get(),
+                ->select('id', 'name')
+                ->orderBy('name')
+                ->get(),
+            'categories' => \App\Models\Category::active()
+                ->select('id', 'name')
+                ->orderBy('name')
+                ->get(),
         ]);
     })->name('entries.create');
 

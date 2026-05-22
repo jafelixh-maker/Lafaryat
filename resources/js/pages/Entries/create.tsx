@@ -16,6 +16,7 @@ import type { SelectOption, PageProps, Product } from '@/types'
 
 interface Props extends PageProps {
     laboratories: SelectOption[]
+    categories: SelectOption[]
 }
 
 interface DetailRow {
@@ -24,7 +25,6 @@ interface DetailRow {
     product_sku: string | null
     batch_number: string
     expiration_date: string
-    manufacturing_date: string
     quantity: number
     unit_price: number
 }
@@ -37,8 +37,8 @@ const DOC_TYPES = [
     { value: 'otro', label: 'Otro' },
 ]
 
-export default function EntryCreate({ laboratories }: Props) {
-    // ── Cabecera ──────────────────────────────────────────────────
+export default function EntryCreate({ laboratories, categories }: Props) {
+    // ── Cabecera ───────────────────────────────────────────────────────────
     const [form, setForm] = useState({
         laboratory_id: '',
         document_type: '',
@@ -47,47 +47,54 @@ export default function EntryCreate({ laboratories }: Props) {
         notes: '',
     })
 
-    // ── Buscador inline ───────────────────────────────────────────
+    // ── Buscador ───────────────────────────────────────────────────────────
     const [query, setQuery] = useState('')
     const [searchResults, setSearchResults] = useState<Product[]>([])
     const [searching, setSearching] = useState(false)
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+    const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null)
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-    // ── Campos del medicamento a agregar ──────────────────────────
+    // ── Campos del medicamento a agregar ───────────────────────────────────
     const [addForm, setAddForm] = useState({
         batch_number: '',
         expiration_date: '',
-        manufacturing_date: '',
         quantity: 1,
         unit_price: 0,
     })
 
-    // ── Detalle acumulado ─────────────────────────────────────────
+    // ── Detalle acumulado ──────────────────────────────────────────────────
     const [details, setDetails] = useState<DetailRow[]>([])
     const [errors, setErrors] = useState<Record<string, string>>({})
     const [processing, setProcessing] = useState(false)
 
-    // ── Búsqueda con debounce ─────────────────────────────────────
-    function handleQueryChange(value: string) {
-        setQuery(value)
-        setSelectedProduct(null)
+    // ── Búsqueda ───────────────────────────────────────────────────────────
+    function doSearch(value: string, categoryId: number | null) {
+        if (debounceRef.current) {
+            clearTimeout(debounceRef.current)
+        }
 
-        if (value.trim().length < 2) {
+        if (value.trim().length < 2 && categoryId === null) {
             setSearchResults([])
 
             return
-        }
-
-        if (debounceRef.current) {
-            clearTimeout(debounceRef.current)
         }
 
         debounceRef.current = setTimeout(async () => {
             setSearching(true)
 
             try {
-                const res = await fetch(`/products/search?q=${encodeURIComponent(value)}`)
+                const params = new URLSearchParams()
+
+                if (value.trim().length >= 2) {
+                    params.set('q', value)
+                }
+
+                if (categoryId !== null) {
+                    params.set('category_id', categoryId.toString())
+                }
+
+                const res = await fetch(`/products/search?${params.toString()}`)
                 const data = await res.json()
                 setSearchResults(data)
             } catch {
@@ -98,6 +105,24 @@ export default function EntryCreate({ laboratories }: Props) {
         }, 300)
     }
 
+    function handleQueryChange(value: string) {
+        setQuery(value)
+        setSelectedProduct(null)
+
+        if (value.trim().length < 2 && activeCategoryId === null) {
+            setSearchResults([])
+
+            return
+        }
+
+        doSearch(value, activeCategoryId)
+    }
+
+    function handleCategoryFilter(categoryId: number | null) {
+        setActiveCategoryId(categoryId)
+        doSearch(query, categoryId)
+    }
+
     function handleSelectProduct(product: Product) {
         setSelectedProduct(product)
         setQuery(product.name)
@@ -105,55 +130,55 @@ export default function EntryCreate({ laboratories }: Props) {
         setAddForm({
             batch_number: '',
             expiration_date: '',
-            manufacturing_date: '',
             quantity: 1,
-            unit_price: parseFloat(product.purchase_price),
+            unit_price: parseFloat(product.purchase_price) || 0,
         })
+        setErrors({})
     }
 
+    // ── Agregar al detalle ─────────────────────────────────────────────────
     function handleAddDetail() {
-        if (!selectedProduct) {
-            setErrors({ product: 'Selecciona un producto de la lista.' })
+        const newErrors: Record<string, string> = {}
 
-            return
+        if (!selectedProduct) {
+            newErrors.product = 'Selecciona un producto de la lista.'
         }
 
         if (!addForm.batch_number.trim()) {
-            setErrors({ batch_number: 'El número de lote es obligatorio.' })
-
-            return
+            newErrors.batch_number = 'El número de lote es obligatorio.'
         }
 
         if (!addForm.expiration_date) {
-            setErrors({ expiration_date: 'La fecha de vencimiento es obligatoria.' })
+            newErrors.expiration_date = 'La fecha de vencimiento es obligatoria.'
+        }
+
+        if (!addForm.quantity || addForm.quantity < 1) {
+            newErrors.quantity = 'La cantidad debe ser al menos 1.'
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors)
 
             return
         }
 
-        if (addForm.quantity < 1) {
-            setErrors({ quantity: 'La cantidad debe ser al menos 1.' })
+        setDetails((prev) => [
+            ...prev,
+            {
+                product_id: selectedProduct!.id,
+                product_name: selectedProduct!.name,
+                product_sku: selectedProduct!.sku,
+                batch_number: addForm.batch_number.trim(),
+                expiration_date: addForm.expiration_date,
+                quantity: addForm.quantity,
+                unit_price: addForm.unit_price,
+            },
+        ])
 
-            return
-        }
-
-        setDetails((prev) => [...prev, {
-            product_id: selectedProduct.id,
-            product_name: selectedProduct.name,
-            product_sku: selectedProduct.sku,
-            batch_number: addForm.batch_number,
-            expiration_date: addForm.expiration_date,
-            manufacturing_date: addForm.manufacturing_date,
-            quantity: addForm.quantity,
-            unit_price: addForm.unit_price,
-        }])
-
-        // Reset del buscador y campos
+        // Reset buscador y campos
         setQuery('')
         setSelectedProduct(null)
-        setAddForm({
-            batch_number: '', expiration_date: '',
-            manufacturing_date: '', quantity: 1, unit_price: 0,
-        })
+        setAddForm({ batch_number: '', expiration_date: '', quantity: 1, unit_price: 0 })
         setErrors({})
     }
 
@@ -161,40 +186,53 @@ export default function EntryCreate({ laboratories }: Props) {
         setDetails((prev) => prev.filter((_, i) => i !== index))
     }
 
-    function updateDetailQty(index: number, qty: number) {
+    function updateDetailQty(index: number, value: string) {
+        const qty = parseInt(value)
+
+        if (isNaN(qty) || qty < 1) {
+            return
+        }
+
         setDetails((prev) =>
             prev.map((d, i) => i === index ? { ...d, quantity: qty } : d)
         )
     }
 
+    // ── Totales ────────────────────────────────────────────────────────────
     const totalItems = details.length
     const totalQuantity = details.reduce((sum, d) => sum + d.quantity, 0)
     const totalAmount = details.reduce((sum, d) => sum + d.quantity * d.unit_price, 0)
 
+    // ── Submit ─────────────────────────────────────────────────────────────
     function handleSubmit() {
-        setErrors({})
+        const newErrors: Record<string, string> = {}
 
         if (!form.laboratory_id) {
-            setErrors({ laboratory_id: 'Selecciona un laboratorio.' })
-
-            return
+            newErrors.laboratory_id = 'Selecciona un laboratorio.'
         }
 
         if (details.length === 0) {
-            setErrors({ details: 'Agrega al menos un medicamento.' })
+            newErrors.details = 'Agrega al menos un medicamento.'
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+            setErrors(newErrors)
 
             return
         }
 
         setProcessing(true)
         router.post('/entries', {
-            ...form,
+            laboratory_id: form.laboratory_id,
+            invoice_number: form.invoice_number || null,
+            entry_date: form.entry_date,
+            notes: form.notes || null,
             details: details.map((d) => ({
                 product_id: d.product_id,
                 batch_id: null,
                 batch_number: d.batch_number,
                 expiration_date: d.expiration_date,
-                manufacturing_date: d.manufacturing_date || null,
+                manufacturing_date: null,
                 quantity: d.quantity,
                 unit_price: d.unit_price,
             })),
@@ -212,25 +250,19 @@ export default function EntryCreate({ laboratories }: Props) {
 
             <div className="flex flex-col gap-0 p-6">
 
-                {/* ── Título ──────────────────────────────────────── */}
+                {/* Título */}
                 <div className="flex items-center gap-3 mb-6">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => router.get('/entries')}
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => router.get('/entries')}>
                         <ArrowLeft className="h-4 w-4" />
                     </Button>
-                    <div>
-                        <h1 className="text-xl font-bold text-gray-900">
-                            Entrada de Medicamentos al Almacén
-                        </h1>
-                    </div>
+                    <h1 className="text-xl font-bold text-gray-900">
+                        Entrada de Medicamentos al Almacén
+                    </h1>
                 </div>
 
-                <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
+                <div className="border rounded-lg overflow-visible bg-white shadow-sm">
 
-                    {/* ── Sección 1: Datos del ingreso ─────────────── */}
+                    {/* ── Sección 1: Datos del ingreso ──────────────────── */}
                     <div className="p-4 border-b bg-gray-50">
                         <div className="grid grid-cols-3 gap-4">
                             <div className="space-y-1.5">
@@ -244,7 +276,8 @@ export default function EntryCreate({ laboratories }: Props) {
 
                             <div className="space-y-1.5">
                                 <Label>
-                                    Laboratorio / Proveedor <span className="text-red-500">*</span>
+                                    Laboratorio / Proveedor{' '}
+                                    <span className="text-red-500">*</span>
                                 </Label>
                                 <Select
                                     value={form.laboratory_id}
@@ -307,73 +340,103 @@ export default function EntryCreate({ laboratories }: Props) {
                         </div>
                     </div>
 
-                    {/* ── Sección 2: Agregar medicamento ───────────── */}
+                    {/* ── Sección 2: Agregar medicamento ────────────────── */}
                     <div className="p-4 border-b">
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
                             Agregar Medicamento
                         </p>
 
                         {/* Buscador */}
-                        <div className="flex gap-3 mb-3">
-                            <div className="relative flex-1">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                                <Input
-                                    className="pl-9"
-                                    placeholder="Código o nombre del medicamento..."
-                                    value={query}
-                                    onChange={(e) => handleQueryChange(e.target.value)}
-                                />
-                                {/* Dropdown de resultados */}
-                                {searchResults.length > 0 && (
-                                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg max-h-48 overflow-y-auto">
-                                        {searchResults.map((p) => (
-                                            <button
-                                                key={p.id}
-                                                type="button"
-                                                onClick={() => handleSelectProduct(p)}
-                                                className="w-full flex items-center justify-between px-3 py-2 hover:bg-gray-50 text-left text-sm"
-                                            >
-                                                <div>
-                                                    <span className="font-medium text-gray-900">{p.name}</span>
-                                                    {p.sku && (
-                                                        <span className="text-gray-400 ml-2 text-xs">{p.sku}</span>
-                                                    )}
-                                                </div>
-                                                <Badge variant="secondary" className="text-xs ml-2 shrink-0">
-                                                    Stock: {p.current_stock}
-                                                </Badge>
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                                {searching && (
-                                    <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg px-3 py-2 text-sm text-gray-400">
-                                        Buscando...
-                                    </div>
-                                )}
-                            </div>
+                        <div className="relative mb-2">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                            <Input
+                                className="pl-9"
+                                placeholder="Código o nombre del medicamento..."
+                                value={query}
+                                onChange={(e) => handleQueryChange(e.target.value)}
+                            />
+
+                            {/* Dropdown resultados */}
+                            {(searchResults.length > 0 || searching) && (
+                                <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border rounded-lg shadow-lg max-h-52 overflow-y-auto">
+                                    {searching && (
+                                        <p className="px-3 py-2 text-sm text-gray-400">Buscando...</p>
+                                    )}
+                                    {!searching && searchResults.map((p) => (
+                                        <button
+                                            key={p.id}
+                                            type="button"
+                                            onClick={() => handleSelectProduct(p)}
+                                            className="w-full flex items-center justify-between px-3 py-2 hover:bg-gray-50 text-left text-sm border-b last:border-0"
+                                        >
+                                            <div>
+                                                <span className="font-medium text-gray-900">
+                                                    {p.name}
+                                                </span>
+                                                {p.sku && (
+                                                    <span className="text-gray-400 ml-2 text-xs">
+                                                        {p.sku}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <Badge variant="secondary" className="text-xs ml-2 shrink-0">
+                                                Stock: {p.current_stock}
+                                            </Badge>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Badges de categorías */}
+                        <div className="flex flex-wrap gap-1.5 mb-3">
+                            <button
+                                type="button"
+                                onClick={() => handleCategoryFilter(null)}
+                                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${activeCategoryId === null
+                                    ? 'bg-gray-900 text-white'
+                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                    }`}
+                            >
+                                Todos
+                            </button>
+                            {categories.map((c) => (
+                                <button
+                                    key={c.id}
+                                    type="button"
+                                    onClick={() => handleCategoryFilter(
+                                        activeCategoryId === c.id ? null : c.id
+                                    )}
+                                    className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${activeCategoryId === c.id
+                                        ? 'bg-blue-600 text-white'
+                                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                        }`}
+                                >
+                                    {c.name}
+                                </button>
+                            ))}
                         </div>
 
                         {errors.product && (
                             <p className="text-xs text-red-600 mb-2">{errors.product}</p>
                         )}
 
-                        {/* Campos del lote — solo si hay producto seleccionado */}
+                        {/* Panel de lote — solo si hay producto seleccionado */}
                         {selectedProduct && (
                             <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 space-y-3">
                                 <div className="flex items-center gap-2">
-                                    <PackagePlus className="h-4 w-4 text-blue-600" />
+                                    <PackagePlus className="h-4 w-4 text-blue-600 shrink-0" />
                                     <span className="text-sm font-medium text-blue-800">
                                         {selectedProduct.name}
                                     </span>
                                     {selectedProduct.sku && (
-                                        <span className="text-xs text-blue-500">
+                                        <span className="text-xs text-blue-400">
                                             SKU: {selectedProduct.sku}
                                         </span>
                                     )}
                                 </div>
 
-                                <div className="grid grid-cols-5 gap-3">
+                                <div className="grid grid-cols-4 gap-3">
                                     <div className="space-y-1">
                                         <Label className="text-xs">
                                             Nº Lote <span className="text-red-500">*</span>
@@ -381,7 +444,9 @@ export default function EntryCreate({ laboratories }: Props) {
                                         <Input
                                             className="h-8 text-sm"
                                             value={addForm.batch_number}
-                                            onChange={(e) => setAddForm({ ...addForm, batch_number: e.target.value })}
+                                            onChange={(e) =>
+                                                setAddForm({ ...addForm, batch_number: e.target.value })
+                                            }
                                             placeholder="LT-001"
                                             autoFocus
                                         />
@@ -398,21 +463,13 @@ export default function EntryCreate({ laboratories }: Props) {
                                             type="date"
                                             className="h-8 text-sm"
                                             value={addForm.expiration_date}
-                                            onChange={(e) => setAddForm({ ...addForm, expiration_date: e.target.value })}
+                                            onChange={(e) =>
+                                                setAddForm({ ...addForm, expiration_date: e.target.value })
+                                            }
                                         />
                                         {errors.expiration_date && (
                                             <p className="text-xs text-red-600">{errors.expiration_date}</p>
                                         )}
-                                    </div>
-
-                                    <div className="space-y-1">
-                                        <Label className="text-xs">F. Fabricación</Label>
-                                        <Input
-                                            type="date"
-                                            className="h-8 text-sm"
-                                            value={addForm.manufacturing_date}
-                                            onChange={(e) => setAddForm({ ...addForm, manufacturing_date: e.target.value })}
-                                        />
                                     </div>
 
                                     <div className="space-y-1">
@@ -423,8 +480,15 @@ export default function EntryCreate({ laboratories }: Props) {
                                             type="number"
                                             min="1"
                                             className="h-8 text-sm"
-                                            value={addForm.quantity}
-                                            onChange={(e) => setAddForm({ ...addForm, quantity: parseInt(e.target.value) || 1 })}
+                                            value={addForm.quantity === 0 ? '' : addForm.quantity}
+                                            onChange={(e) => {
+                                                const val = parseInt(e.target.value)
+                                                setAddForm({
+                                                    ...addForm,
+                                                    quantity: isNaN(val) ? 0 : val,
+                                                })
+                                            }}
+                                            placeholder="0"
                                         />
                                         {errors.quantity && (
                                             <p className="text-xs text-red-600">{errors.quantity}</p>
@@ -438,8 +502,15 @@ export default function EntryCreate({ laboratories }: Props) {
                                             step="0.01"
                                             min="0"
                                             className="h-8 text-sm"
-                                            value={addForm.unit_price}
-                                            onChange={(e) => setAddForm({ ...addForm, unit_price: parseFloat(e.target.value) || 0 })}
+                                            value={addForm.unit_price === 0 ? '' : addForm.unit_price}
+                                            onChange={(e) => {
+                                                const val = parseFloat(e.target.value)
+                                                setAddForm({
+                                                    ...addForm,
+                                                    unit_price: isNaN(val) ? 0 : val,
+                                                })
+                                            }}
+                                            placeholder="0.00"
                                         />
                                     </div>
                                 </div>
@@ -459,7 +530,7 @@ export default function EntryCreate({ laboratories }: Props) {
                         )}
                     </div>
 
-                    {/* ── Sección 3: Detalle ───────────────────────── */}
+                    {/* ── Sección 3: Detalle ────────────────────────────── */}
                     <div className="p-4">
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
                             Detalle de Medicamentos Ingresados
@@ -483,7 +554,7 @@ export default function EntryCreate({ laboratories }: Props) {
                                             <TableHead>Medicamento</TableHead>
                                             <TableHead>Lote</TableHead>
                                             <TableHead>F. Vencimiento</TableHead>
-                                            <TableHead className="text-center">Cantidad</TableHead>
+                                            <TableHead className="text-center w-24">Cantidad</TableHead>
                                             <TableHead className="text-right">P. Unitario</TableHead>
                                             <TableHead className="text-right">Subtotal</TableHead>
                                             <TableHead className="w-10" />
@@ -509,7 +580,8 @@ export default function EntryCreate({ laboratories }: Props) {
                                                     {row.batch_number}
                                                 </TableCell>
                                                 <TableCell className="text-gray-700">
-                                                    {new Date(row.expiration_date).toLocaleDateString('es-PE')}
+                                                    {new Date(row.expiration_date + 'T00:00:00')
+                                                        .toLocaleDateString('es-PE')}
                                                 </TableCell>
                                                 <TableCell className="text-center">
                                                     <Input
@@ -517,7 +589,7 @@ export default function EntryCreate({ laboratories }: Props) {
                                                         min="1"
                                                         className="h-7 w-16 text-center text-sm mx-auto"
                                                         value={row.quantity}
-                                                        onChange={(e) => updateDetailQty(i, parseInt(e.target.value) || 1)}
+                                                        onChange={(e) => updateDetailQty(i, e.target.value)}
                                                     />
                                                 </TableCell>
                                                 <TableCell className="text-right text-gray-700">
@@ -544,12 +616,18 @@ export default function EntryCreate({ laboratories }: Props) {
 
                                 {/* Totales */}
                                 <div className="flex items-center justify-between mt-3 pt-3 border-t">
-                                    <div className="flex items-center gap-4 text-sm text-gray-500">
+                                    <div className="flex items-center gap-6 text-sm text-gray-500">
                                         <span>
-                                            Total ítems: <span className="font-semibold text-gray-900">{totalItems}</span>
+                                            Total ítems:{' '}
+                                            <span className="font-semibold text-gray-900">
+                                                {totalItems}
+                                            </span>
                                         </span>
                                         <span>
-                                            Total cantidad: <span className="font-semibold text-gray-900">{totalQuantity}</span>
+                                            Total cantidad:{' '}
+                                            <span className="font-semibold text-gray-900">
+                                                {totalQuantity}
+                                            </span>
                                         </span>
                                     </div>
                                     <div className="text-right">
@@ -563,18 +641,15 @@ export default function EntryCreate({ laboratories }: Props) {
                         )}
                     </div>
 
-                    {/* ── Footer ──────────────────────────────────────── */}
+                    {/* ── Footer ────────────────────────────────────────── */}
                     <div className="flex items-center justify-between p-4 border-t bg-gray-50">
-                        <Button
-                            variant="outline"
-                            onClick={() => router.get('/entries')}
-                        >
+                        <Button variant="outline" onClick={() => router.get('/entries')}>
                             Cancelar
                         </Button>
                         <Button
                             onClick={handleSubmit}
                             disabled={processing || details.length === 0}
-                            className="min-w-32"
+                            className="min-w-36"
                         >
                             {processing ? 'Guardando...' : 'Guardar Ingreso'}
                         </Button>

@@ -12,33 +12,31 @@ use Illuminate\Support\Facades\DB;
 class EntryService
 {
     /**
-     * Crea el ingreso con sus detalles y lotes.
-     * El ingreso queda en estado DRAFT (no mueve stock aún).
+     * Crea el ingreso con sus detalles y lotes en estado DRAFT.
      */
     public function create(array $data): Entry
     {
         return DB::transaction(function () use ($data) {
             $entry = Entry::create([
-                'laboratory_id' => $data['laboratory_id'],
-                'user_id' => Auth::id(),
-                'entry_number' => $this->generateEntryNumber(),
+                'laboratory_id'  => $data['laboratory_id'],
+                'user_id'        => Auth::id(),
+                'entry_number'   => $this->generateEntryNumber(),
                 'invoice_number' => $data['invoice_number'] ?? null,
-                'entry_date' => $data['entry_date'],
-                'status' => 'draft',
-                'notes' => $data['notes'] ?? null,
+                'entry_date'     => $data['entry_date'],
+                'status'         => 'draft',
+                'notes'          => $data['notes'] ?? null,
             ]);
 
             foreach ($data['details'] as $detail) {
-                // Si es un lote nuevo, se crea; si ya existe, se usa el existente
                 $batch = $this->resolveOrCreateBatch($detail);
 
                 EntryDetail::create([
-                    'entry_id' => $entry->id,
+                    'entry_id'   => $entry->id,
                     'product_id' => $detail['product_id'],
-                    'batch_id' => $batch->id,
-                    'quantity' => $detail['quantity'],
+                    'batch_id'   => $batch->id,
+                    'quantity'   => $detail['quantity'],
                     'unit_price' => $detail['unit_price'],
-                    'subtotal' => $detail['quantity'] * $detail['unit_price'],
+                    'subtotal'   => $detail['quantity'] * $detail['unit_price'],
                 ]);
             }
 
@@ -49,10 +47,7 @@ class EntryService
     }
 
     /**
-     * Confirma el ingreso:
-     * 1. Suma stock a cada lote
-     * 2. Actualiza current_stock del producto
-     * 3. Registra movimiento en stock_movements
+     * Confirma el ingreso: suma stock a lotes y registra movimientos.
      */
     public function confirm(Entry $entry): void
     {
@@ -64,30 +59,32 @@ class EntryService
             $entry->load('details.batch.product');
 
             foreach ($entry->details as $detail) {
-                $batch = $detail->batch;
+                $batch       = $detail->batch;
                 $stockBefore = $batch->current_quantity;
 
-                // Suma el stock al lote
                 $batch->increment('current_quantity', $detail->quantity);
                 $batch->refresh();
 
-                // Registra el movimiento (kardex)
+                // Si el lote estaba agotado, vuelve a activo
+                if ($batch->status === 'depleted') {
+                    $batch->update(['status' => 'active']);
+                }
+
                 StockMovement::create([
-                    'product_id' => $detail->product_id,
-                    'batch_id' => $detail->batch_id,
-                    'user_id' => Auth::id(),
-                    'moveable_id' => $detail->id,
+                    'product_id'    => $detail->product_id,
+                    'batch_id'      => $detail->batch_id,
+                    'user_id'       => Auth::id(),
+                    'moveable_id'   => $detail->id,
                     'moveable_type' => EntryDetail::class,
-                    'type' => 'entry',
-                    'quantity' => $detail->quantity,      // positivo
-                    'stock_before' => $stockBefore,
-                    'stock_after' => $batch->current_quantity,
-                    'reference' => $entry->entry_number,
-                    'notes' => "Ingreso confirmado: {$entry->entry_number}",
-                    'moved_at' => now(),
+                    'type'          => 'entry',
+                    'quantity'      => $detail->quantity,
+                    'stock_before'  => $stockBefore,
+                    'stock_after'   => $batch->current_quantity,
+                    'reference'     => $entry->entry_number,
+                    'notes'         => "Ingreso confirmado: {$entry->entry_number}",
+                    'moved_at'      => now(),
                 ]);
 
-                // Recalcula el stock general del producto
                 $detail->batch->product->recalculateStock();
             }
 
@@ -96,8 +93,7 @@ class EntryService
     }
 
     /**
-     * Cancela el ingreso.
-     * Si estaba confirmado, revierte el stock de cada lote.
+     * Cancela el ingreso. Si estaba confirmado, revierte el stock.
      */
     public function cancel(Entry $entry): void
     {
@@ -106,30 +102,29 @@ class EntryService
         }
 
         DB::transaction(function () use ($entry) {
-            // Si estaba confirmado hay que revertir el stock
             if ($entry->isConfirmed()) {
                 $entry->load('details.batch.product');
 
                 foreach ($entry->details as $detail) {
-                    $batch = $detail->batch;
+                    $batch       = $detail->batch;
                     $stockBefore = $batch->current_quantity;
 
                     $batch->decrement('current_quantity', $detail->quantity);
                     $batch->refresh();
 
                     StockMovement::create([
-                        'product_id' => $detail->product_id,
-                        'batch_id' => $detail->batch_id,
-                        'user_id' => Auth::id(),
-                        'moveable_id' => $detail->id,
+                        'product_id'    => $detail->product_id,
+                        'batch_id'      => $detail->batch_id,
+                        'user_id'       => Auth::id(),
+                        'moveable_id'   => $detail->id,
                         'moveable_type' => EntryDetail::class,
-                        'type' => 'adjustment',
-                        'quantity' => -$detail->quantity,  // negativo (reversión)
-                        'stock_before' => $stockBefore,
-                        'stock_after' => $batch->current_quantity,
-                        'reference' => $entry->entry_number,
-                        'notes' => "Anulación de ingreso: {$entry->entry_number}",
-                        'moved_at' => now(),
+                        'type'          => 'adjustment',
+                        'quantity'      => -$detail->quantity,
+                        'stock_before'  => $stockBefore,
+                        'stock_after'   => $batch->current_quantity,
+                        'reference'     => $entry->entry_number,
+                        'notes'         => "Anulación de ingreso: {$entry->entry_number}",
+                        'moved_at'      => now(),
                     ]);
 
                     $detail->batch->product->recalculateStock();
@@ -141,28 +136,41 @@ class EntryService
     }
 
     /**
-     * Resuelve el lote: si viene batch_id usa el existente,
-     * si no, crea uno nuevo con los datos del fabricante.
+     * Resuelve el lote:
+     * - Si viene batch_id → usa el existente
+     * - Si el lote ya existe por product_id + batch_number → lo reutiliza
+     * - Si no existe → lo crea
      */
     private function resolveOrCreateBatch(array $detail): Batch
     {
+        // Caso 1: viene batch_id explícito
         if (! empty($detail['batch_id'])) {
             return Batch::findOrFail($detail['batch_id']);
         }
 
+        // Caso 2: busca si ya existe el lote por número + producto
+        $existing = Batch::where('product_id', $detail['product_id'])
+            ->where('batch_number', $detail['batch_number'])
+            ->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        // Caso 3: crea el lote nuevo
         return Batch::create([
-            'product_id' => $detail['product_id'],
-            'batch_number' => $detail['batch_number'],
+            'product_id'         => $detail['product_id'],
+            'batch_number'       => $detail['batch_number'],
             'manufacturing_date' => $detail['manufacturing_date'] ?? null,
-            'expiration_date' => $detail['expiration_date'],
-            'initial_quantity' => $detail['quantity'],
-            'current_quantity' => 0, // Se sumará al confirmar
-            'status' => 'active',
+            'expiration_date'    => $detail['expiration_date'],
+            'initial_quantity'   => $detail['quantity'],
+            'current_quantity'   => 0, // se suma al confirmar
+            'status'             => 'active',
         ]);
     }
 
     /**
-     * Genera el correlativo ENG-00001, ENG-00002, etc.
+     * Genera correlativo ENG-00001, ENG-00002, etc.
      */
     private function generateEntryNumber(): string
     {
@@ -174,6 +182,6 @@ class EntryService
 
         $number = (int) substr($last, 4) + 1;
 
-        return 'ENG-'.str_pad($number, 5, '0', STR_PAD_LEFT);
+        return 'ENG-' . str_pad($number, 5, '0', STR_PAD_LEFT);
     }
 }

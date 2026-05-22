@@ -23,12 +23,12 @@ class ProductController extends Controller
         $this->authorize('products.view');
 
         $products = Product::with(['category', 'laboratory'])
-            ->when($request->search, fn ($q) => $q->search($request->search))
-            ->when($request->category_id, fn ($q) => $q->where('category_id', $request->category_id))
-            ->when($request->laboratory_id, fn ($q) => $q->where('laboratory_id', $request->laboratory_id))
-            ->when($request->status === 'low_stock', fn ($q) => $q->lowStock())
-            ->when($request->status === 'out_of_stock', fn ($q) => $q->where('current_stock', '<=', 0))
-            ->when($request->active !== null, fn ($q) => $q->where('is_active', $request->boolean('active')))
+            ->when($request->search, fn($q) => $q->search($request->search))
+            ->when($request->category_id, fn($q) => $q->where('category_id', $request->category_id))
+            ->when($request->laboratory_id, fn($q) => $q->where('laboratory_id', $request->laboratory_id))
+            ->when($request->status === 'low_stock', fn($q) => $q->lowStock())
+            ->when($request->status === 'out_of_stock', fn($q) => $q->where('current_stock', '<=', 0))
+            ->when($request->active !== null, fn($q) => $q->where('is_active', $request->boolean('active')))
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -74,9 +74,10 @@ class ProductController extends Controller
 
         $products = Product::with(['activeBatches', 'laboratory'])
             ->active()
-            ->search($request->get('q', ''))
-            ->limit(10)
-            ->get(['id', 'name', 'sku', 'barcode', 'sale_price', 'unit_measure', 'current_stock']);
+            ->when($request->get('q'), fn($q, $term) => $q->search($term))
+            ->when($request->get('category_id'), fn($q, $catId) => $q->where('category_id', $catId))
+            ->limit(15)
+            ->get(['id', 'name', 'sku', 'barcode', 'sale_price', 'purchase_price', 'unit_measure', 'current_stock', 'laboratory_id']);
 
         return response()->json($products);
     }

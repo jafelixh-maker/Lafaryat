@@ -35,7 +35,7 @@ export default function EntryShow({ entry }: Props) {
         <>
             <Head title={`Ingreso ${entry.entry_number}`} />
 
-            <div className="flex flex-col gap-6 p-6 max-w-5xl mx-auto">
+            <div className="flex flex-col gap-6 p-6 ">
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
