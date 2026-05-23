@@ -83,7 +83,8 @@ class UserController extends Controller
      */
     private function getAssignableRoles(): \Illuminate\Support\Collection
     {
-        $user = auth()->user;
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
 
         if ($user->isSuperAdmin()) {
             return Role::all(['id', 'name']);
