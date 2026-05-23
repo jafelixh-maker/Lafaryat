@@ -24,15 +24,20 @@ class UserController extends Controller
             ->when($request->search, fn($q) => $q
                 ->where('name', 'like', "%{$request->search}%")
                 ->orWhere('email', 'like', "%{$request->search}%"))
-            ->when($request->role, fn($q) => $q->role($request->role)) // scope de Spatie
+            ->when($request->role, fn($q) => $q->role($request->role))
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
+        // Transforma el usuario para incluir role como string directo
+        $users->through(function ($user) {
+            $user->role = $user->roles->first()?->name;
+            return $user;
+        });
+
         return Inertia::render('Users/index', [
             'users'   => $users,
             'filters' => $request->only(['search', 'role']),
-            // Solo muestra roles que el usuario actual puede asignar
             'roles'   => $this->getAssignableRoles(),
         ]);
     }
