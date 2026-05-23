@@ -29,7 +29,6 @@ class UserController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Transforma el usuario para incluir role como string directo
         $users->through(function ($user) {
             $user->role = $user->roles->first()?->name;
             return $user;
@@ -65,9 +64,6 @@ class UserController extends Controller
         return back()->with('success', 'Usuario eliminado correctamente.');
     }
 
-    /**
-     * Resetea la contraseña de un usuario a un valor temporal.
-     */
     public function resetPassword(User $user): RedirectResponse
     {
         $this->authorize('users.edit');
@@ -77,10 +73,6 @@ class UserController extends Controller
         return back()->with('success', "Contraseña reseteada. Nueva contraseña temporal: {$tempPassword}");
     }
 
-    /**
-     * Roles que el usuario autenticado puede asignar.
-     * Un admin no puede asignar el rol super_admin.
-     */
     private function getAssignableRoles(): \Illuminate\Support\Collection
     {
         /** @var \App\Models\User $user */
@@ -90,7 +82,6 @@ class UserController extends Controller
             return Role::all(['id', 'name']);
         }
 
-        // El admin solo puede asignar admin y employee
         return Role::whereIn('name', ['admin', 'employee'])->get(['id', 'name']);
     }
 }
