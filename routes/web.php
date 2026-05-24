@@ -9,6 +9,8 @@ use App\Http\Controllers\LaboratoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReportController;
+
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -90,5 +92,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::patch('users/{user}/reset-password', [UserController::class, 'resetPassword'])
         ->name('users.reset-password');
+
+    Route::prefix('reports')->middleware(['auth', 'verified'])->group(function () {
+        // Vista principal
+        Route::get('/', [ReportController::class, 'index'])->name('reports.index');
+
+        // Stock
+        Route::get('stock/pdf',   [ReportController::class, 'stockPdf'])->name('reports.stock.pdf');
+        Route::get('stock/excel', [ReportController::class, 'stockExcel'])->name('reports.stock.excel');
+
+        // Kardex
+        Route::get('kardex/pdf',   [ReportController::class, 'kardexPdf'])->name('reports.kardex.pdf');
+        Route::get('kardex/excel', [ReportController::class, 'kardexExcel'])->name('reports.kardex.excel');
+
+        // Lotes por vencer
+        Route::get('expiring/pdf',   [ReportController::class, 'expiringPdf'])->name('reports.expiring.pdf');
+        Route::get('expiring/excel', [ReportController::class, 'expiringExcel'])->name('reports.expiring.excel');
+    });
 });
 require __DIR__ . '/settings.php';

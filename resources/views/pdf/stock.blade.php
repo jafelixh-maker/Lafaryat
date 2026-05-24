@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            color: #1f2937;
+        }
+
+        .header {
+            background: #1e40af;
+            color: white;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .header p {
+            font-size: 10px;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .content {
+            padding: 0 20px;
+        }
+
+        .summary {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .summary-item {
+            background: #f3f4f6;
+            border-radius: 6px;
+            padding: 10px 14px;
+            flex: 1;
+        }
+
+        .summary-item .label {
+            font-size: 9px;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+
+        .summary-item .value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-top: 2px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: #1e40af;
+            color: white;
+        }
+
+        thead th {
+            padding: 8px 10px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f9fafb;
+        }
+
+        tbody td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: bold;
+        }
+
+        .badge-ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-out {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .footer {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border-top: 1px solid #e5e7eb;
+            color: #9ca3af;
+            font-size: 9px;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Reporte de Stock Actual</h1>
+        <p>Generado el {{ now()->format('d/m/Y H:i') }}</p>
+    </div>
+
+    <div class="content">
+        <div class="summary">
+            <div class="summary-item">
+                <div class="label">Total productos</div>
+                <div class="value">{{ $totalProducts }}</div>
+            </div>
+            <div class="summary-item">
+                <div class="label">Stock bajo</div>
+                <div class="value" style="color: #d97706;">{{ $lowStock }}</div>
+            </div>
+            <div class="summary-item">
+                <div class="label">Sin stock</div>
+                <div class="value" style="color: #dc2626;">{{ $outOfStock }}</div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Laboratorio</th>
+                    <th>SKU</th>
+                    <th>Stock actual</th>
+                    <th>Stock mín.</th>
+                    <th>Estado</th>
+                    <th>P. Venta</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($products as $product)
+                    @php
+                        $isOut = $product->current_stock <= 0;
+                        $isLow = !$isOut && $product->min_stock > 0 && $product->current_stock <= $product->min_stock;
+                        $status = $isOut
+                            ? ['label' => 'Sin stock', 'class' => 'badge-out']
+                            : ($isLow
+                                ? ['label' => 'Stock bajo', 'class' => 'badge-low']
+                                : ['label' => 'Normal', 'class' => 'badge-ok']);
+                    @endphp
+                    <tr>
+                        <td>{{ $product->name }}</td>
+                        <td>{{ $product->category?->name ?? '—' }}</td>
+                        <td>{{ $product->laboratory?->name ?? '—' }}</td>
+                        <td>{{ $product->sku ?? '—' }}</td>
+                        <td><strong>{{ $product->current_stock }}</strong></td>
+                        <td>{{ $product->min_stock }}</td>
+                        <td><span class="badge {{ $status['class'] }}">{{ $status['label'] }}</span></td>
+                        <td>S/ {{ number_format($product->sale_price, 2) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        Total: {{ $totalProducts }} productos · Droguería
+    </div>
+</body>
+
+</html>
