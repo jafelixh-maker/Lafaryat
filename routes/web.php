@@ -10,104 +10,123 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReportController;
-
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    Route::get('/', [DashboardController::class, 'index'])
-        ->middleware(['auth', 'verified'])
-        ->name('dashboard');
+    // Dashboard — cualquier autenticado
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::resource('categories', CategoryController::class)
-        ->only(['index', 'store', 'update', 'destroy']);
+    // ── Catálogos (admin y super_admin) ───────────────────────────
+    Route::middleware('permission:categories.view')->group(function () {
+        Route::resource('categories', CategoryController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+    });
 
-    Route::resource('laboratories', LaboratoryController::class)
-        ->only(['index', 'store', 'update', 'destroy']);
+    Route::middleware('permission:laboratories.view')->group(function () {
+        Route::resource('laboratories', LaboratoryController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+    });
 
-    Route::get('products/search', [ProductController::class, 'search'])
-        ->name('products.search');
+    // ── Productos (admin y super_admin) ───────────────────────────
+    Route::middleware('permission:products.view')->group(function () {
+        Route::get('products/search', [ProductController::class, 'search'])
+            ->name('products.search');
 
-    Route::resource('products', ProductController::class)
-        ->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('products', ProductController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+    });
 
-    Route::resource('batches', BatchController::class)
-        ->only(['index', 'store', 'update']);
+    // ── Lotes (todos los roles) ───────────────────────────────────
+    Route::middleware('permission:batches.view')->group(function () {
+        Route::resource('batches', BatchController::class)
+            ->only(['index', 'store', 'update']);
 
-    Route::patch('batches/{batch}/recall', [BatchController::class, 'recall'])
-        ->name('batches.recall');
+        Route::patch('batches/{batch}/recall', [BatchController::class, 'recall'])
+            ->name('batches.recall');
+    });
 
-    Route::get('entries/create', function () {
-        return Inertia::render('Entries/create', [
-            'laboratories' => \App\Models\Laboratory::active()
-                ->select('id', 'name')
-                ->orderBy('name')
-                ->get(),
-            'categories' => \App\Models\Category::active()
-                ->select('id', 'name')
-                ->orderBy('name')
-                ->get(),
-        ]);
-    })->name('entries.create');
+    // ── Ingresos (todos los roles) ────────────────────────────────
+    Route::middleware('permission:entries.view')->group(function () {
+        Route::get('entries/create', function () {
+            return Inertia::render('Entries/create', [
+                'laboratories' => \App\Models\Laboratory::active()
+                    ->select('id', 'name')
+                    ->orderBy('name')
+                    ->get(),
+                'categories' => \App\Models\Category::active()
+                    ->select('id', 'name')
+                    ->orderBy('name')
+                    ->get(),
+            ]);
+        })->name('entries.create');
 
-    Route::resource('entries', EntryController::class)
-        ->only(['index', 'show', 'store']);
+        Route::resource('entries', EntryController::class)
+            ->only(['index', 'show', 'store']);
 
-    Route::patch('entries/{entry}/confirm', [EntryController::class, 'confirm'])
-        ->name('entries.confirm');
+        Route::patch('entries/{entry}/confirm', [EntryController::class, 'confirm'])
+            ->name('entries.confirm');
 
-    Route::patch('entries/{entry}/cancel', [EntryController::class, 'cancel'])
-        ->name('entries.cancel');
+        Route::patch('entries/{entry}/cancel', [EntryController::class, 'cancel'])
+            ->name('entries.cancel');
+    });
 
-    Route::get('departures/create', function () {
-        return Inertia::render('Departures/create', [
-            'categories' => \App\Models\Category::active()
-                ->select('id', 'name')
-                ->orderBy('name')
-                ->get(),
-        ]);
-    })->name('departures.create');
+    // ── Salidas (todos los roles) ─────────────────────────────────
+    Route::middleware('permission:departures.view')->group(function () {
+        Route::get('departures/create', function () {
+            return Inertia::render('Departures/create', [
+                'categories' => \App\Models\Category::active()
+                    ->select('id', 'name')
+                    ->orderBy('name')
+                    ->get(),
+            ]);
+        })->name('departures.create');
 
-    Route::resource('departures', DepartureController::class)
-        ->only(['index', 'show', 'store']);
+        Route::resource('departures', DepartureController::class)
+            ->only(['index', 'show', 'store']);
 
-    Route::patch('departures/{departure}/confirm', [DepartureController::class, 'confirm'])
-        ->name('departures.confirm');
+        Route::patch('departures/{departure}/confirm', [DepartureController::class, 'confirm'])
+            ->name('departures.confirm');
 
-    Route::patch('departures/{departure}/cancel', [DepartureController::class, 'cancel'])
-        ->name('departures.cancel');
+        Route::patch('departures/{departure}/cancel', [DepartureController::class, 'cancel'])
+            ->name('departures.cancel');
+    });
 
-    Route::get('stock-movements', [StockMovementController::class, 'index'])
-        ->name('stock-movements.index');
+    // ── Movimientos de stock (todos los roles) ────────────────────
+    Route::middleware('permission:stock_movements.view')->group(function () {
+        Route::get('stock-movements', [StockMovementController::class, 'index'])
+            ->name('stock-movements.index');
 
-    Route::get('stock-movements/product/{product}', [StockMovementController::class, 'byProduct'])
-        ->name('stock-movements.by-product');
+        Route::get('stock-movements/product/{product}', [StockMovementController::class, 'byProduct'])
+            ->name('stock-movements.by-product');
 
-    Route::get('stock-movements/batch/{batch}', [StockMovementController::class, 'byBatch'])
-        ->name('stock-movements.by-batch');
+        Route::get('stock-movements/batch/{batch}', [StockMovementController::class, 'byBatch'])
+            ->name('stock-movements.by-batch');
+    });
 
-    Route::resource('users', UserController::class)
-        ->only(['index', 'store', 'update', 'destroy']);
+    // ── Usuarios (admin y super_admin) ────────────────────────────
+    Route::middleware('permission:users.view')->group(function () {
+        Route::resource('users', UserController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
 
-    Route::patch('users/{user}/reset-password', [UserController::class, 'resetPassword'])
-        ->name('users.reset-password');
+        Route::patch('users/{user}/reset-password', [UserController::class, 'resetPassword'])
+            ->name('users.reset-password');
+    });
 
-    Route::prefix('reports')->middleware(['auth', 'verified'])->group(function () {
-        // Vista principal
+    // ── Reportes (admin y super_admin) ────────────────────────────
+    Route::middleware('permission:reports.view')->prefix('reports')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index');
 
-        // Stock
-        Route::get('stock/pdf',   [ReportController::class, 'stockPdf'])->name('reports.stock.pdf');
-        Route::get('stock/excel', [ReportController::class, 'stockExcel'])->name('reports.stock.excel');
+        Route::get('stock/pdf',      [ReportController::class, 'stockPdf'])->name('reports.stock.pdf');
+        Route::get('stock/excel',    [ReportController::class, 'stockExcel'])->name('reports.stock.excel');
 
-        // Kardex
-        Route::get('kardex/pdf',   [ReportController::class, 'kardexPdf'])->name('reports.kardex.pdf');
-        Route::get('kardex/excel', [ReportController::class, 'kardexExcel'])->name('reports.kardex.excel');
+        Route::get('kardex/pdf',     [ReportController::class, 'kardexPdf'])->name('reports.kardex.pdf');
+        Route::get('kardex/excel',   [ReportController::class, 'kardexExcel'])->name('reports.kardex.excel');
 
-        // Lotes por vencer
         Route::get('expiring/pdf',   [ReportController::class, 'expiringPdf'])->name('reports.expiring.pdf');
         Route::get('expiring/excel', [ReportController::class, 'expiringExcel'])->name('reports.expiring.excel');
     });
 });
+
 require __DIR__ . '/settings.php';
