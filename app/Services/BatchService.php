@@ -10,16 +10,15 @@ class BatchService
     public function create(array $data): Batch
     {
         $batch = Batch::create([
-            'product_id' => $data['product_id'],
-            'batch_number' => $data['batch_number'],
+            'product_id'         => $data['product_id'],
+            'batch_number'       => $data['batch_number'],
             'manufacturing_date' => $data['manufacturing_date'] ?? null,
-            'expiration_date' => $data['expiration_date'],
-            'initial_quantity' => $data['initial_quantity'],
-            'current_quantity' => $data['initial_quantity'], // Al crear manual, stock disponible de inmediato
-            'status' => 'active',
+            'expiration_date'    => $data['expiration_date'],
+            'initial_quantity'   => $data['initial_quantity'],
+            'current_quantity'   => $data['initial_quantity'],
+            'status'             => 'active',
         ]);
 
-        // Recalcula el stock del producto
         $batch->product->recalculateStock();
 
         return $batch;
@@ -27,13 +26,7 @@ class BatchService
 
     public function update(Batch $batch, array $data): Batch
     {
-        // No se permite modificar initial_quantity ni current_quantity directamente
-        $allowed = [
-            'batch_number',
-            'manufacturing_date',
-            'expiration_date',
-            'status',
-        ];
+        $allowed = ['batch_number', 'manufacturing_date', 'expiration_date', 'status'];
 
         $batch->update(array_intersect_key($data, array_flip($allowed)));
 
@@ -48,29 +41,29 @@ class BatchService
 
         $batch->update(['status' => 'recalled']);
 
-        // Recalcula el stock del producto descontando este lote
         $batch->product->recalculateStock();
     }
 
     /**
-     * Actualiza automáticamente lotes vencidos.
-     * Se puede llamar desde un Command/Schedule diario.
+     * Marca como vencidos todos los lotes activos cuya fecha ya pasó.
+     * Retorna la cantidad de lotes afectados.
      */
     public function markExpiredBatches(): int
     {
-        $count = Batch::expiredButActive()->count();
-
-        Batch::expiredButActive()->update(['status' => 'expired']);
-
-        // Recalcula stock de los productos afectados
-        $productIds = Batch::where('status', 'expired')
-            ->whereDate('expiration_date', '<', now())
+        // Obtener los product_ids ANTES de actualizar
+        $productIds = Batch::expiredButActive()
             ->pluck('product_id')
-            ->unique();
+            ->unique()
+            ->values();
 
-        Product::whereIn('id', $productIds)->each(
-            fn (Product $p) => $p->recalculateStock()
-        );
+        // Actualizar status a expired
+        $count = Batch::expiredButActive()->update(['status' => 'expired']);
+
+        // Recalcular stock de los productos afectados
+        if ($productIds->isNotEmpty()) {
+            Product::whereIn('id', $productIds)
+                ->each(fn(Product $p) => $p->recalculateStock());
+        }
 
         return $count;
     }
