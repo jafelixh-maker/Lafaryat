@@ -2,14 +2,14 @@ import { useForm } from '@inertiajs/react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal, Pencil, Trash2, Mail, Phone } from 'lucide-react'
 import { useState } from 'react'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { DataTable } from '@/components/DataTable'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
     DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { Laboratory } from '@/types'
-import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { DataTable } from '@/components/DataTable'
 
 interface Props {
     laboratories: Laboratory[]

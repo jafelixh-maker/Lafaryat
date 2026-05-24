@@ -28,7 +28,7 @@ export function CategoriesTable({ categories, onEdit }: Props) {
             return
         }
 
-        destroy(route('categories.destroy', deleting.id), {
+        destroy(`/categories/${deleting.id}`, {
             onSuccess: () => setDeleting(null),
         })
     }

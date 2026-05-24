@@ -3,6 +3,7 @@ import { Search, Plus, Trash2, ArrowLeft, PackagePlus } from 'lucide-react'
 import { useState, useRef } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -68,6 +69,8 @@ export default function EntryCreate({ laboratories, categories }: Props) {
     const [errors, setErrors] = useState<Record<string, string>>({})
     const [processing, setProcessing] = useState(false)
 
+    //Checkbox de confirmar ingreso al guardar
+    const [autoConfirm, setAutoConfirm] = useState(false)
     // ── Búsqueda ───────────────────────────────────────────────────────────
     function doSearch(value: string, categoryId: number | null) {
         if (debounceRef.current) {
@@ -227,6 +230,7 @@ export default function EntryCreate({ laboratories, categories }: Props) {
             invoice_number: form.invoice_number || null,
             entry_date: form.entry_date,
             notes: form.notes || null,
+            auto_confirm: autoConfirm,
             details: details.map((d) => ({
                 product_id: d.product_id,
                 batch_id: null,
@@ -643,16 +647,28 @@ export default function EntryCreate({ laboratories, categories }: Props) {
 
                     {/* ── Footer ────────────────────────────────────────── */}
                     <div className="flex items-center justify-between p-4 border-t bg-gray-50">
-                        <Button variant="outline" onClick={() => router.get('/entries')}>
-                            Cancelar
-                        </Button>
-                        <Button
-                            onClick={handleSubmit}
-                            disabled={processing || details.length === 0}
-                            className="min-w-36"
-                        >
-                            {processing ? 'Guardando...' : 'Guardar Ingreso'}
-                        </Button>
+                        <div className="flex items-center gap-2">
+                            <Checkbox
+                                id="auto-confirm"
+                                checked={autoConfirm}
+                                onCheckedChange={(val) => setAutoConfirm(val as boolean)}
+                            />
+                            <label htmlFor="auto-confirm" className="text-sm text-gray-600 cursor-pointer">
+                                Confirmar ingreso al guardar (actualiza stock inmediatamente)
+                            </label>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            <Button variant="outline" onClick={() => router.get('/entries')}>
+                                Cancelar
+                            </Button>
+                            <Button
+                                onClick={handleSubmit}
+                                disabled={processing || details.length === 0}
+                                className="min-w-36"
+                            >
+                                {processing ? 'Guardando...' : 'Guardar Ingreso'}
+                            </Button>
+                        </div>
                     </div>
                 </div>
             </div>
