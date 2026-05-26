@@ -71,10 +71,8 @@ class Batch extends Model
     public function scopeExpiringWithin($query, int $days = 30)
     {
         return $query->where('status', 'active')
-            ->whereBetween('expiration_date', [
-                Carbon::today(),
-                Carbon::today()->addDays($days),
-            ]);
+            ->whereDate('expiration_date', '>=', Carbon::today())
+            ->whereDate('expiration_date', '<=', Carbon::today()->addDays($days));
     }
 
     /**

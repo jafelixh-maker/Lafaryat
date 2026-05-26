@@ -1,318 +1,195 @@
 import { Head, router } from '@inertiajs/react'
 import {
-    Package, AlertTriangle, CalendarX, DollarSign,
+    Package, AlertTriangle, CalendarX, DollarSign, Layers,
 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useState } from 'react'
 import type { PageProps, Product, Batch, StockMovement } from '@/types'
+import { AlertsPanel } from './components/Alertspanel'
+import { BatchesCalendar } from './components/Batchescalendar'
+import { CriticalStockChart } from './components/Criticalstockchart'
+import { EntriesVsDeparturesChart } from './components/Entriesvsdepartureschart'
+import { KpiCard } from './components/Kpicard'
+import { SalesByWeekdayChart } from './components/Salesbyweekdaychart'
+import { TopProductsChart } from './components/Topproductschart'
 
 interface Kpis {
     total_products: number
     low_stock_count: number
     out_of_stock_count: number
     expiring_count: number
-    entries_this_month: number
-    departures_this_month: number
-    sales_this_month: number
+    entries_in_period: number
+    departures_in_period: number
+    sales_in_period: number
+}
+
+interface BatchStats {
+    active: number
+    expiring: number
+    expired: number
+    depleted: number
+}
+
+interface ExpiringCalendarItem {
+    date: string
+    count: number
+    batches: { id: number; batch_number: string; product_name: string; quantity: number }[]
 }
 
 interface Props extends PageProps {
+    period: string
     kpis: Kpis
+    charts: {
+        entries_vs_departures: any[]
+        sales_by_weekday: any[]
+        top_products: any[]
+        critical_stock: any[]
+    }
+    batchStats: BatchStats
+    expiringCalendar: ExpiringCalendarItem[]
     lowStockProducts: Product[]
     expiringBatches: Batch[]
     recentMovements: StockMovement[]
 }
 
-const MOVEMENT_TYPE_CONFIG: Record<string, { label: string; color: string }> = {
-    entry: { label: 'Ingreso', color: 'text-green-600' },
-    exit: { label: 'Venta', color: 'text-red-600' },
-    transfer: { label: 'Transferencia', color: 'text-blue-600' },
-    loss: { label: 'Merma', color: 'text-orange-600' },
-    expired: { label: 'Vencimiento', color: 'text-red-600' },
-    adjustment: { label: 'Ajuste', color: 'text-gray-600' },
-}
+const PERIOD_OPTIONS = [
+    { value: '1month', label: 'Último mes' },
+    { value: '3months', label: '3 meses' },
+    { value: '6months', label: '6 meses' },
+    { value: 'year', label: 'Este año' },
+]
 
-export default function Dashboard({ kpis, lowStockProducts, expiringBatches, recentMovements }: Props) {
-    const currentMonth = new Date().toLocaleDateString('es-PE', { month: 'long', year: 'numeric' })
+export default function Dashboard({
+    period, kpis, charts, batchStats,
+    expiringCalendar, lowStockProducts, expiringBatches, recentMovements,
+}: Props) {
+    const [selectedPeriod, setSelectedPeriod] = useState(period)
 
-    function getDaysUntilExpiration(date: string) {
-        return Math.ceil(
-            (new Date(date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
-        )
+    function handlePeriodChange(p: string) {
+        setSelectedPeriod(p)
+        router.get('/', { period: p }, { preserveState: true, replace: true })
     }
+
+    const currentMonth = new Date().toLocaleDateString('es-PE', {
+        month: 'long', year: 'numeric',
+    })
 
     return (
         <>
             <Head title="Dashboard" />
 
-            <div className="flex flex-col gap-6 p-6">
+            <div className="flex flex-col gap-5 p-6">
 
-                {/* ── KPIs ──────────────────────────────────────────── */}
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 mb-1">Dashboard</h1>
-                    <p className="text-sm text-gray-500 capitalize">{currentMonth}</p>
+                {/* ── Header con filtro de período ──────────────── */}
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+                        <p className="text-sm text-gray-500 capitalize mt-0.5">{currentMonth}</p>
+                    </div>
+                    <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+                        {PERIOD_OPTIONS.map((opt) => (
+                            <button
+                                key={opt.value}
+                                onClick={() => handlePeriodChange(opt.value)}
+                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${selectedPeriod === opt.value
+                                        ? 'bg-white text-gray-900 shadow-sm'
+                                        : 'text-gray-500 hover:text-gray-700'
+                                    }`}
+                            >
+                                {opt.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
+                {/* ── KPIs — fila 1 ─────────────────────────────── */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    {/* Total productos */}
-                    <Card>
-                        <CardContent className="pt-6">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="text-sm text-gray-500">Total productos</p>
-                                    <p className="text-3xl font-bold text-gray-900 mt-1">
-                                        {kpis.total_products}
-                                    </p>
-                                </div>
-                                <div className="h-12 w-12 bg-blue-50 rounded-xl flex items-center justify-center">
-                                    <Package className="h-6 w-6 text-blue-600" />
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Stock bajo */}
-                    <Card className={kpis.low_stock_count > 0 ? 'border-amber-200' : ''}>
-                        <CardContent className="pt-6">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="text-sm text-gray-500">Stock bajo</p>
-                                    <p className={`text-3xl font-bold mt-1 ${kpis.low_stock_count > 0 ? 'text-amber-600' : 'text-gray-900'}`}>
-                                        {kpis.low_stock_count}
-                                    </p>
-                                    {kpis.out_of_stock_count > 0 && (
-                                        <p className="text-xs text-red-600 mt-0.5">
-                                            {kpis.out_of_stock_count} sin stock
-                                        </p>
-                                    )}
-                                </div>
-                                <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${kpis.low_stock_count > 0 ? 'bg-amber-50' : 'bg-gray-50'}`}>
-                                    <AlertTriangle className={`h-6 w-6 ${kpis.low_stock_count > 0 ? 'text-amber-600' : 'text-gray-400'}`} />
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Lotes por vencer */}
-                    <Card className={kpis.expiring_count > 0 ? 'border-red-200' : ''}>
-                        <CardContent className="pt-6">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="text-sm text-gray-500">Vencen en 30d</p>
-                                    <p className={`text-3xl font-bold mt-1 ${kpis.expiring_count > 0 ? 'text-red-600' : 'text-gray-900'}`}>
-                                        {kpis.expiring_count}
-                                    </p>
-                                    <p className="text-xs text-gray-400 mt-0.5">lotes</p>
-                                </div>
-                                <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${kpis.expiring_count > 0 ? 'bg-red-50' : 'bg-gray-50'}`}>
-                                    <CalendarX className={`h-6 w-6 ${kpis.expiring_count > 0 ? 'text-red-600' : 'text-gray-400'}`} />
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Ventas del mes */}
-                    <Card>
-                        <CardContent className="pt-6">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="text-sm text-gray-500">Ventas del mes</p>
-                                    <p className="text-2xl font-bold text-gray-900 mt-1">
-                                        S/ {kpis.sales_this_month.toFixed(2)}
-                                    </p>
-                                    <p className="text-xs text-gray-400 mt-0.5">
-                                        {kpis.departures_this_month} salidas · {kpis.entries_this_month} ingresos
-                                    </p>
-                                </div>
-                                <div className="h-12 w-12 bg-green-50 rounded-xl flex items-center justify-center">
-                                    <DollarSign className="h-6 w-6 text-green-600" />
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <KpiCard
+                        title="Total productos"
+                        value={kpis.total_products}
+                        icon={<Package className="h-5 w-5" />}
+                        color="blue"
+                    />
+                    <KpiCard
+                        title="Stock bajo"
+                        value={kpis.low_stock_count}
+                        subtitle={kpis.out_of_stock_count > 0 ? `${kpis.out_of_stock_count} sin stock` : undefined}
+                        icon={<AlertTriangle className="h-5 w-5" />}
+                        color={kpis.low_stock_count > 0 ? 'amber' : 'gray'}
+                        alert={kpis.low_stock_count > 0}
+                    />
+                    <KpiCard
+                        title="Lotes por vencer"
+                        value={kpis.expiring_count}
+                        subtitle="próximos 30 días"
+                        icon={<CalendarX className="h-5 w-5" />}
+                        color={kpis.expiring_count > 0 ? 'red' : 'gray'}
+                        alert={kpis.expiring_count > 0}
+                    />
+                    <KpiCard
+                        title="Ventas del período"
+                        value={`S/ ${kpis.sales_in_period.toFixed(2)}`}
+                        subtitle={`${kpis.departures_in_period} salidas · ${kpis.entries_in_period} ingresos`}
+                        icon={<DollarSign className="h-5 w-5" />}
+                        color="green"
+                    />
                 </div>
 
-                {/* ── Alertas ────────────────────────────────────────── */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-                    {/* Stock bajo */}
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-3">
-                            <CardTitle className="text-base flex items-center gap-2">
-                                <AlertTriangle className="h-4 w-4 text-amber-500" />
-                                Productos con stock bajo
-                            </CardTitle>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-xs text-gray-500 h-7"
-                                onClick={() => router.get('/products?status=low_stock')}
-                            >
-                                Ver todos
-                            </Button>
-                        </CardHeader>
-                        <CardContent>
-                            {lowStockProducts.length === 0 ? (
-                                <p className="text-sm text-gray-400 text-center py-6">
-                                    ✓ Todos los productos tienen stock suficiente
-                                </p>
-                            ) : (
-                                <div className="space-y-2">
-                                    {lowStockProducts.map((product) => {
-                                        const isOut = product.current_stock <= 0
-
-                                        return (
-                                            <div
-                                                key={product.id}
-                                                className="flex items-center justify-between py-2 border-b last:border-0"
-                                            >
-                                                <div>
-                                                    <p className="text-sm font-medium text-gray-900">
-                                                        {product.name}
-                                                    </p>
-                                                    <p className="text-xs text-gray-500">
-                                                        {product.laboratory?.name}
-                                                    </p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <p className={`text-sm font-bold ${isOut ? 'text-red-600' : 'text-amber-600'}`}>
-                                                        {product.current_stock}
-                                                    </p>
-                                                    <p className="text-xs text-gray-400">
-                                                        mín: {product.min_stock}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-
-                    {/* Lotes por vencer */}
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between pb-3">
-                            <CardTitle className="text-base flex items-center gap-2">
-                                <CalendarX className="h-4 w-4 text-red-500" />
-                                Lotes próximos a vencer
-                            </CardTitle>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="text-xs text-gray-500 h-7"
-                                onClick={() => router.get('/batches?expiring_within=30')}
-                            >
-                                Ver todos
-                            </Button>
-                        </CardHeader>
-                        <CardContent>
-                            {expiringBatches.length === 0 ? (
-                                <p className="text-sm text-gray-400 text-center py-6">
-                                    ✓ No hay lotes próximos a vencer
-                                </p>
-                            ) : (
-                                <div className="space-y-2">
-                                    {expiringBatches.map((batch) => {
-                                        const days = getDaysUntilExpiration(batch.expiration_date)
-                                        const isUrgent = days <= 7
-
-                                        return (
-                                            <div
-                                                key={batch.id}
-                                                className="flex items-center justify-between py-2 border-b last:border-0"
-                                            >
-                                                <div>
-                                                    <p className="text-sm font-medium text-gray-900">
-                                                        {batch.product?.name}
-                                                    </p>
-                                                    <p className="text-xs text-gray-500 font-mono">
-                                                        Lote: {batch.batch_number}
-                                                    </p>
-                                                </div>
-                                                <div className="text-right">
-                                                    <Badge
-                                                        variant="outline"
-                                                        className={`text-xs ${isUrgent ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}
-                                                    >
-                                                        {days === 0 ? 'Vence hoy' : `${days}d`}
-                                                    </Badge>
-                                                    <p className="text-xs text-gray-400 mt-0.5">
-                                                        {batch.current_quantity} uds
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        )
-                                    })}
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                </div>
-
-                {/* ── Últimos movimientos ───────────────────────────── */}
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between pb-3">
-                        <CardTitle className="text-base">Últimos movimientos</CardTitle>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-xs text-gray-500 h-7"
-                            onClick={() => router.get('/stock-movements')}
+                {/* ── KPIs lotes — fila 2 ───────────────────────── */}
+                <div className="grid grid-cols-4 gap-3">
+                    {[
+                        { label: 'Lotes activos', value: batchStats.active, color: 'bg-green-50 text-green-700 border-green-200' },
+                        { label: 'Por vencer', value: batchStats.expiring, color: 'bg-amber-50 text-amber-700 border-amber-200' },
+                        { label: 'Vencidos', value: batchStats.expired, color: 'bg-red-50 text-red-700 border-red-200' },
+                        { label: 'Agotados', value: batchStats.depleted, color: 'bg-gray-50 text-gray-700 border-gray-200' },
+                    ].map((stat) => (
+                        <div
+                            key={stat.label}
+                            className={`flex items-center justify-between rounded-lg border px-4 py-3 ${stat.color}`}
                         >
-                            Ver historial completo
-                        </Button>
-                    </CardHeader>
-                    <CardContent>
-                        {recentMovements.length === 0 ? (
-                            <p className="text-sm text-gray-400 text-center py-6">
-                                No hay movimientos registrados
-                            </p>
-                        ) : (
-                            <div className="space-y-0">
-                                {recentMovements.map((movement) => {
-                                    const config = MOVEMENT_TYPE_CONFIG[movement.type]
-                                    const isPositive = movement.quantity > 0
-
-                                    return (
-                                        <div
-                                            key={movement.id}
-                                            className="flex items-center justify-between py-2.5 border-b last:border-0"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className={`w-2 h-2 rounded-full ${isPositive ? 'bg-green-500' : 'bg-red-500'}`} />
-                                                <div>
-                                                    <p className="text-sm font-medium text-gray-900">
-                                                        {movement.product?.name}
-                                                    </p>
-                                                    <p className="text-xs text-gray-500">
-                                                        <span className={config?.color}>
-                                                            {config?.label}
-                                                        </span>
-                                                        {movement.reference && (
-                                                            <span className="font-mono ml-1">
-                                                                · {movement.reference}
-                                                            </span>
-                                                        )}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className={`text-sm font-semibold ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
-                                                    {isPositive ? '+' : ''}{movement.quantity}
-                                                </p>
-                                                <p className="text-xs text-gray-400">
-                                                    {new Date(movement.moved_at).toLocaleDateString('es-PE')}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    )
-                                })}
+                            <div className="flex items-center gap-2">
+                                <Layers className="h-4 w-4 opacity-70" />
+                                <span className="text-sm font-medium">{stat.label}</span>
                             </div>
-                        )}
-                    </CardContent>
-                </Card>
+                            <span className="text-xl font-bold">{stat.value}</span>
+                        </div>
+                    ))}
+                </div>
+
+                {/* ── Gráficos principales ──────────────────────── */}
+                <div className="grid grid-cols-3 gap-4">
+                    {/* Ingresos vs Salidas — ocupa 2 columnas */}
+                    <div className="col-span-2">
+                        <EntriesVsDeparturesChart data={charts.entries_vs_departures} />
+                    </div>
+
+                    {/* Ventas por día */}
+                    <div className="col-span-1">
+                        <SalesByWeekdayChart data={charts.sales_by_weekday} />
+                    </div>
+                </div>
+
+                {/* ── Segunda fila de gráficos ──────────────────── */}
+                <div className="grid grid-cols-2 gap-4">
+                    <TopProductsChart data={charts.top_products} />
+                    <CriticalStockChart data={charts.critical_stock} />
+                </div>
+
+                {/* ── Calendario + Alertas ──────────────────────── */}
+                <div className="grid grid-cols-3 gap-4">
+                    {/* Calendario ocupa 2 columnas */}
+                    <div className="col-span-1">
+                        <BatchesCalendar data={expiringCalendar} />
+                    </div>
+
+                    {/* Panel de alertas */}
+                    <div className="col-span-2">
+                        <AlertsPanel
+                            lowStockProducts={lowStockProducts}
+                            expiringBatches={expiringBatches}
+                            recentMovements={recentMovements}
+                        />
+                    </div>
+                </div>
 
             </div>
         </>
