@@ -1,7 +1,5 @@
 import { Head, router } from '@inertiajs/react'
-import {
-    Package, AlertTriangle, CalendarX, DollarSign, Layers,
-} from 'lucide-react'
+import { Package, AlertTriangle, CalendarX, DollarSign, Layers } from 'lucide-react'
 import { useState } from 'react'
 import type { PageProps, Product, Batch, StockMovement } from '@/types'
 import { AlertsPanel } from './components/Alertspanel'
@@ -66,7 +64,7 @@ export default function Dashboard({
 
     function handlePeriodChange(p: string) {
         setSelectedPeriod(p)
-        router.get('/', { period: p }, { preserveState: true, replace: true })
+        router.get('/', { period: p }, { preserveState: true, replace: true, preserveScroll: true, })
     }
 
     const currentMonth = new Date().toLocaleDateString('es-PE', {
@@ -75,24 +73,96 @@ export default function Dashboard({
 
     return (
         <>
-            <Head title="Dashboard" />
+            <Head title="Dashboard de Control" />
 
-            <div className="flex flex-col gap-5 p-6">
+            <div className="flex flex-col gap-6 p-8 bg-slate-50/50 min-h-screen">
 
-                {/* ── Header con filtro de período ──────────────── */}
-                <div className="flex items-center justify-between">
+                {/* ── Header con Filtro Ejecutivo ──────────────── */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100">
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-                        <p className="text-sm text-gray-500 capitalize mt-0.5">{currentMonth}</p>
+                        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard de Gestión</h1>
+                        <p className="text-sm text-slate-500 capitalize mt-0.5">{currentMonth}</p>
                     </div>
-                    <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+                </div>
+
+                {/* ── Fila 1: KPIs Principales ─────────────────────────────── */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <KpiCard
+                        title="Total Productos"
+                        value={kpis.total_products}
+                        icon={<Package className="h-5 w-5" />}
+                        color="blue"
+                    />
+                    <KpiCard
+                        title="Stock Crítico / Bajo"
+                        value={kpis.low_stock_count}
+                        subtitle={kpis.out_of_stock_count > 0 ? `${kpis.out_of_stock_count} críticamente sin stock` : undefined}
+                        icon={<AlertTriangle className="h-5 w-5" />}
+                        color={kpis.low_stock_count > 0 ? 'amber' : 'gray'}
+                        alert={kpis.low_stock_count > 0}
+                    />
+                    <KpiCard
+                        title="Lotes por Vencer"
+                        value={kpis.expiring_count}
+                        subtitle="Próximos 30 días"
+                        icon={<CalendarX className="h-5 w-5" />}
+                        color={kpis.expiring_count > 0 ? 'red' : 'gray'}
+                        alert={kpis.expiring_count > 0}
+                    />
+                    <KpiCard
+                        title="Ventas del Período"
+                        value={`S/ ${kpis.sales_in_period.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                        subtitle={`${kpis.departures_in_period} salidas · ${kpis.entries_in_period} ingresos`}
+                        icon={<DollarSign className="h-5 w-5" />}
+                        color="green"
+                    />
+                </div>
+
+                {/* ── Fila 2: Sub-KPIs de Lotes Muted ───────────────────────── */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    {[
+                        { label: 'Lotes activos', value: batchStats.active, color: 'bg-emerald-50/60 text-emerald-700 border-emerald-100' },
+                        { label: 'Por vencer', value: batchStats.expiring, color: 'bg-amber-50/60 text-amber-700 border-amber-100' },
+                        { label: 'Vencidos', value: batchStats.expired, color: 'bg-rose-50/60 text-rose-700 border-rose-100' },
+                        { label: 'Agotados', value: batchStats.depleted, color: 'bg-slate-100/60 text-slate-600 border-slate-200/60' },
+                    ].map((stat) => (
+                        <div
+                            key={stat.label}
+                            className={`flex items-center justify-between rounded-xl border p-4 transition-all hover:shadow-sm ${stat.color}`}
+                        >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <Layers className="h-4 w-4 opacity-75 shrink-0" />
+                                <span className="text-xs font-medium tracking-wide truncate">{stat.label}</span>
+                            </div>
+                            <span className="text-lg font-bold ml-2">{stat.value}</span>
+                        </div>
+                    ))}
+                </div>
+
+                {/* ── Fila 3: Bloque Analítico Principal ──────────────────────── */}
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                    <div className="lg:col-span-1 h-full">
+                        <BatchesCalendar data={expiringCalendar} />
+                    </div>
+                    <div className="lg:col-span-2 h-full">
+                        <AlertsPanel
+                            lowStockProducts={lowStockProducts}
+                            expiringBatches={expiringBatches}
+                            recentMovements={recentMovements}
+                        />
+                    </div>
+                </div>
+
+                <div className="flex items-center justify-start gap-4">
+                    <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl self-start sm:self-auto">
                         {PERIOD_OPTIONS.map((opt) => (
                             <button
                                 key={opt.value}
                                 onClick={() => handlePeriodChange(opt.value)}
-                                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-all ${selectedPeriod === opt.value
-                                        ? 'bg-white text-gray-900 shadow-sm'
-                                        : 'text-gray-500 hover:text-gray-700'
+                                className={`px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all duration-200 ${selectedPeriod === opt.value
+                                    ? 'bg-white text-slate-900 shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-800'
                                     }`}
                             >
                                 {opt.label}
@@ -101,94 +171,20 @@ export default function Dashboard({
                     </div>
                 </div>
 
-                {/* ── KPIs — fila 1 ─────────────────────────────── */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <KpiCard
-                        title="Total productos"
-                        value={kpis.total_products}
-                        icon={<Package className="h-5 w-5" />}
-                        color="blue"
-                    />
-                    <KpiCard
-                        title="Stock bajo"
-                        value={kpis.low_stock_count}
-                        subtitle={kpis.out_of_stock_count > 0 ? `${kpis.out_of_stock_count} sin stock` : undefined}
-                        icon={<AlertTriangle className="h-5 w-5" />}
-                        color={kpis.low_stock_count > 0 ? 'amber' : 'gray'}
-                        alert={kpis.low_stock_count > 0}
-                    />
-                    <KpiCard
-                        title="Lotes por vencer"
-                        value={kpis.expiring_count}
-                        subtitle="próximos 30 días"
-                        icon={<CalendarX className="h-5 w-5" />}
-                        color={kpis.expiring_count > 0 ? 'red' : 'gray'}
-                        alert={kpis.expiring_count > 0}
-                    />
-                    <KpiCard
-                        title="Ventas del período"
-                        value={`S/ ${kpis.sales_in_period.toFixed(2)}`}
-                        subtitle={`${kpis.departures_in_period} salidas · ${kpis.entries_in_period} ingresos`}
-                        icon={<DollarSign className="h-5 w-5" />}
-                        color="green"
-                    />
-                </div>
-
-                {/* ── KPIs lotes — fila 2 ───────────────────────── */}
-                <div className="grid grid-cols-4 gap-3">
-                    {[
-                        { label: 'Lotes activos', value: batchStats.active, color: 'bg-green-50 text-green-700 border-green-200' },
-                        { label: 'Por vencer', value: batchStats.expiring, color: 'bg-amber-50 text-amber-700 border-amber-200' },
-                        { label: 'Vencidos', value: batchStats.expired, color: 'bg-red-50 text-red-700 border-red-200' },
-                        { label: 'Agotados', value: batchStats.depleted, color: 'bg-gray-50 text-gray-700 border-gray-200' },
-                    ].map((stat) => (
-                        <div
-                            key={stat.label}
-                            className={`flex items-center justify-between rounded-lg border px-4 py-3 ${stat.color}`}
-                        >
-                            <div className="flex items-center gap-2">
-                                <Layers className="h-4 w-4 opacity-70" />
-                                <span className="text-sm font-medium">{stat.label}</span>
-                            </div>
-                            <span className="text-xl font-bold">{stat.value}</span>
-                        </div>
-                    ))}
-                </div>
-
-                {/* ── Gráficos principales ──────────────────────── */}
-                <div className="grid grid-cols-3 gap-4">
-                    {/* Ingresos vs Salidas — ocupa 2 columnas */}
-                    <div className="col-span-2">
+                {/* ── Fila 3: Bloque Analítico Principal ──────────────────────── */}
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <div className="lg:col-span-2">
                         <EntriesVsDeparturesChart data={charts.entries_vs_departures} />
                     </div>
-
-                    {/* Ventas por día */}
-                    <div className="col-span-1">
+                    <div className="lg:col-span-2">
                         <SalesByWeekdayChart data={charts.sales_by_weekday} />
                     </div>
                 </div>
 
-                {/* ── Segunda fila de gráficos ──────────────────── */}
-                <div className="grid grid-cols-2 gap-4">
+                {/* ── Fila 4: Distribución y Quiebres de Inventario ──────────────────── */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <TopProductsChart data={charts.top_products} />
                     <CriticalStockChart data={charts.critical_stock} />
-                </div>
-
-                {/* ── Calendario + Alertas ──────────────────────── */}
-                <div className="grid grid-cols-3 gap-4">
-                    {/* Calendario ocupa 2 columnas */}
-                    <div className="col-span-1">
-                        <BatchesCalendar data={expiringCalendar} />
-                    </div>
-
-                    {/* Panel de alertas */}
-                    <div className="col-span-2">
-                        <AlertsPanel
-                            lowStockProducts={lowStockProducts}
-                            expiringBatches={expiringBatches}
-                            recentMovements={recentMovements}
-                        />
-                    </div>
                 </div>
 
             </div>

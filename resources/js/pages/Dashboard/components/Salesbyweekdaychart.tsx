@@ -1,15 +1,13 @@
 import { CalendarDays } from 'lucide-react'
-import {
-    BarChart, Bar, XAxis, YAxis, CartesianGrid,
-    Tooltip, ResponsiveContainer, Cell,
-} from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface Props {
     data: { day: string; count: number; total: number }[]
 }
 
-const COLORS = ['#c7d2fe', '#a5b4fc', '#818cf8', '#6366f1', '#4f46e5', '#4338ca', '#3730a3']
+// Rampa secuencial limpia que culmina en tu color de marca #2C4174
+const COLS_RAMP = ['#E2E8F0', '#CBD5E1', '#94A3B8', '#64748B', '#475569', '#334155', '#2C4174']
 
 function CustomTooltip({ active, payload, label }: any) {
     if (!active || !payload?.length) {
@@ -17,13 +15,13 @@ function CustomTooltip({ active, payload, label }: any) {
     }
 
     return (
-        <div className="bg-white border rounded-lg shadow-lg p-3 text-sm">
-            <p className="font-semibold text-gray-900 mb-1">{label}</p>
-            <p className="text-gray-600">
-                Ventas: <span className="font-medium">{payload[0]?.value}</span>
+        <div className="bg-white border border-slate-100 rounded-xl shadow-xl p-3 text-xs space-y-1">
+            <p className="font-bold text-slate-800 mb-1">{label}</p>
+            <p className="text-slate-500 font-medium">
+                Transacciones: <span className="font-bold text-slate-800">{payload[0]?.value}</span>
             </p>
             {payload[0]?.payload?.total !== undefined && (
-                <p className="text-gray-500 text-xs">
+                <p className="text-[#2C4174] font-semibold pt-0.5 border-t border-slate-50">
                     Total: S/ {payload[0].payload.total.toFixed(2)}
                 </p>
             )}
@@ -32,40 +30,42 @@ function CustomTooltip({ active, payload, label }: any) {
 }
 
 export function SalesByWeekdayChart({ data }: Props) {
+    const hasSales = data.some((d) => d.count > 0)
+
     return (
-        <Card className="h-full">
-            <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-indigo-600" />
-                    Ventas por día de la semana
+        <Card className="border-slate-100 shadow-sm bg-white h-full">
+            <CardHeader className="pb-4">
+                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                    <CalendarDays className="h-4 w-4 text-[#2C4174]" />
+                    Frecuencia Semanal de Ventas
                 </CardTitle>
             </CardHeader>
             <CardContent>
-                {data.every((d) => d.count === 0) ? (
-                    <div className="flex items-center justify-center h-48 text-gray-400 text-sm">
+                {!hasSales ? (
+                    <div className="flex items-center justify-center h-56 text-slate-400 text-xs font-medium">
                         Sin ventas en el período
                     </div>
                 ) : (
-                    <ResponsiveContainer width="100%" height={220}>
-                        <BarChart data={data} margin={{ top: 5, right: 5, left: -20, bottom: 5 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
+                    <ResponsiveContainer width="100%" height={230}>
+                        <BarChart data={data} margin={{ top: 10, right: 5, left: -25, bottom: 5 }}>
+                            <CartesianGrid strokeDasharray="4 4" stroke="#F1F5F9" vertical={false} />
                             <XAxis
                                 dataKey="day"
-                                tick={{ fontSize: 11, fill: '#6b7280' }}
+                                tick={{ fontSize: 11, fill: '#94A3B8', fontWeight: 500 }}
                                 tickLine={false}
                                 axisLine={false}
                             />
                             <YAxis
-                                tick={{ fontSize: 11, fill: '#6b7280' }}
+                                tick={{ fontSize: 11, fill: '#94A3B8', fontWeight: 500 }}
                                 tickLine={false}
                                 axisLine={false}
                             />
                             <Tooltip content={<CustomTooltip />} />
-                            <Bar dataKey="count" name="count" radius={[4, 4, 0, 0]}>
+                            <Bar dataKey="count" name="Ventas" radius={[4, 4, 0, 0]} maxBarSize={32}>
                                 {data.map((_, index) => (
                                     <Cell
-                                        key={index}
-                                        fill={COLORS[index % COLORS.length]}
+                                        key={`cell-${index}`}
+                                        fill={COLS_RAMP[index % COLS_RAMP.length]}
                                     />
                                 ))}
                             </Bar>
