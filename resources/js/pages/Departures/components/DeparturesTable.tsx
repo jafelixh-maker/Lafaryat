@@ -1,3 +1,5 @@
+"use client"
+
 import { useForm, router } from '@inertiajs/react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal, Eye, CheckCircle, XCircle } from 'lucide-react'
@@ -7,6 +9,7 @@ import { DataTable } from '@/components/DataTable'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card' // Importamos Card de Shadcn
 import {
     DropdownMenu, DropdownMenuContent, DropdownMenuItem,
     DropdownMenuSeparator, DropdownMenuTrigger,
@@ -54,27 +57,27 @@ export function DeparturesTable({ departures }: Props) {
             accessorKey: 'departure_number',
             header: 'Nº Salida',
             cell: ({ row }) => (
-                <span className="font-mono font-semibold text-gray-900">
+                <span className="font-mono font-bold text-primary tracking-tight">
                     {row.original.departure_number}
                 </span>
             ),
         },
         {
             id: 'customer',
-            header: 'Cliente',
+            header: 'Cliente / Destino',
             cell: ({ row }) => {
                 const d = row.original
 
                 if (!d.customer_name && !d.customer_document) {
-                    return <span className="text-gray-400 italic text-sm">—</span>
+                    return <span className="text-slate-400 italic text-xs font-medium">— Sin asignar —</span>
                 }
 
                 return (
-                    <div>
-                        <p className="font-medium text-gray-900 text-sm">{d.customer_name}</p>
+                    <div className="space-y-0.5 max-w-[220px]">
+                        <p className="font-semibold text-slate-800 text-sm truncate">{d.customer_name}</p>
                         {d.customer_document && (
-                            <p className="text-xs text-gray-500">
-                                {d.customer_document_type?.toUpperCase()}: {d.customer_document}
+                            <p className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wider">
+                                {d.customer_document_type}: {d.customer_document}
                             </p>
                         )}
                     </div>
@@ -83,34 +86,36 @@ export function DeparturesTable({ departures }: Props) {
         },
         {
             accessorKey: 'departure_type',
-            header: 'Tipo',
+            header: 'Tipo de Salida',
             cell: ({ row }) => (
-                <Badge variant="outline" className="text-xs">
+                <Badge variant="outline" className="text-[11px] font-semibold rounded-lg bg-slate-50 border-slate-200 text-slate-700 px-2 py-0.5">
                     {DEPARTURE_TYPE_LABELS[row.original.departure_type] ?? row.original.departure_type}
                 </Badge>
             ),
         },
         {
             accessorKey: 'departure_date',
-            header: 'Fecha',
+            header: 'Fecha Emisión',
             cell: ({ row }) => (
-                <span className="text-sm text-gray-700">
-                    {new Date(row.original.departure_date + 'T00:00:00').toLocaleDateString('es-PE')}
+                <span className="text-xs font-semibold text-slate-600">
+                    {new Date(row.original.departure_date).toLocaleDateString('es-PE')}
                 </span>
             ),
         },
         {
             accessorKey: 'details_count',
-            header: 'Productos',
+            header: 'Ítems',
             cell: ({ row }) => (
-                <Badge variant="secondary">{row.original.details_count ?? 0}</Badge>
+                <Badge variant="secondary" className="font-mono font-bold text-xs rounded-md px-2 py-0">
+                    {row.original.details_count ?? 0}
+                </Badge>
             ),
         },
         {
             accessorKey: 'total_amount',
-            header: 'Total',
+            header: 'Total Operación',
             cell: ({ row }) => (
-                <span className="font-semibold text-gray-900">
+                <span className="font-bold text-slate-900 tracking-tight">
                     S/ {parseFloat(row.original.total_amount).toFixed(2)}
                 </span>
             ),
@@ -129,42 +134,42 @@ export function DeparturesTable({ departures }: Props) {
                 return (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 p-0 rounded-xl hover:bg-slate-100 text-slate-500">
                                 <MoreHorizontal className="h-4 w-4" />
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => router.get(`/departures/${d.id}`)}>
-                                <Eye className="h-4 w-4 mr-2" />
+                        <DropdownMenuContent align="end" className="rounded-xl shadow-xl border-slate-100 min-w-[150px]">
+                            <DropdownMenuItem className="text-xs font-medium cursor-pointer" onClick={() => router.get(`/departures/${d.id}`)}>
+                                <Eye className="h-3.5 w-3.5 mr-2 text-slate-400" />
                                 Ver detalle
                             </DropdownMenuItem>
                             {d.status === 'draft' && (
                                 <>
-                                    <DropdownMenuSeparator />
+                                    <DropdownMenuSeparator className="border-slate-50" />
                                     <DropdownMenuItem
                                         onClick={() => setConfirming(d)}
-                                        className="text-green-600 focus:text-green-600"
+                                        className="text-xs font-semibold text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50/50 cursor-pointer"
                                     >
-                                        <CheckCircle className="h-4 w-4 mr-2" />
+                                        <CheckCircle className="h-3.5 w-3.5 mr-2" />
                                         Confirmar salida
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
                                         onClick={() => setCancelling(d)}
-                                        className="text-red-600 focus:text-red-600"
+                                        className="text-xs font-semibold text-rose-600 focus:text-rose-700 focus:bg-rose-50/50 cursor-pointer"
                                     >
-                                        <XCircle className="h-4 w-4 mr-2" />
+                                        <XCircle className="h-3.5 w-3.5 mr-2" />
                                         Anular
                                     </DropdownMenuItem>
                                 </>
                             )}
                             {d.status === 'confirmed' && (
                                 <>
-                                    <DropdownMenuSeparator />
+                                    <DropdownMenuSeparator className="border-slate-50" />
                                     <DropdownMenuItem
                                         onClick={() => setCancelling(d)}
-                                        className="text-red-600 focus:text-red-600"
+                                        className="text-xs font-semibold text-rose-600 focus:text-rose-700 focus:bg-rose-50/50 cursor-pointer"
                                     >
-                                        <XCircle className="h-4 w-4 mr-2" />
+                                        <XCircle className="h-3.5 w-3.5 mr-2" />
                                         Anular
                                     </DropdownMenuItem>
                                 </>
@@ -178,17 +183,23 @@ export function DeparturesTable({ departures }: Props) {
 
     return (
         <>
-            <DataTable
-                columns={columns}
-                data={departures}
-                emptyMessage="No hay salidas registradas."
-            />
+            {/* Contenedor Unificado para la Tabla con el mismo estilo de los filtros */}
+            <Card className="border-slate-100 shadow-sm bg-white rounded-xl overflow-hidden">
+                <CardContent className="px-4">
+                    <DataTable
+                        columns={columns}
+                        data={departures}
+                        emptyMessage="No hay salidas registradas."
+                    />
+                </CardContent>
+            </Card>
 
+            {/* Diálogos de Confirmación */}
             <ConfirmDialog
                 open={!!confirming}
                 onOpenChange={(open) => !open && setConfirming(null)}
-                title="¿Confirmar salida?"
-                description={`La salida ${confirming?.departure_number} descontará el stock de todos los lotes incluidos.`}
+                title="¿Confirmar despacho de inventario?"
+                description={`La salida con código estructural ${confirming?.departure_number} procesará la baja y descontará el stock de todos los lotes asignados.`}
                 confirmLabel={processing ? 'Confirmando...' : 'Confirmar'}
                 variant="default"
                 onConfirm={handleConfirm}
@@ -197,9 +208,9 @@ export function DeparturesTable({ departures }: Props) {
             <ConfirmDialog
                 open={!!cancelling}
                 onOpenChange={(open) => !open && setCancelling(null)}
-                title="¿Anular salida?"
-                description={`La salida ${cancelling?.departure_number} será anulada${cancelling?.status === 'confirmed' ? ' y el stock será repuesto' : ''}.`}
-                confirmLabel={processing ? 'Anulando...' : 'Anular'}
+                title="¿Anular registro de salida?"
+                description={`La salida ${cancelling?.departure_number} será revocada permanentemente. ${cancelling?.status === 'confirmed' ? 'Esta acción repondrá automáticamente el stock de los medicamentos a sus respectivos lotes.' : ''}`}
+                confirmLabel={processing ? 'Anulando...' : 'Anular Salida'}
                 variant="destructive"
                 onConfirm={handleCancel}
             />
