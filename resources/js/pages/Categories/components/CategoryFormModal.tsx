@@ -85,7 +85,7 @@ export function CategoryFormModal({ open, onOpenChange, category, parentOptions 
                             value={data.parent_id}
                             onValueChange={(val) => setData('parent_id', val === 'none' ? '' : val)}
                         >
-                            <SelectTrigger>
+                            <SelectTrigger className='w-full'>
                                 <SelectValue placeholder="Sin categoría padre (raíz)" />
                             </SelectTrigger>
                             <SelectContent>
