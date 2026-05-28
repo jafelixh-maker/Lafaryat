@@ -1,11 +1,14 @@
+"use client"
+
 import { useForm } from '@inertiajs/react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { Ban } from 'lucide-react'
+import { Ban, Layers } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { DataTable } from '@/components/DataTable'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import type { Batch } from '@/types'
 
 interface Props {
@@ -32,18 +35,18 @@ export function BatchesTable({ batches }: Props) {
         )
 
         if (days < 0) {
-            return { label: `Venció hace ${Math.abs(days)}d`, color: 'text-red-600' }
+            return { label: `Venció hace ${Math.abs(days)}d`, color: 'text-rose-600 bg-rose-50 border-rose-100' }
         }
 
         if (days <= 30) {
-            return { label: `Vence en ${days}d`, color: 'text-red-500' }
+            return { label: `Vence en ${days}d`, color: 'text-rose-500 bg-rose-50/50 border-rose-100/60' }
         }
 
         if (days <= 60) {
-            return { label: `Vence en ${days}d`, color: 'text-amber-500' }
+            return { label: `Vence en ${days}d`, color: 'text-amber-600 bg-amber-50 border-amber-100' }
         }
 
-        return { label: `Vence en ${days}d`, color: 'text-gray-400' }
+        return { label: `Vence en ${days}d`, color: 'text-slate-400 bg-slate-50 border-slate-100' }
     }
 
     const columns: ColumnDef<Batch>[] = [
@@ -51,40 +54,47 @@ export function BatchesTable({ batches }: Props) {
             accessorKey: 'batch_number',
             header: 'Nº Lote',
             cell: ({ row }) => (
-                <span className="font-mono font-medium text-gray-900">
-                    {row.original.batch_number}
-                </span>
+                <div className="flex items-center gap-2">
+                    <div className="p-1.5 rounded-lg bg-primary/5 text-primary shrink-0">
+                        <Layers className="h-3.5 w-3.5" />
+                    </div>
+                    <span className="font-mono font-bold text-slate-900 tracking-tight text-sm">
+                        {row.original.batch_number}
+                    </span>
+                </div>
             ),
         },
         {
             accessorKey: 'product.name',
-            header: 'Producto',
+            header: 'Fármaco / Medicamento',
             cell: ({ row }) => (
-                <div>
-                    <p className="font-medium text-gray-900">{row.original.product?.name ?? '—'}</p>
-                    <p className="text-xs text-gray-500">{row.original.product?.laboratory?.name}</p>
+                <div className="max-w-[240px]">
+                    <p className="font-bold text-slate-800 text-sm truncate">{row.original.product?.name ?? '—'}</p>
+                    <p className="text-[11px] font-medium text-slate-400 truncate">{row.original.product?.laboratory?.name}</p>
                 </div>
             ),
         },
         {
             accessorKey: 'expiration_date',
-            header: 'Vencimiento',
+            header: 'Vencimiento Operativo',
             cell: ({ row }) => {
                 const { label, color } = getDaysInfo(row.original.expiration_date)
 
                 return (
-                    <div>
-                        <p className="text-sm text-gray-900">
+                    <div className="flex gap-4">
+                        <p className="text-xs font-bold text-slate-800">
                             {new Date(row.original.expiration_date).toLocaleDateString('es-PE')}
                         </p>
-                        <p className={`text-xs font-medium ${color}`}>{label}</p>
+                        <span className={`inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${color}`}>
+                            {label}
+                        </span>
                     </div>
                 )
             },
         },
         {
             accessorKey: 'current_quantity',
-            header: 'Stock actual',
+            header: 'Nivel de Existencias',
             cell: ({ row }) => {
                 const b = row.original
                 const pct = b.initial_quantity > 0
@@ -92,16 +102,19 @@ export function BatchesTable({ batches }: Props) {
                     : 0
 
                 return (
-                    <div>
-                        <span className={`font-semibold text-sm ${b.current_quantity === 0 ? 'text-red-600' : 'text-gray-900'}`}>
-                            {b.current_quantity}
-                        </span>
-                        <span className="text-xs text-gray-400 ml-1">/ {b.initial_quantity}</span>
-                        <div className="w-20 h-1.5 bg-gray-200 rounded-full mt-1">
+                    <div className="space-y-1.5 min-w-[100px]">
+                        <div className="flex items-baseline text-xs font-medium">
+                            <span className={`font-bold font-mono text-sm ${b.current_quantity === 0 ? 'text-rose-600' : 'text-slate-900'}`}>
+                                {b.current_quantity}
+                            </span>
+                            <span className="text-slate-400 font-medium ml-1">/ {b.initial_quantity} u.</span>
+                        </div>
+                        {/* Barra de progreso fluida estilo Shadcn UI */}
+                        <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/40">
                             <div
-                                className={`h-1.5 rounded-full transition-all ${pct > 50 ? 'bg-green-500' : pct > 20 ? 'bg-amber-500' : 'bg-red-500'
+                                className={`h-full rounded-full transition-all duration-500 ${pct > 50 ? 'bg-emerald-500' : pct > 20 ? 'bg-amber-500' : 'bg-rose-500'
                                     }`}
-                                style={{ width: `${pct}%` }}
+                                style={{ width: `${Math.min(pct, 100)}%` }}
                             />
                         </div>
                     </div>
@@ -110,27 +123,35 @@ export function BatchesTable({ batches }: Props) {
         },
         {
             accessorKey: 'status',
-            header: 'Estado',
-            cell: ({ row }) => <StatusBadge status={row.original.status} />,
+            header: 'Estado Guía',
+            cell: ({ row }) => <StatusBadge className='w-20' status={row.original.status} />,
         },
         {
             id: 'actions',
             header: '',
             cell: ({ row }) => {
                 if (row.original.status !== 'active') {
-                    return null
+                    return (
+                        <div className="flex w-full justify-center items-center gap-2">
+                            <span className="text-xs font-medium text-slate-400 italic">
+                                Sin acciones disp.
+                            </span>
+                        </div>
+                    )
                 }
 
                 return (
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-8 text-orange-600 hover:text-orange-700 hover:bg-orange-50 text-xs gap-1.5"
-                        onClick={() => setRecalling(row.original)}
-                    >
-                        <Ban className="h-3.5 w-3.5" />
-                        Retirar
-                    </Button>
+                    <div className="flex w-full justify-center items-center gap-2">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 text-amber-600 hover:text-amber-700 hover:bg-amber-50 border border-transparent hover:border-amber-100 rounded-xl text-xs font-bold tracking-wide gap-1.5 transition-all"
+                            onClick={() => setRecalling(row.original)}
+                        >
+                            <Ban className="h-3.5 w-3.5" />
+                            Retirar Lote
+                        </Button>
+                    </div>
                 )
             },
         },
@@ -138,17 +159,22 @@ export function BatchesTable({ batches }: Props) {
 
     return (
         <>
-            <DataTable
-                columns={columns}
-                data={batches}
-                emptyMessage="No hay lotes registrados. Se crean automáticamente al confirmar ingresos."
-            />
+            <Card className="border-slate-100 shadow-sm bg-white rounded-xl overflow-hidden">
+                <CardContent className="px-6">
+                    <DataTable
+                        columns={columns}
+                        data={batches}
+                        emptyMessage="No hay lotes registrados. Se crean automáticamente al confirmar ingresos."
+                    />
+                </CardContent>
+            </Card>
+
             <ConfirmDialog
                 open={!!recalling}
                 onOpenChange={(open) => !open && setRecalling(null)}
-                title="¿Marcar lote como retirado?"
-                description={`El lote "${recalling?.batch_number}" será marcado como retirado del mercado y no podrá usarse en nuevas salidas.`}
-                confirmLabel={processing ? 'Procesando...' : 'Marcar como retirado'}
+                title="¿Decretar retiro de lote del mercado?"
+                description={`El lote clínico "${recalling?.batch_number}" será marcado bajo estado de cuarentena/retiro. Esta acción de auditoría congelará las existencias e impedirá su despacho en cualquier tipo de salida.`}
+                confirmLabel={processing ? 'Inmovilizando...' : 'Retirar de Circulación'}
                 variant="destructive"
                 onConfirm={handleRecall}
             />
