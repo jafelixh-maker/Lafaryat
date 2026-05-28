@@ -101,7 +101,7 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                                 value={data.category_id}
                                 onValueChange={(v) => setData('category_id', v)}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger className='w-full'>
                                     <SelectValue placeholder="Seleccionar" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -121,7 +121,7 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                                 value={data.laboratory_id}
                                 onValueChange={(v) => setData('laboratory_id', v)}
                             >
-                                <SelectTrigger>
+                                <SelectTrigger className='w-full'>
                                     <SelectValue placeholder="Seleccionar" />
                                 </SelectTrigger>
                                 <SelectContent>
