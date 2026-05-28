@@ -1,3 +1,5 @@
+"use client"
+
 import { router } from '@inertiajs/react'
 import { ChevronLeft, ChevronRight, CalendarX } from 'lucide-react'
 import { useState } from 'react'
@@ -41,17 +43,21 @@ export function BatchesCalendar({ data }: Props) {
     const startPad = firstDay.getDay()
 
     function prevMonth() {
-        setCurrent((c) => ({
-            year: c.month === 0 ? c.year - 1 : c.year,
-            month: c.month === 0 ? 11 : c.month - 1,
-        }))
+        setCurrent((c) => {
+            return {
+                year: c.month === 0 ? c.year - 1 : c.year,
+                month: c.month === 0 ? 11 : c.month - 1,
+            }
+        })
     }
 
     function nextMonth() {
-        setCurrent((c) => ({
-            year: c.month === 11 ? c.year + 1 : c.year,
-            month: c.month === 11 ? 0 : c.month + 1,
-        }))
+        setCurrent((c) => {
+            return {
+                year: c.month === 11 ? c.year + 1 : c.year,
+                month: c.month === 11 ? 0 : c.month + 1,
+            }
+        })
     }
 
     function getDiffDays(dateStr: string): number {
@@ -69,19 +75,18 @@ export function BatchesCalendar({ data }: Props) {
         const diff = getDiffDays(dateStr)
 
         if (diff < 0) {
-            return 'bg-rose-50 text-rose-700 border-rose-200 cursor-pointer hover:bg-rose-100'
+            return 'bg-rose-50 text-rose-700 border-rose-200 cursor-pointer hover:bg-rose-100/80'
         }
 
         if (diff <= 7) {
-            return 'bg-rose-100 text-rose-900 border-rose-300 font-bold cursor-pointer hover:bg-rose-200'
+            return 'bg-rose-100 text-rose-900 border-rose-200 font-bold cursor-pointer hover:bg-rose-200/80'
         }
 
         if (diff <= 30) {
-            return 'bg-amber-50 text-amber-800 border-amber-200 cursor-pointer hover:bg-amber-100'
+            return 'bg-amber-50 text-amber-800 border-amber-200 cursor-pointer hover:bg-amber-100/80'
         }
 
-        // Integrado a tu color principal #2C4174 de forma muy sutil (blue soft)
-        return 'bg-blue-50 text-[#2C4174] border-blue-100/70 cursor-pointer hover:bg-blue-100'
+        return 'bg-primary/5 text-primary border-primary/10 cursor-pointer hover:bg-primary/10'
     }
 
     function handleDayClick(dateStr: string) {
@@ -91,7 +96,7 @@ export function BatchesCalendar({ data }: Props) {
     const cells = []
 
     for (let i = 0; i < startPad; i++) {
-        cells.push(<div key={`pad-${i}`} className="aspect-square" />)
+        cells.push(<div key={`pad-${i}`} className="aspect-square w-8 h-8" />)
     }
 
     for (let day = 1; day <= totalDays; day++) {
@@ -103,40 +108,40 @@ export function BatchesCalendar({ data }: Props) {
         cells.push(
             <TooltipProvider key={dateStr} delayDuration={100}>
                 <Tooltip>
-                    <TooltipTrigger asChild className="w-full">
+                    <TooltipTrigger asChild>
                         <div
-                            onClick={() => item && handleDayClick(dateStr)}
+                            onClick={() => {
+                                if (item) {
+                                    handleDayClick(dateStr)
+                                }
+                            }}
                             className={`
-                                aspect-square flex flex-col items-center justify-center border border-slate-100/60
-                                rounded-full text-xs font-semibold transition-all duration-150 select-none p-0! m-0! h-8 w-8!
-                                ${isToday ? 'ring-2 ring-[#2C4174] ring-offset-1 z-10' : ''}
+                                aspect-square h-8 w-8 flex flex-col items-center justify-center border border-slate-100/60
+                                rounded-full text-xs font-bold transition-all duration-150 select-none cursor-default
+                                ${isToday ? 'ring-2 ring-primary ring-offset-1 z-10' : ''}
                                 ${dayClass}
                             `}
                         >
                             <span>{day}</span>
-                            {/* {item && (
-                                <span className="text-[9px] font-extrabold leading-none mt-0.5 px-1 py-0.5 bg-white/60 rounded">
-                                    {item.count}
-                                </span>
-                            )} */}
                         </div>
                     </TooltipTrigger>
                     {item && (
-                        <TooltipContent side="top" className="max-w-64 p-3 z-50 bg-slate-900 border-slate-800 rounded-xl text-white shadow-xl">
-                            <p className="font-bold text-xs mb-2 text-slate-300">
+                        <TooltipContent side="top" className="max-w-64 p-3 z-50 bg-slate-950 border-slate-800 rounded-xl text-white shadow-xl">
+                            <p className="font-bold text-[11px] mb-2 text-slate-400 border-b border-slate-800 pb-1.5">
                                 {day} de {MONTHS[current.month]} — {item.count} lote(s)
                             </p>
                             <div className="space-y-2">
                                 {item.batches.slice(0, 5).map((b) => (
-                                    <div key={b.id} className="text-[11px] leading-relaxed border-b border-slate-800/60 pb-1 last:border-0 last:pb-0">
-                                        <span className="font-mono font-bold text-amber-400">{b.batch_number}</span>
-                                        <span className="text-slate-400 mx-1">·</span>
-                                        <span className="text-slate-200 font-medium">{b.product_name}</span>
-                                        <span className="text-slate-400 ml-1">({b.quantity} uds)</span>
+                                    <div key={b.id} className="text-[11px] leading-tight flex flex-col gap-0.5">
+                                        <p className="font-bold text-slate-200 truncate">{b.product_name}</p>
+                                        <div className="flex items-center gap-1 text-[10px]">
+                                            <span className="font-mono font-bold text-amber-400 bg-amber-500/10 px-1 rounded">{b.batch_number}</span>
+                                            <span className="text-slate-500">({b.quantity} uds)</span>
+                                        </div>
                                     </div>
                                 ))}
                                 {item.batches.length > 5 && (
-                                    <p className="text-[10px] text-slate-500 italic pt-0.5">
+                                    <p className="text-[10px] text-slate-500 italic pt-0.5 border-t border-slate-900">
                                         +{item.batches.length - 5} productos más...
                                     </p>
                                 )}
@@ -149,65 +154,64 @@ export function BatchesCalendar({ data }: Props) {
     }
 
     return (
-        <Card className="border-slate-100 shadow-sm bg-white h-[440px] flex flex-col justify-between gap-1">
-            <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
+        <Card className="border-slate-100 shadow-sm bg-white min-h-[420px] flex flex-col justify-between rounded-xl overflow-hidden gap-2 py-2">
+            {/* Header del Calendario */}
+            <CardHeader className="border-b border-slate-50 flex items-center! p-2! px-6! justify-between">
+                <div className="flex items-center justify-between w-full">
                     <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
                         <CalendarX className="h-4 w-4 text-rose-500" />
-                        Vencimientos (90 Días)
+                        Monitoreo de Vencimientos
                     </CardTitle>
-                    <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
-                        {batchMap.size} días alerta
+                    <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md font-mono">
+                        {data.length} alertas activas
                     </span>
                 </div>
             </CardHeader>
 
-            <CardContent className="flex flex-col justify-center gap-4 items-center py-2">
-
-                <div className="flex items-center w-full justify-between px-1">
-                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-lg hover:bg-slate-100 text-slate-500" onClick={prevMonth}>
+            {/* Selector de Meses e Interfaz de Grilla */}
+            <CardContent className="flex-1 flex flex-col gap-4 justify-start">
+                <div className="flex items-center w-full justify-between bg-slate-50 p-1.5 rounded-lg border border-slate-100">
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-slate-500 hover:bg-white hover:shadow-sm" onClick={prevMonth}>
                         <ChevronLeft className="h-4 w-4" />
                     </Button>
-                    <span className="text-xs font-bold text-slate-700 tracking-wide">
+                    <span className="text-xs font-black text-slate-700 tracking-wide font-mono">
                         {MONTHS[current.month].toUpperCase()} {current.year}
                     </span>
-                    <Button variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-lg hover:bg-slate-100 text-slate-500" onClick={nextMonth}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-slate-500 hover:bg-white hover:shadow-sm" onClick={nextMonth}>
                         <ChevronRight className="h-4 w-4" />
                     </Button>
                 </div>
 
-                {batchMap.size === 0 && (
-                    <div className="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-100">
-                        <p className="text-xs text-slate-400 font-medium">Sin alertas de vencimiento próximas</p>
-                    </div>
-                )}
-
-                <div className="flex flex-col gap-2 items-center justify-center w-full h-full gap-2">
-                    <div className="grid grid-cols-7 w-full">
+                <div className="flex flex-col gap-2 w-full flex-1 justify-center">
+                    {/* Cabecera de Días de la Semana */}
+                    <div className="grid grid-cols-7 w-full text-center">
                         {DAYS.map((d) => (
-                            <div key={d} className="text-center text-[10px] m-0! p-0! font-bold text-slate-400">
+                            <div key={d} className="text-[10px] font-bold text-slate-400 font-mono">
                                 {d}
                             </div>
                         ))}
                     </div>
-                    <div className="grid grid-cols-7 w-full place-items-center gap-2">
+
+                    {/* Grilla de Celdas de Días Sincronizadas */}
+                    <div className="grid grid-cols-7 w-full place-items-center gap-y-2 gap-x-0">
                         {cells}
                     </div>
                 </div>
             </CardContent>
 
-            <CardFooter className="pb-4 pt-2 border-t border-slate-50">
-                <div className="flex flex-wrap items-center text-[10px] gap-4 font-semibold text-slate-400">
+            {/* Footer con Leyenda Comercial */}
+            <CardFooter className="pb-4 pt-3 border-t border-slate-50 bg-slate-50/30">
+                <div className="flex flex-wrap items-center justify-between text-[10px] gap-2 font-bold text-slate-400 w-full">
                     <span className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded bg-rose-400" />
+                        <span className="w-2 h-2 rounded bg-rose-500" />
                         Crítico (1-7d)
                     </span>
                     <span className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded bg-amber-200" />
+                        <span className="w-2 h-2 rounded bg-amber-400" />
                         Alerta (8-30d)
                     </span>
                     <span className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded bg-blue-100" />
+                        <span className="w-2 h-2 rounded bg-primary" />
                         Estable (31-90d)
                     </span>
                 </div>
