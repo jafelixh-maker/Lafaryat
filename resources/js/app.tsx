@@ -11,14 +11,19 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
+        // Normalizamos a minúsculas por si acaso
+        const pageName = name.toLowerCase();
+
         switch (true) {
-            case name === 'welcome':
+            case pageName === 'welcome':
                 return null;
-            case name.startsWith('Error/'):   // ← agregar esto
+            case pageName.startsWith('error/'):
                 return null;
-            case name.startsWith('auth/'):
+            case pageName === 'auth/login': // ← EXCLUSIÓN: Si es el login, no le pongas Layout automático
+                return null;
+            case pageName.startsWith('auth/'):
                 return AuthLayout;
-            case name.startsWith('settings/'):
+            case pageName.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:
                 return AppLayout;
