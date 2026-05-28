@@ -115,8 +115,8 @@ export default function DepartureCreate({ categories }: Props) {
                         <DepartureParams form={form} setForm={setForm} errors={errors} />
 
                         {/* Caja de Totales */}
-                        <Card className="border-slate-100 shadow-sm bg-slate-900 text-white overflow-hidden">
-                            <CardContent className="p-6 space-y-4">
+                        <Card className="border-slate-100 shadow-sm bg-slate-900 text-white overflow-hidden h-full">
+                            <CardContent className="p-6 space-y-4 h-full flex flex-col justify-between">
                                 <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                                     <div className="space-y-0.5">
                                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Resumen del Lote</p>

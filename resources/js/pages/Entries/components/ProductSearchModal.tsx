@@ -1,236 +1,154 @@
+"use client"
+
 import { Search, Package, ChevronRight } from 'lucide-react'
-import { useState, useEffect, useRef } from 'react'
-import { StatusBadge } from '@/components/StatusBadge'
+import { useState, useRef } from 'react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-    Dialog, DialogContent, DialogHeader, DialogTitle,
-} from '@/components/ui/dialog'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import type { Product, Batch } from '@/types'
+import type { SelectOption, Product } from '@/types'
 
 interface Props {
-    open: boolean
-    onOpenChange: (open: boolean) => void
-    onSelect: (product: Product, batch: Batch | null) => void
-    showBatches: boolean
+    categories: SelectOption[]
+    onProductSelect: (product: Product) => void
 }
 
-function SearchContent({ onOpenChange, onSelect, showBatches }: Omit<Props, 'open'>) {
+export function ProductSearch({ categories, onProductSelect }: Props) {
     const [query, setQuery] = useState('')
-    const [results, setResults] = useState<Product[]>([])
-    const [selected, setSelected] = useState<Product | null>(null)
-    const [loading, setLoading] = useState(false)
+    const [searchResults, setSearchResults] = useState<Product[]>([])
+    const [searching, setSearching] = useState(false)
+    const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null)
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-    // Solo se encarga de hacer fetch — nunca llama setState síncronamente
-    useEffect(() => {
-        if (query.trim().length < 2) {
-            return
-        }
-
+    function doSearch(value: string, categoryId: number | null) {
         if (debounceRef.current) {
             clearTimeout(debounceRef.current)
         }
 
+        if (value.trim().length < 2 && categoryId === null) {
+            setSearchResults([])
+
+            return
+        }
+
         debounceRef.current = setTimeout(async () => {
-            setLoading(true)
+            setSearching(true)
 
             try {
-                const res = await fetch(`/products/search?q=${encodeURIComponent(query)}`)
+                const params = new URLSearchParams()
+
+                if (value.trim().length >= 2) {
+                    params.set('q', value)
+                }
+
+                if (categoryId !== null) {
+                    params.set('category_id', categoryId.toString())
+                }
+
+                const res = await fetch(`/products/search?${params.toString()}`)
                 const data = await res.json()
-                setResults(data)
+                setSearchResults(data)
             } catch {
-                setResults([])
+                setSearchResults([])
             } finally {
-                setLoading(false)
+                setSearching(false)
             }
         }, 300)
+    }
 
-        return () => {
-            if (debounceRef.current) {
-                clearTimeout(debounceRef.current)
-            }
-        }
-    }, [query])
-
-    // El reset de results se hace en el onChange, no en un effect
     function handleQueryChange(value: string) {
         setQuery(value)
 
-        if (value.trim().length < 2) {
-            setResults([])
-            setLoading(false)
-        }
-    }
+        if (value.trim().length < 2 && activeCategoryId === null) {
+            setSearchResults([])
 
-    function handleSelectProduct(product: Product) {
-        const batches = product.active_batches ?? []
-
-        if (!showBatches && batches.length === 0) {
             return
         }
 
-        setSelected(product)
+        doSearch(value, activeCategoryId)
     }
 
-    function handleSelectBatch(batch: Batch) {
-        if (!selected) {
-            return
-        }
-
-        onSelect(selected, batch)
-        onOpenChange(false)
+    function handleCategoryFilter(categoryId: number | null) {
+        setActiveCategoryId(categoryId)
+        doSearch(query, categoryId)
     }
 
-    function handleNewBatch() {
-        if (!selected) {
-            return
-        }
-
-        onSelect(selected, null)
-        onOpenChange(false)
+    function handleSelect(product: Product) {
+        onProductSelect(product)
+        setQuery('')
+        setSearchResults([])
     }
 
     return (
-        <>
-            {!selected ? (
-                <div className="space-y-3">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                        <Input
-                            className="pl-9"
-                            placeholder="Nombre, SKU o código de barras..."
-                            value={query}
-                            onChange={(e) => handleQueryChange(e.target.value)}
-                            autoFocus
-                        />
-                    </div>
+        <Card className="border-slate-100 shadow-sm bg-white rounded-xl py-4">
+            <CardHeader className="border-b border-slate-50 flex items-center  py-0!">
+                <CardTitle className=" text-xs font-bold uppercase tracking-wider text-slate-400">
+                    Selección de Medicamento
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 flex flex-col gap-4">
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                        className="pl-9 h-10 border-slate-200 outline-none  rounded-xl"
+                        placeholder="Escribe el código o nombre del fármaco..."
+                        value={query}
+                        onChange={(e) => handleQueryChange(e.target.value)}
+                    />
 
-                    <div className="min-h-[200px] max-h-[320px] overflow-y-auto space-y-1">
-                        {loading && (
-                            <p className="text-center text-sm text-gray-400 py-8">Buscando...</p>
-                        )}
-                        {!loading && query.length >= 2 && results.length === 0 && (
-                            <p className="text-center text-sm text-gray-400 py-8">
-                                No se encontraron productos
-                            </p>
-                        )}
-                        {!loading && query.length < 2 && (
-                            <p className="text-center text-sm text-gray-400 py-8">
-                                Escribe al menos 2 caracteres para buscar
-                            </p>
-                        )}
-                        {results.map((product) => {
-                            const hasStock = product.current_stock > 0
-                            const disabled = !showBatches && !hasStock
-
-                            return (
+                    {/* Desplegable flotante de coincidencias */}
+                    {(searchResults.length > 0 || searching) && (
+                        <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-slate-100 rounded-xl shadow-2xl max-h-52 overflow-y-auto text-xs font-medium">
+                            {searching && <p className="px-4 py-2.5 text-slate-400 animate-pulse">Buscando coincidencia...</p>}
+                            {!searching && searchResults.map((p) => (
                                 <button
-                                    key={product.id}
+                                    key={p.id}
                                     type="button"
-                                    disabled={disabled}
-                                    onClick={() => handleSelectProduct(product)}
-                                    className="w-full flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors text-left disabled:opacity-40 disabled:cursor-not-allowed"
+                                    onClick={() => handleSelect(p)}
+                                    className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-slate-50 border-b border-slate-50 last:border-0 text-left transition-colors group"
                                 >
-                                    <div className="flex items-center gap-3">
-                                        <Package className="h-5 w-5 text-gray-400 shrink-0" />
-                                        <div>
-                                            <p className="text-sm font-medium text-gray-900">{product.name}</p>
-                                            <p className="text-xs text-gray-500">
-                                                {product.laboratory?.name}
-                                                {product.sku && ` · SKU: ${product.sku}`}
-                                            </p>
+                                    <div className="flex items-center gap-2 min-w-0 pr-2">
+                                        <div className="p-1.5 bg-slate-50 rounded-md group-hover:bg-primary/5 group-hover:text-primary transition-colors">
+                                            <Package className="h-3.5 w-3.5" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <span className="font-bold text-slate-800 block truncate">{p.name}</span>
+                                            {p.sku && <span className="text-[10px] font-mono text-slate-400">SKU: {p.sku}</span>}
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <Badge variant={hasStock ? 'secondary' : 'outline'} className="text-xs">
-                                            Stock: {product.current_stock}
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        <Badge variant="secondary" className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 rounded-md">
+                                            Stock: {p.current_stock}
                                         </Badge>
-                                        <ChevronRight className="h-4 w-4 text-gray-400" />
+                                        <ChevronRight className="h-3.5 w-3.5 text-slate-300 group-hover:text-slate-500 transition-colors" />
                                     </div>
                                 </button>
-                            )
-                        })}
-                    </div>
+                            ))}
+                        </div>
+                    )}
                 </div>
-            ) : (
-                <div className="space-y-3">
-                    <Button
+
+                <div className="flex flex-wrap gap-1.5">
+                    <button
                         type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setSelected(null)}
-                        className="text-gray-500 -ml-2"
+                        onClick={() => handleCategoryFilter(null)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${activeCategoryId === null ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-slate-50 border border-slate-150 text-slate-500 hover:bg-slate-100'
+                            }`}
                     >
-                        ← Volver a búsqueda
-                    </Button>
-
-                    <div className="min-h-[200px] max-h-[320px] overflow-y-auto space-y-1">
-                        {showBatches && (
-                            <button
-                                type="button"
-                                onClick={handleNewBatch}
-                                className="w-full flex items-center justify-between p-3 rounded-lg border-2 border-dashed border-blue-200 hover:border-blue-400 hover:bg-blue-50 transition-colors text-left"
-                            >
-                                <div>
-                                    <p className="text-sm font-medium text-blue-700">+ Crear lote nuevo</p>
-                                    <p className="text-xs text-blue-500">
-                                        Ingresa el nº de lote y fecha de vencimiento en el detalle
-                                    </p>
-                                </div>
-                            </button>
-                        )}
-
-                        {(selected.active_batches ?? []).length === 0 && !showBatches && (
-                            <p className="text-center text-sm text-gray-400 py-8">
-                                Este producto no tiene lotes con stock disponible
-                            </p>
-                        )}
-
-                        {(selected.active_batches ?? []).map((batch) => (
-                            <button
-                                key={batch.id}
-                                type="button"
-                                onClick={() => handleSelectBatch(batch)}
-                                className="w-full flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 border border-transparent hover:border-gray-200 transition-colors text-left"
-                            >
-                                <div>
-                                    <p className="text-sm font-mono font-medium text-gray-900">
-                                        {batch.batch_number}
-                                    </p>
-                                    <p className="text-xs text-gray-500">
-                                        Vence: {new Date(batch.expiration_date).toLocaleDateString('es-PE')}
-                                    </p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Badge variant="secondary">Stock: {batch.current_quantity}</Badge>
-                                    <StatusBadge status={batch.status} />
-                                </div>
-                            </button>
-                        ))}
-                    </div>
+                        Todos
+                    </button>
+                    {categories.map((c) => (
+                        <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => handleCategoryFilter(activeCategoryId === c.id ? null : c.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${activeCategoryId === c.id ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-slate-50 border border-slate-150 text-slate-500 hover:bg-slate-100'
+                                }`}
+                        >
+                            {c.name}
+                        </button>
+                    ))}
                 </div>
-            )}
-        </>
-    )
-}
-
-export function ProductSearchModal({ open, onOpenChange, onSelect, showBatches }: Props) {
-    return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>Buscar producto</DialogTitle>
-                </DialogHeader>
-                {open && (
-                    <SearchContent
-                        onOpenChange={onOpenChange}
-                        onSelect={onSelect}
-                        showBatches={showBatches}
-                    />
-                )}
-            </DialogContent>
-        </Dialog>
+            </CardContent>
+        </Card>
     )
 }
