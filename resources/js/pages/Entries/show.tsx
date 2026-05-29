@@ -251,7 +251,7 @@ export default function EntryShow({ entry }: Props) {
                                         </TableCell>
                                         <TableCell className="text-slate-600">
                                             {detail.batch?.expiration_date ? (
-                                                new Date(detail.batch.expiration_date + 'T00:00:00').toLocaleDateString('es-PE')
+                                                new Date(detail.batch.expiration_date).toLocaleDateString('es-PE')
                                             ) : (
                                                 <span className="text-slate-300 italic font-normal">S/V</span>
                                             )}
