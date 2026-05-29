@@ -20,10 +20,31 @@ class StockExport implements
     WithTitle,
     ShouldAutoSize
 {
+    public function __construct(
+        private readonly ?int    $categoryId    = null,
+        private readonly ?int    $laboratoryId  = null,
+        private readonly ?string $stockStatus   = null, // 'normal' | 'low' | 'out'
+    ) {}
+
     public function collection()
     {
         return Product::with(['category', 'laboratory'])
             ->active()
+            ->when($this->categoryId,   fn($q) => $q->where('category_id',   $this->categoryId))
+            ->when($this->laboratoryId, fn($q) => $q->where('laboratory_id', $this->laboratoryId))
+            ->when($this->stockStatus, function ($q) {
+                return match ($this->stockStatus) {
+                    'out'  => $q->where('current_stock', '<=', 0),
+                    'low'  => $q->whereColumn('current_stock', '<=', 'min_stock')
+                               ->where('current_stock', '>', 0)
+                               ->where('min_stock', '>', 0),
+                    'normal' => $q->where(fn($sq) =>
+                                    $sq->whereColumn('current_stock', '>', 'min_stock')
+                                       ->orWhere('min_stock', 0)
+                                 )->where('current_stock', '>', 0),
+                    default => $q,
+                };
+            })
             ->orderBy('name')
             ->get();
     }
@@ -65,7 +86,6 @@ class StockExport implements
     public function styles(Worksheet $sheet): array
     {
         return [
-            // Cabecera en negrita con fondo
             1 => [
                 'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
                 'fill' => [

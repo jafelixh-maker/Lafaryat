@@ -118,14 +118,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:reports.view')->prefix('reports')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index');
 
-        Route::get('stock/pdf',      [ReportController::class, 'stockPdf'])->name('reports.stock.pdf');
-        Route::get('stock/excel',    [ReportController::class, 'stockExcel'])->name('reports.stock.excel');
+        Route::get('stock/pdf',            [ReportController::class, 'stockPdf']);
+        Route::get('stock/excel',          [ReportController::class, 'stockExcel']);
 
-        Route::get('kardex/pdf',     [ReportController::class, 'kardexPdf'])->name('reports.kardex.pdf');
-        Route::get('kardex/excel',   [ReportController::class, 'kardexExcel'])->name('reports.kardex.excel');
+        // Kardex
+        Route::get('kardex/pdf',           [ReportController::class, 'kardexPdf']);
+        Route::get('kardex/excel',         [ReportController::class, 'kardexExcel']);
 
-        Route::get('expiring/pdf',   [ReportController::class, 'expiringPdf'])->name('reports.expiring.pdf');
-        Route::get('expiring/excel', [ReportController::class, 'expiringExcel'])->name('reports.expiring.excel');
+        // Lotes por vencer
+        Route::get('expiring/pdf',         [ReportController::class, 'expiringPdf']);
+        Route::get('expiring/excel',       [ReportController::class, 'expiringExcel']);
+
+        // Ventas por período  ← NUEVO
+        Route::get('sales/pdf',            [ReportController::class, 'salesPdf']);
+        Route::get('sales/excel',          [ReportController::class, 'salesExcel']);
+
+        // Sin movimiento  ← NUEVO
+        Route::get('no-movement/pdf',      [ReportController::class, 'noMovementPdf']);
+        Route::get('no-movement/excel',    [ReportController::class, 'noMovementExcel']);
+
+        // Por laboratorio  ← NUEVO
+        Route::get('laboratory/pdf',       [ReportController::class, 'laboratoryPdf']);
+        Route::get('laboratory/excel',     [ReportController::class, 'laboratoryExcel']);
     });
 });
 
