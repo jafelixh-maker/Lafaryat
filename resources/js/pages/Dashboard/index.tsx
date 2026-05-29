@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react'
-import { Package, AlertTriangle, CalendarX, DollarSign, Layers } from 'lucide-react'
+import { Package, AlertTriangle, CalendarX, DollarSign, Layers, LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
 import type { PageProps, Product, Batch, StockMovement } from '@/types'
 import { AlertsPanel } from './components/Alertspanel'
@@ -78,10 +78,15 @@ export default function Dashboard({
             <div className="flex flex-col gap-6 p-8 bg-slate-50/50 min-h-screen">
 
                 {/* ── Header con Filtro Ejecutivo ──────────────── */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard de Gestión</h1>
-                        <p className="text-sm text-slate-500 capitalize mt-0.5">{currentMonth}</p>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-5 border-b border-slate-200/80 ">
+                    <div className="flex items-center gap-4">
+                        <span className="p-3 bg-gradient-to-br from-[#215de5]/10 to-indigo-600/10 text-[#215de5] rounded-2xl border border-blue-100 shadow-sm shrink-0 mt-0.5">
+                            <LayoutGrid className="h-6 w-6 stroke-[2.5]" />
+                        </span>
+                        <div>
+                            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard de Gestión</h1>
+                            <p className="text-sm text-slate-500 capitalize mt-0.5">{currentMonth}</p>
+                        </div>
                     </div>
                 </div>
 

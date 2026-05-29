@@ -4,7 +4,7 @@ import { Head } from '@inertiajs/react'
 import {
     FileSpreadsheet, FileText, Package,
     ClipboardList, CalendarX, TrendingUp,
-    RotateCcw, FlaskConical, Info
+    RotateCcw, FlaskConical, Info, BarChart3
 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -178,11 +178,18 @@ export default function ReportsIndex({ products, categories, laboratories }: Pro
 
             <div className="flex flex-col gap-6 p-8 bg-slate-50/50 min-h-screen">
                 {/* Cabecera Principal */}
-                <div className="pb-4 border-b border-slate-200/80">
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-950">Centro de Reportes y Auditoría</h1>
-                    <p className="text-xs font-semibold text-slate-400 mt-0.5">
-                        Filtre parámetros específicos del almacén y descargue auditorías ejecutivas consolidadas.
-                    </p>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-5 border-b border-slate-200/80 ">
+                    <div className="flex items-center gap-4">
+                        <span className="p-3 bg-gradient-to-br from-[#215de5]/10 to-indigo-600/10 text-[#215de5] rounded-2xl border border-blue-100 shadow-sm shrink-0 mt-0.5">
+                            <BarChart3 className="h-6 w-6 stroke-[2.5]" />
+                        </span>
+                        <div>
+                            <h1 className="text-2xl font-bold tracking-tight text-slate-950">Centro de Reportes y Auditoría</h1>
+                            <p className="text-xs font-semibold text-slate-400 mt-0.5">
+                                Filtre parámetros específicos del almacén y descargue auditorías ejecutivas consolidadas.
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Grid Autoadaptativo de Alta Fidelidad */}

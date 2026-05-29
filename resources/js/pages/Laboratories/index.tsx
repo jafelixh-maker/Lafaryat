@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react'
-import { Plus, Building2, Activity, ShieldCheck, ShieldAlert, Layers } from 'lucide-react'
+import { Plus, Building2, Activity, ShieldCheck, ShieldAlert, Layers, FlaskConical } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
@@ -44,12 +44,17 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
             <div className="flex flex-col gap-6 p-8 h-full">
 
                 {/* ── Encabezado Principal ──────────────── */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/80 bg-transparent">
-                    <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-slate-950">Laboratorios / Proveedores</h1>
-                        <p className="text-xs  text-slate-400 mt-0.5">
-                            Gestión de firmas comerciales, estados operativos y trazabilidad de marcas
-                        </p>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-5 border-b border-slate-200/80 ">
+                    <div className="flex items-center gap-4">
+                        <span className="p-3 bg-gradient-to-br from-[#215de5]/10 to-indigo-600/10 text-[#215de5] rounded-2xl border border-blue-100 shadow-sm shrink-0 mt-0.5">
+                            <FlaskConical className="h-6 w-6 stroke-[2.5]" />
+                        </span>
+                        <div>
+                            <h1 className="text-2xl font-bold tracking-tight text-slate-950">Laboratorios / Proveedores</h1>
+                            <p className="text-xs  text-slate-400 mt-0.5">
+                                Gestión de firmas comerciales, estados operativos y trazabilidad de marcas
+                            </p>
+                        </div>
                     </div>
                     <Button
                         onClick={() => setModalOpen(true)}

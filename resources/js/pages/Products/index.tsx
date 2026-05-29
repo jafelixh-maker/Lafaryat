@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react'
-import { Plus } from 'lucide-react'
+import { Plus, Package } from 'lucide-react'
 import { useState } from 'react'
 import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
@@ -39,12 +39,17 @@ export default function ProductsIndex({ products, filters, categories, laborator
             <Head title="Productos" />
 
             <div className="flex flex-col gap-6 p-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Productos</h1>
-                        <p className="text-sm text-gray-500 mt-1">
-                            Gestiona el catálogo de productos de la droguería
-                        </p>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-5 border-b border-slate-200/80 ">
+                    <div className="flex items-center gap-4">
+                        <span className="p-3 bg-gradient-to-br from-[#215de5]/10 to-indigo-600/10 text-[#215de5] rounded-2xl border border-blue-100 shadow-sm shrink-0 mt-0.5">
+                            <Package className="h-6 w-6 stroke-[2.5]" />
+                        </span>
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-900">Productos</h1>
+                            <p className="text-sm text-gray-500 mt-1">
+                                Gestiona el catálogo de productos de la droguería
+                            </p>
+                        </div>
                     </div>
                     <Button onClick={() => setModalOpen(true)}>
                         <Plus className="h-4 w-4 mr-2" />
