@@ -17,27 +17,27 @@ interface ExpiringRow {
 }
 
 const DAYS_OPTIONS = [
-    { value: '7', label: '7 días' },
-    { value: '15', label: '15 días' },
-    { value: '30', label: '30 días' },
-    { value: '60', label: '60 días' },
-    { value: '90', label: '90 días' },
+    { value: '7', label: 'Línea Crítica (7 días)' },
+    { value: '15', label: 'Próximas 2 semanas (15 días)' },
+    { value: '30', label: 'Mensual corriente (30 días)' },
+    { value: '60', label: 'Bimestral preventivo (60 días)' },
+    { value: '90', label: 'Trimestral preventivo (90 días)' },
 ]
 
 function getDaysClass(days: number) {
     if (days <= 7) {
-        return 'bg-red-100 text-red-800 border-red-200'
+        return 'bg-rose-50 text-rose-700 border-rose-200/70 font-bold'
     }
 
     if (days <= 30) {
-        return 'bg-amber-100 text-amber-800 border-amber-200'
+        return 'bg-amber-50 text-amber-700 border-amber-200/70 font-semibold'
     }
 
-    return 'bg-blue-50 text-blue-700 border-blue-100'
+    return 'bg-blue-50 text-blue-700 border-blue-200/50'
 }
 
 export function ExpiringReport() {
-    const [days, setDays] = useState('90')
+    const [days, setDays] = useState('30')
     const [data, setData] = useState<ExpiringRow[]>([])
     const [loading, setLoading] = useState(false)
 
@@ -54,62 +54,48 @@ export function ExpiringReport() {
     }
 
     const filterEl = (
-        <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-                <Label className="text-xs">Vencen en los próximos</Label>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="space-y-1.5 md:col-start-1">
+                <Label className="text-xs font-semibold text-slate-700">Horizonte Temporal de Vencimiento</Label>
                 <Select value={days} onValueChange={setDays}>
-                    <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                        <SelectValue placeholder="Seleccione período" />
+                    </SelectTrigger>
                     <SelectContent>
-                        {DAYS_OPTIONS.map((d) => (
-                            <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>
-                        ))}
+                        {DAYS_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                     </SelectContent>
                 </Select>
             </div>
-            {data.length > 0 && (
-                <div className="flex items-end gap-3">
-                    {[
-                        { label: '≤ 7 días', count: data.filter((r) => r.days_left <= 7).length, color: 'bg-red-50 text-red-700' },
-                        { label: '≤ 30 días', count: data.filter((r) => r.days_left <= 30).length, color: 'bg-amber-50 text-amber-700' },
-                        { label: 'Total', count: data.length, color: 'bg-gray-50 text-gray-700' },
-                    ].map((s) => (
-                        <div key={s.label} className={`flex-1 rounded-lg px-3 py-2 text-center ${s.color}`}>
-                            <p className="text-lg font-bold">{s.count}</p>
-                            <p className="text-[10px]">{s.label}</p>
-                        </div>
-                    ))}
-                </div>
-            )}
         </div>
     )
 
     const previewEl = (
         <Table>
             <TableHeader>
-                <TableRow className="bg-gray-50 text-xs">
-                    <TableHead>Producto</TableHead>
-                    <TableHead>Categoría</TableHead>
-                    <TableHead>Laboratorio</TableHead>
-                    <TableHead>Nº Lote</TableHead>
-                    <TableHead>F. Vencimiento</TableHead>
-                    <TableHead className="text-center">Días restantes</TableHead>
-                    <TableHead className="text-center">Stock</TableHead>
+                <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 border-b border-slate-200">
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Producto Comprometido</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Categoría</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Laboratorio</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Número de Lote</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Fecha Vencimiento</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Plazo Restante</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Cantidad en Lote</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {data.map((row, i) => (
-                    <TableRow key={i} className="text-xs">
-                        <TableCell className="font-medium">{row.product}</TableCell>
-                        <TableCell className="text-gray-500">{row.category}</TableCell>
-                        <TableCell className="text-gray-500">{row.laboratory}</TableCell>
-                        <TableCell className="font-mono">{row.batch_number}</TableCell>
-                        <TableCell>{row.expiration_date}</TableCell>
-                        <TableCell className="text-center">
-                            <Badge variant="outline" className={`text-[10px] ${getDaysClass(row.days_left)}`}>
-                                {row.days_left}d
+                    <TableRow key={i} className="hover:bg-slate-50/60 transition-colors border-b border-slate-100 text-xs">
+                        <TableCell className="font-medium text-slate-900 py-3">{row.product}</TableCell>
+                        <TableCell className="text-slate-500 py-3">{row.category}</TableCell>
+                        <TableCell className="text-slate-500 py-3">{row.laboratory}</TableCell>
+                        <TableCell className="font-mono text-slate-400 text-[11px] py-3">{row.batch_number}</TableCell>
+                        <TableCell className="text-slate-600 font-medium py-3">{row.expiration_date}</TableCell>
+                        <TableCell className="text-center py-3">
+                            <Badge variant="outline" className={`text-[10px] px-2 py-0.5 rounded-md border ${getDaysClass(row.days_left)}`}>
+                                {row.days_left} días
                             </Badge>
                         </TableCell>
-                        <TableCell className="text-center font-semibold">{row.quantity}</TableCell>
+                        <TableCell className="text-center font-bold text-slate-950 py-3">{row.quantity}</TableCell>
                     </TableRow>
                 ))}
             </TableBody>
@@ -118,9 +104,9 @@ export function ExpiringReport() {
 
     return (
         <ReportWrapper
-            title="Lotes próximos a vencer"
-            description="Lotes activos que vencen dentro del período seleccionado"
-            icon={<CalendarX className="h-5 w-5 text-red-600" />}
+            title="Lotes Próximos a Vencer"
+            description="Control de trazabilidad de fechas críticas para retiro oportuno de anaqueles o promociones líquidas"
+            icon={<CalendarX className="h-5 w-5" />}
             filters={filterEl}
             preview={previewEl}
             previewUrl={`/reports/preview/expiring?days=${days}`}

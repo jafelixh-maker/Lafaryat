@@ -24,9 +24,7 @@ export function LaboratoryReport({ laboratories }: Props) {
     const today = new Date().toISOString().split('T')[0]
     const firstDay = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]
 
-    const [filters, setFilters] = useState({
-        laboratory_id: '', date_from: firstDay, date_to: today,
-    })
+    const [filters, setFilters] = useState({ laboratory_id: '', date_from: firstDay, date_to: today })
     const [data, setData] = useState<LabRow[]>([])
     const [loading, setLoading] = useState(false)
 
@@ -60,71 +58,50 @@ export function LaboratoryReport({ laboratories }: Props) {
         }
     }
 
-    const totalPurchased = data.reduce((sum, r) => sum + r.total_purchased, 0)
-
     const filterEl = (
-        <div className="space-y-3">
-            <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1.5">
-                    <Label className="text-xs">Laboratorio</Label>
-                    <Select
-                        value={filters.laboratory_id || 'all'}
-                        onValueChange={(v) => setFilters({ ...filters, laboratory_id: v === 'all' ? '' : v })}
-                    >
-                        <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Todos" /></SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Todos los laboratorios</SelectItem>
-                            {laboratories.map((l) => (
-                                <SelectItem key={l.id} value={l.id.toString()}>{l.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-1.5">
-                    <Label className="text-xs">Fecha desde</Label>
-                    <Input type="date" className="h-8 text-xs" value={filters.date_from}
-                        onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} />
-                </div>
-                <div className="space-y-1.5">
-                    <Label className="text-xs">Fecha hasta</Label>
-                    <Input type="date" className="h-8 text-xs" value={filters.date_to}
-                        onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} />
-                </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-slate-700">Filtro por Proveedor / Laboratorio</Label>
+                <Select value={filters.laboratory_id || 'all'} onValueChange={(v) => setFilters({ ...filters, laboratory_id: v === 'all' ? '' : v })}>
+                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                        <SelectValue placeholder="Todos" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Todos los proveedores contratados</SelectItem>
+                        {laboratories.map((l) => <SelectItem key={l.id} value={l.id.toString()}>{l.name}</SelectItem>)}
+                    </SelectContent>
+                </Select>
             </div>
-            {data.length > 0 && (
-                <div className="flex gap-3">
-                    <div className="flex-1 rounded-lg px-3 py-2 text-center bg-blue-50 text-blue-700">
-                        <p className="text-lg font-bold">{data.length}</p>
-                        <p className="text-[10px]">Laboratorios</p>
-                    </div>
-                    <div className="flex-1 rounded-lg px-3 py-2 text-center bg-green-50 text-green-700">
-                        <p className="text-base font-bold">S/ {totalPurchased.toFixed(2)}</p>
-                        <p className="text-[10px]">Total comprado en período</p>
-                    </div>
-                </div>
-            )}
+            <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-slate-700">Rango Inicial</Label>
+                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
+            </div>
+            <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-slate-700">Rango de Cierre</Label>
+                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
+            </div>
         </div>
     )
 
     const previewEl = (
         <Table>
             <TableHeader>
-                <TableRow className="bg-gray-50 text-xs">
-                    <TableHead>Laboratorio</TableHead>
-                    <TableHead>RUC</TableHead>
-                    <TableHead className="text-center">Productos</TableHead>
-                    <TableHead className="text-center">Ingresos en período</TableHead>
-                    <TableHead className="text-right">Total comprado</TableHead>
+                <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 border-b border-slate-200">
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Razón Social / Laboratorio</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Identificación RUC</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Productos Suministrados</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Órdenes Ejecutadas</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-right text-slate-700">Inversión Adquisición</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {data.map((row, i) => (
-                    <TableRow key={i} className="text-xs">
-                        <TableCell className="font-medium">{row.name}</TableCell>
-                        <TableCell className="font-mono text-gray-500">{row.ruc}</TableCell>
-                        <TableCell className="text-center">{row.products}</TableCell>
-                        <TableCell className="text-center">{row.total_entries}</TableCell>
-                        <TableCell className="text-right font-semibold">
+                    <TableRow key={i} className="hover:bg-slate-50/60 transition-colors border-b border-slate-100 text-xs">
+                        <TableCell className="font-medium text-slate-900 py-3">{row.name}</TableCell>
+                        <TableCell className="font-mono text-slate-400 text-[11px] py-3">{row.ruc}</TableCell>
+                        <TableCell className="text-center text-slate-600 py-3">{row.products}</TableCell>
+                        <TableCell className="text-center text-slate-600 py-3">{row.total_entries}</TableCell>
+                        <TableCell className="text-right font-bold text-slate-950 py-3">
                             S/ {row.total_purchased.toFixed(2)}
                         </TableCell>
                     </TableRow>
@@ -135,9 +112,9 @@ export function LaboratoryReport({ laboratories }: Props) {
 
     return (
         <ReportWrapper
-            title="Reporte por laboratorio / proveedor"
-            description="Resumen de compras y productos por laboratorio en el período"
-            icon={<FlaskConical className="h-5 w-5 text-blue-600" />}
+            title="Consolidado de Compras por Laboratorio"
+            description="Balance comercial agregado de volúmenes de adquisición física e inyección de gasto por marcas"
+            icon={<FlaskConical className="h-5 w-5" />}
             filters={filterEl}
             preview={previewEl}
             previewUrl={`/reports/preview/laboratory?${buildQuery()}`}

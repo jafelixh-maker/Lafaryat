@@ -23,30 +23,19 @@ interface KardexRow {
 }
 
 const TYPE_CONFIG: Record<string, { label: string; color: string }> = {
-    entry: { label: 'Ingreso', color: 'bg-green-100 text-green-800 border-green-200' },
-    exit: { label: 'Venta', color: 'bg-red-100 text-red-800 border-red-200' },
-    transfer: { label: 'Transferencia', color: 'bg-blue-100 text-blue-800 border-blue-200' },
-    loss: { label: 'Merma', color: 'bg-orange-100 text-orange-800 border-orange-200' },
-    expired: { label: 'Vencimiento', color: 'bg-red-100 text-red-800 border-red-200' },
-    adjustment: { label: 'Ajuste', color: 'bg-gray-100 text-gray-700 border-gray-200' },
+    entry: { label: 'Ingreso', color: 'bg-emerald-50 text-emerald-700 border-emerald-200/50' },
+    exit: { label: 'Venta', color: 'bg-blue-50 text-blue-700 border-blue-200/50' },
+    transfer: { label: 'Transferencia', color: 'bg-slate-50 text-slate-700 border-slate-200' },
+    loss: { label: 'Merma', color: 'bg-amber-50 text-amber-700 border-amber-200/50' },
+    expired: { label: 'Vencido', color: 'bg-rose-50 text-rose-700 border-rose-200/50' },
 }
 
-const MOVEMENT_TYPES = [
-    { value: 'entry', label: 'Ingreso' },
-    { value: 'exit', label: 'Venta' },
-    { value: 'transfer', label: 'Transferencia' },
-    { value: 'loss', label: 'Merma' },
-    { value: 'expired', label: 'Vencimiento' },
-    { value: 'adjustment', label: 'Ajuste' },
-]
-
 export function KardexReport({ products }: Props) {
-    const [filters, setFilters] = useState({
-        product_id: '', type: '',
-        date_from: '', date_to: '',
-    })
+    const today = new Date().toISOString().split('T')[0]
+    const firstDay = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]
+
+    const [filters, setFilters] = useState({ product_id: '', type: '', date_from: firstDay, date_to: today })
     const [data, setData] = useState<KardexRow[]>([])
-    const [total, setTotal] = useState(0)
     const [loading, setLoading] = useState(false)
 
     function buildQuery() {
@@ -78,88 +67,84 @@ export function KardexReport({ products }: Props) {
             const res = await fetch(`/reports/preview/kardex?${buildQuery()}`)
             const json = await res.json()
             setData(json.data)
-            setTotal(json.total)
         } finally {
             setLoading(false)
         }
     }
 
     const filterEl = (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="space-y-1.5">
-                <Label className="text-xs">Producto</Label>
+                <Label className="text-xs font-semibold text-slate-700">Producto específico</Label>
                 <Select value={filters.product_id || 'all'} onValueChange={(v) => setFilters({ ...filters, product_id: v === 'all' ? '' : v })}>
-                    <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Todos los productos" /></SelectTrigger>
+                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                        <SelectValue placeholder="Todos" />
+                    </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">Todos los productos</SelectItem>
+                        <SelectItem value="all">Todos los ítems</SelectItem>
                         {products.map((p) => <SelectItem key={p.id} value={p.id.toString()}>{p.name}</SelectItem>)}
                     </SelectContent>
                 </Select>
             </div>
             <div className="space-y-1.5">
-                <Label className="text-xs">Tipo de movimiento</Label>
+                <Label className="text-xs font-semibold text-slate-700">Tipo de transacción</Label>
                 <Select value={filters.type || 'all'} onValueChange={(v) => setFilters({ ...filters, type: v === 'all' ? '' : v })}>
-                    <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="Todos los tipos" /></SelectTrigger>
+                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                        <SelectValue placeholder="Todos" />
+                    </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">Todos los tipos</SelectItem>
-                        {MOVEMENT_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                        <SelectItem value="all">Todos los movimientos</SelectItem>
+                        {Object.entries(TYPE_CONFIG).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}
                     </SelectContent>
                 </Select>
             </div>
             <div className="space-y-1.5">
-                <Label className="text-xs">Fecha desde</Label>
-                <Input type="date" className="h-8 text-xs" value={filters.date_from}
-                    onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} />
+                <Label className="text-xs font-semibold text-slate-700">Desde el</Label>
+                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
             </div>
             <div className="space-y-1.5">
-                <Label className="text-xs">Fecha hasta</Label>
-                <Input type="date" className="h-8 text-xs" value={filters.date_to}
-                    onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} />
+                <Label className="text-xs font-semibold text-slate-700">Hasta el</Label>
+                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
             </div>
-            {total > 0 && (
-                <div className="col-span-2 text-xs text-gray-500">
-                    Mostrando los primeros 200 registros de {total} total
-                </div>
-            )}
         </div>
     )
 
     const previewEl = (
         <Table>
             <TableHeader>
-                <TableRow className="bg-gray-50 text-xs">
-                    <TableHead>Fecha</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead>Producto</TableHead>
-                    <TableHead>Lote</TableHead>
-                    <TableHead>Referencia</TableHead>
-                    <TableHead className="text-center">Cantidad</TableHead>
-                    <TableHead className="text-center">Antes</TableHead>
-                    <TableHead className="text-center">Después</TableHead>
-                    <TableHead>Usuario</TableHead>
+                <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 border-b border-slate-200">
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Fecha / Hora</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Operación</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Producto</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Lote</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Referencia</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Cantidad</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Stock Previo</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Stock Kárdex</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Operador</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {data.map((row, i) => {
-                    const config = TYPE_CONFIG[row.type]
+                    const cfg = TYPE_CONFIG[row.type] || { label: row.type, color: 'bg-slate-100 text-slate-800' }
 
                     return (
-                        <TableRow key={i} className="text-xs">
-                            <TableCell className="font-mono text-gray-600">{row.date}</TableCell>
-                            <TableCell>
-                                <Badge variant="outline" className={`text-[10px] ${config?.color ?? ''}`}>
-                                    {config?.label ?? row.type}
+                        <TableRow key={i} className="hover:bg-slate-50/60 transition-colors border-b border-slate-100 text-xs">
+                            <TableCell className="text-slate-500 whitespace-nowrap py-3">{row.date}</TableCell>
+                            <TableCell className="py-3">
+                                <Badge variant="outline" className={`text-[10px] font-medium px-2 py-0.5 rounded-md border ${cfg.color}`}>
+                                    {cfg.label}
                                 </Badge>
                             </TableCell>
-                            <TableCell className="font-medium max-w-[160px] truncate">{row.product}</TableCell>
-                            <TableCell className="font-mono text-gray-500">{row.batch}</TableCell>
-                            <TableCell className="font-mono text-gray-400">{row.reference}</TableCell>
-                            <TableCell className={`text-center font-semibold ${row.quantity > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                {row.quantity > 0 ? '+' : ''}{row.quantity}
+                            <TableCell className="font-medium text-slate-900 py-3">{row.product}</TableCell>
+                            <TableCell className="text-slate-500 font-mono text-[11px] py-3">{row.batch || '-'}</TableCell>
+                            <TableCell className="font-mono text-slate-400 text-[11px] py-3">{row.reference}</TableCell>
+                            <TableCell className={`text-center font-bold py-3 ${row.quantity > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                {row.quantity > 0 ? `+${row.quantity}` : row.quantity}
                             </TableCell>
-                            <TableCell className="text-center text-gray-500">{row.stock_before}</TableCell>
-                            <TableCell className="text-center font-semibold">{row.stock_after}</TableCell>
-                            <TableCell className="text-gray-500">{row.user}</TableCell>
+                            <TableCell className="text-center text-slate-400 py-3">{row.stock_before}</TableCell>
+                            <TableCell className="text-center font-bold text-slate-950 py-3">{row.stock_after}</TableCell>
+                            <TableCell className="text-slate-500 py-3">{row.user}</TableCell>
                         </TableRow>
                     )
                 })}
@@ -169,9 +154,9 @@ export function KardexReport({ products }: Props) {
 
     return (
         <ReportWrapper
-            title="Kardex — Historial de movimientos"
-            description="Todos los movimientos de stock filtrados por producto, tipo y rango de fechas"
-            icon={<ClipboardList className="h-5 w-5 text-blue-600" />}
+            title="Kardex e Historial de Movimientos"
+            description="Auditoría completa e histórica sobre transacciones de stock, mermas, traslados y ajustes"
+            icon={<ClipboardList className="h-5 w-5" />}
             filters={filterEl}
             preview={previewEl}
             previewUrl={`/reports/preview/kardex?${buildQuery()}`}

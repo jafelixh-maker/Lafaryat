@@ -16,10 +16,10 @@ interface NoMovementRow {
 }
 
 const DAYS_OPTIONS = [
-    { value: '15', label: '15 días sin movimiento' },
-    { value: '30', label: '30 días sin movimiento' },
-    { value: '60', label: '60 días sin movimiento' },
-    { value: '90', label: '90 días sin movimiento' },
+    { value: '15', label: 'Inactividad Corta (15+ días)' },
+    { value: '30', label: 'Estancamiento Regular (30+ días)' },
+    { value: '60', label: 'Alerta Crítica (60+ días)' },
+    { value: '90', label: 'Inmovilizado de Alto Riesgo (90+ días)' },
 ]
 
 export function NoMovementReport() {
@@ -42,27 +42,26 @@ export function NoMovementReport() {
     const totalValue = data.reduce((sum, r) => sum + r.stock_value, 0)
 
     const filterEl = (
-        <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-                <Label className="text-xs">Período sin movimiento</Label>
-                <Select value={days} onValueChange={setDays}>
-                    <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        {DAYS_OPTIONS.map((d) => (
-                            <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+        <div className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-slate-700">Métrica de Inactividad</Label>
+                    <Select value={days} onValueChange={setDays}>
+                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                            <SelectValue placeholder="Seleccione umbral" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {DAYS_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                </div>
             </div>
+
             {data.length > 0 && (
-                <div className="flex items-end gap-3">
-                    <div className="flex-1 rounded-lg px-3 py-2 text-center bg-orange-50 text-orange-700">
-                        <p className="text-lg font-bold">{data.length}</p>
-                        <p className="text-[10px]">Productos sin rotación</p>
-                    </div>
-                    <div className="flex-1 rounded-lg px-3 py-2 text-center bg-red-50 text-red-700">
-                        <p className="text-base font-bold">S/ {totalValue.toFixed(2)}</p>
-                        <p className="text-[10px]">Valor inmovilizado</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-1 animate-in fade-in duration-300">
+                    <div className="rounded-xl border border-rose-200/60 border-l-4 border-l-rose-500 bg-rose-50/40 p-4 shadow-xs">
+                        <p className="text-[10px] uppercase tracking-wider font-semibold text-rose-900/80">Capital Inmovilizado Restante</p>
+                        <p className="text-2xl font-bold mt-1 text-rose-950 tracking-tight">S/ {totalValue.toFixed(2)}</p>
                     </div>
                 </div>
             )}
@@ -72,28 +71,26 @@ export function NoMovementReport() {
     const previewEl = (
         <Table>
             <TableHeader>
-                <TableRow className="bg-gray-50 text-xs">
-                    <TableHead>Producto</TableHead>
-                    <TableHead>Categoría</TableHead>
-                    <TableHead>Laboratorio</TableHead>
-                    <TableHead className="text-center">Stock</TableHead>
-                    <TableHead className="text-right">P. Venta</TableHead>
-                    <TableHead className="text-right">Valor stock</TableHead>
-                    <TableHead>Último movimiento</TableHead>
+                <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 border-b border-slate-200">
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Producto Estancado</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Categoría</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Laboratorio</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Stock Detenido</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-right text-slate-700">Precio Regular</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-right text-slate-700">Costo de Retención</TableHead>
+                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Última Salida Operada</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {data.map((row, i) => (
-                    <TableRow key={i} className="text-xs">
-                        <TableCell className="font-medium">{row.name}</TableCell>
-                        <TableCell className="text-gray-500">{row.category}</TableCell>
-                        <TableCell className="text-gray-500">{row.laboratory}</TableCell>
-                        <TableCell className="text-center font-semibold">{row.current_stock}</TableCell>
-                        <TableCell className="text-right">S/ {row.sale_price.toFixed(2)}</TableCell>
-                        <TableCell className="text-right font-semibold text-orange-600">
-                            S/ {row.stock_value.toFixed(2)}
-                        </TableCell>
-                        <TableCell className="text-gray-400">{row.last_movement}</TableCell>
+                    <TableRow key={i} className="hover:bg-slate-50/60 transition-colors border-b border-slate-100 text-xs">
+                        <TableCell className="font-medium text-slate-900 py-3">{row.name}</TableCell>
+                        <TableCell className="text-slate-500 py-3">{row.category}</TableCell>
+                        <TableCell className="text-slate-500 py-3">{row.laboratory}</TableCell>
+                        <TableCell className="text-center font-semibold text-slate-800 py-3">{row.current_stock}</TableCell>
+                        <TableCell className="text-right text-slate-600 py-3">S/ {row.sale_price.toFixed(2)}</TableCell>
+                        <TableCell className="text-right font-bold text-rose-700 py-3">S/ {row.stock_value.toFixed(2)}</TableCell>
+                        <TableCell className="text-slate-400 font-mono text-[11px] py-3">{row.last_movement || 'Sin registro histórico'}</TableCell>
                     </TableRow>
                 ))}
             </TableBody>
@@ -102,9 +99,9 @@ export function NoMovementReport() {
 
     return (
         <ReportWrapper
-            title="Productos sin rotación"
-            description="Productos con stock disponible pero sin movimientos en el período"
-            icon={<AlertTriangle className="h-5 w-5 text-orange-600" />}
+            title="Productos sin Rotación Comercial"
+            description="Auditoría preventiva sobre capital estancado en bodega sin tracción ni demanda comercial"
+            icon={<AlertTriangle className="h-5 w-5 text-amber-600" />}
             filters={filterEl}
             preview={previewEl}
             previewUrl={`/reports/preview/no-movement?days=${days}`}
