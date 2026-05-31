@@ -163,8 +163,9 @@
             <tbody>
                 @foreach ($products as $product)
                     @php
-                        $isOut = $product->current_stock <= 0;
-                        $isLow = !$isOut && $product->min_stock > 0 && $product->current_stock <= $product->min_stock;
+                        $isOut = $product['current_stock'] <= 0;
+                        $isLow =
+                            !$isOut && $product['min_stock'] > 0 && $product['current_stock'] <= $product['min_stock'];
                         $status = $isOut
                             ? ['label' => 'Sin stock', 'class' => 'badge-out']
                             : ($isLow
@@ -172,14 +173,14 @@
                                 : ['label' => 'Normal', 'class' => 'badge-ok']);
                     @endphp
                     <tr>
-                        <td>{{ $product->name }}</td>
-                        <td>{{ $product->category?->name ?? '—' }}</td>
-                        <td>{{ $product->laboratory?->name ?? '—' }}</td>
-                        <td>{{ $product->sku ?? '—' }}</td>
-                        <td><strong>{{ $product->current_stock }}</strong></td>
-                        <td>{{ $product->min_stock }}</td>
+                        <td>{{ $product['name'] }}</td>
+                        <td>{{ $product['category'] }}</td>
+                        <td>{{ $product['laboratory'] }}</td>
+                        <td>{{ $product['sku'] }}</td>
+                        <td><strong>{{ $product['current_stock'] }}</strong></td>
+                        <td>{{ $product['min_stock'] }}</td>
                         <td><span class="badge {{ $status['class'] }}">{{ $status['label'] }}</span></td>
-                        <td>S/ {{ number_format($product->sale_price, 2) }}</td>
+                        <td>S/ {{ $product['sale_price'] }}</td>
                     </tr>
                 @endforeach
             </tbody>

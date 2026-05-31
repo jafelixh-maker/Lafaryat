@@ -148,17 +148,17 @@
                         ];
                     @endphp
                     <tr>
-                        <td>{{ \Carbon\Carbon::parse($m->moved_at)->format('d/m/Y H:i') }}</td>
-                        <td>{{ $typeLabels[$m->type] ?? $m->type }}</td>
-                        <td>{{ $m->product?->name ?? '—' }}</td>
-                        <td class="mono">{{ $m->batch?->batch_number ?? '—' }}</td>
-                        <td class="mono">{{ $m->reference ?? '—' }}</td>
-                        <td class="{{ $m->quantity > 0 ? 'positive' : 'negative' }}">
-                            {{ $m->quantity > 0 ? '+' : '' }}{{ $m->quantity }}
+                        <td>{{ $m['date'] }}</td>
+                        <td>{{ $typeLabels[$m['type']] ?? $m['type'] }}</td>
+                        <td>{{ $m['product'] }}</td>
+                        <td class="mono">{{ $m['batch'] }}</td>
+                        <td class="mono">{{ $m['reference'] }}</td>
+                        <td class="{{ $m['quantity'] > 0 ? 'positive' : 'negative' }}">
+                            {{ $m['quantity'] > 0 ? '+' : '' }}{{ $m['quantity'] }}
                         </td>
-                        <td>{{ $m->stock_before }}</td>
-                        <td><strong>{{ $m->stock_after }}</strong></td>
-                        <td>{{ $m->user?->name ?? '—' }}</td>
+                        <td>{{ $m['stock_before'] }}</td>
+                        <td><strong>{{ $m['stock_after'] }}</strong></td>
+                        <td>{{ $m['user'] }}</td>
                     </tr>
                 @endforeach
             </tbody>

@@ -118,28 +118,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('permission:reports.view')->prefix('reports')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('reports.index');
 
-        Route::get('stock/pdf',            [ReportController::class, 'stockPdf']);
-        Route::get('stock/excel',          [ReportController::class, 'stockExcel']);
+        // Preview (JSON para vista previa en pantalla)
+        Route::get('preview/stock',       [ReportController::class, 'previewStock'])->name('reports.preview.stock');
+        Route::get('preview/kardex',      [ReportController::class, 'previewKardex'])->name('reports.preview.kardex');
+        Route::get('preview/expiring',    [ReportController::class, 'previewExpiring'])->name('reports.preview.expiring');
+        Route::get('preview/sales',       [ReportController::class, 'previewSales'])->name('reports.preview.sales');
+        Route::get('preview/no-movement', [ReportController::class, 'previewNoMovement'])->name('reports.preview.no-movement');
+        Route::get('preview/laboratory',  [ReportController::class, 'previewLaboratory'])->name('reports.preview.laboratory');
 
-        // Kardex
-        Route::get('kardex/pdf',           [ReportController::class, 'kardexPdf']);
-        Route::get('kardex/excel',         [ReportController::class, 'kardexExcel']);
+        // Exportar PDF
+        Route::get('stock/pdf',       [ReportController::class, 'stockPdf'])->name('reports.stock.pdf');
+        Route::get('kardex/pdf',      [ReportController::class, 'kardexPdf'])->name('reports.kardex.pdf');
+        Route::get('expiring/pdf',    [ReportController::class, 'expiringPdf'])->name('reports.expiring.pdf');
+        Route::get('sales/pdf',       [ReportController::class, 'salesPdf'])->name('reports.sales.pdf');
+        Route::get('no-movement/pdf', [ReportController::class, 'noMovementPdf'])->name('reports.no-movement.pdf');
+        Route::get('laboratory/pdf',  [ReportController::class, 'laboratoryPdf'])->name('reports.laboratory.pdf');
 
-        // Lotes por vencer
-        Route::get('expiring/pdf',         [ReportController::class, 'expiringPdf']);
-        Route::get('expiring/excel',       [ReportController::class, 'expiringExcel']);
-
-        // Ventas por período  ← NUEVO
-        Route::get('sales/pdf',            [ReportController::class, 'salesPdf']);
-        Route::get('sales/excel',          [ReportController::class, 'salesExcel']);
-
-        // Sin movimiento  ← NUEVO
-        Route::get('no-movement/pdf',      [ReportController::class, 'noMovementPdf']);
-        Route::get('no-movement/excel',    [ReportController::class, 'noMovementExcel']);
-
-        // Por laboratorio  ← NUEVO
-        Route::get('laboratory/pdf',       [ReportController::class, 'laboratoryPdf']);
-        Route::get('laboratory/excel',     [ReportController::class, 'laboratoryExcel']);
+        // Exportar Excel
+        Route::get('stock/excel',       [ReportController::class, 'stockExcel'])->name('reports.stock.excel');
+        Route::get('kardex/excel',      [ReportController::class, 'kardexExcel'])->name('reports.kardex.excel');
+        Route::get('expiring/excel',    [ReportController::class, 'expiringExcel'])->name('reports.expiring.excel');
+        Route::get('sales/excel',       [ReportController::class, 'salesExcel'])->name('reports.sales.excel');
+        Route::get('no-movement/excel', [ReportController::class, 'noMovementExcel'])->name('reports.no-movement.excel');
+        Route::get('laboratory/excel',  [ReportController::class, 'laboratoryExcel'])->name('reports.laboratory.excel');
     });
 });
 

@@ -12,62 +12,31 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 
-class StockExport implements
-    FromCollection,
-    WithHeadings,
-    WithMapping,
-    WithStyles,
-    WithTitle,
-    ShouldAutoSize
+class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithTitle, ShouldAutoSize
 {
-    public function __construct(
-        private readonly ?int    $categoryId    = null,
-        private readonly ?int    $laboratoryId  = null,
-        private readonly ?string $stockStatus   = null, // 'normal' | 'low' | 'out'
-    ) {}
+    public function __construct(private readonly array $filters = []) {}
 
     public function collection()
     {
         return Product::with(['category', 'laboratory'])
             ->active()
-            ->when($this->categoryId,   fn($q) => $q->where('category_id',   $this->categoryId))
-            ->when($this->laboratoryId, fn($q) => $q->where('laboratory_id', $this->laboratoryId))
-            ->when($this->stockStatus, function ($q) {
-                return match ($this->stockStatus) {
-                    'out'  => $q->where('current_stock', '<=', 0),
-                    'low'  => $q->whereColumn('current_stock', '<=', 'min_stock')
-                               ->where('current_stock', '>', 0)
-                               ->where('min_stock', '>', 0),
-                    'normal' => $q->where(fn($sq) =>
-                                    $sq->whereColumn('current_stock', '>', 'min_stock')
-                                       ->orWhere('min_stock', 0)
-                                 )->where('current_stock', '>', 0),
-                    default => $q,
-                };
-            })
+            ->when($this->filters['category_id']   ?? null, fn($q, $v) => $q->where('category_id',   $v))
+            ->when($this->filters['laboratory_id'] ?? null, fn($q, $v) => $q->where('laboratory_id', $v))
+            ->when(($this->filters['status'] ?? '') === 'low_stock',    fn($q) => $q->lowStock())
+            ->when(($this->filters['status'] ?? '') === 'out_of_stock', fn($q) => $q->where('current_stock', '<=', 0))
             ->orderBy('name')
             ->get();
     }
 
     public function headings(): array
     {
-        return [
-            'Producto',
-            'Categoría',
-            'Laboratorio',
-            'SKU',
-            'Stock actual',
-            'Stock mínimo',
-            'Estado stock',
-            'P. Compra (S/)',
-            'P. Venta (S/)',
-        ];
+        return ['Producto', 'Categoría', 'Laboratorio', 'SKU', 'Stock actual', 'Stock mínimo', 'Estado', 'P. Compra (S/)', 'P. Venta (S/)'];
     }
 
     public function map($product): array
     {
-        $isLow  = $product->min_stock > 0 && $product->current_stock <= $product->min_stock;
         $isOut  = $product->current_stock <= 0;
+        $isLow  = !$isOut && $product->min_stock > 0 && $product->current_stock <= $product->min_stock;
         $status = $isOut ? 'Sin stock' : ($isLow ? 'Stock bajo' : 'Normal');
 
         return [
@@ -88,10 +57,7 @@ class StockExport implements
         return [
             1 => [
                 'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                'fill' => [
-                    'fillType'   => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => '1e40af'],
-                ],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1e40af']],
             ],
         ];
     }
