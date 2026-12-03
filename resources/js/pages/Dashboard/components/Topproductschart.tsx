@@ -30,10 +30,10 @@ export function TopProductsChart({ data }: Props) {
         }
     })
 
-    // ── NUEVA CONFIGURACIÓN DE COLOR CONFIGURADA EN #215de5 ──────────────────
+    // ── Configuración cromática LAFARYAT ─────────────────────────────────────
     const chartConfig = {
         qty: { label: "Unidades" },
-        "prod-1": { label: limitData[0]?.name || "N/A", color: "#215de5" }, // Color de marca principal puro
+        "prod-1": { label: limitData[0]?.name || "N/A", color: "#004f7d" },
         "prod-2": { label: limitData[1]?.name || "N/A", color: "#5F82FA" }, // Tono intermedio
         "prod-3": { label: limitData[2]?.name || "N/A", color: "#AABFFE" }, // Tono pastel suave
     } satisfies ChartConfig

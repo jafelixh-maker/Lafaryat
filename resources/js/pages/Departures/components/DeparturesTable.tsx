@@ -15,6 +15,7 @@ import {
     DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { Departure } from '@/types'
+import { formatLocalDate } from '@/lib/date'
 
 interface Props {
     departures: Departure[]
@@ -98,7 +99,7 @@ export function DeparturesTable({ departures }: Props) {
             header: 'Fecha Emisión',
             cell: ({ row }) => (
                 <span className="text-xs font-semibold text-slate-600">
-                    {new Date(row.original.departure_date).toLocaleDateString('es-PE')}
+                    {formatLocalDate(row.original.departure_date)}
                 </span>
             ),
         },

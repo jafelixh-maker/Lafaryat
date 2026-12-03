@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 // Subcomponente Modular
 import type { Departure, PageProps } from '@/types'
 import { DepartureMetaCards } from './components/DepartureMetaCards'
+import { formatLocalDate } from '@/lib/date'
 
 interface Props extends PageProps {
     departure: Departure
@@ -72,7 +73,7 @@ export default function DepartureShow({ departure }: Props) {
                             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-1">
                                 Emitido el: {' '}
                                 <span className="text-slate-600">
-                                    { new Date(departure.departure_date).toLocaleDateString('es-PE', {
+                                    {formatLocalDate(departure.departure_date, {
                                         year: 'numeric', month: 'long', day: 'numeric',
                                     })}
                                 </span>

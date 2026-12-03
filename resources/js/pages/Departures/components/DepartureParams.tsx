@@ -77,7 +77,7 @@ export function DepartureParams({ form, setForm, errors }: Props) {
                 {isSale && (
                     <div className="p-4 bg-slate-50/60 border border-slate-100 rounded-xl space-y-3 animate-fadeIn">
                         <p className="text-[11px]  uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                            <User className="h-3.5 w-3.5 text-[#2C4174]" /> Datos del Comprador
+                            <User className="h-3.5 w-3.5 text-[#004f7d]" /> Datos del Comprador
                         </p>
                         <div className="grid grid-cols-3 gap-2">
                             <Select value={form.customer_document_type} onValueChange={(v) => setForm({ ...form, customer_document_type: v })}>

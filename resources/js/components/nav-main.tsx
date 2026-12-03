@@ -22,8 +22,8 @@ export function NavMain({ items = [], label }: NavMainProps) {
     }
 
     return (
-        <SidebarGroup className="px-2 py-0">
-            {label && <SidebarGroupLabel className='text-[0.7rem]'>{label}</SidebarGroupLabel>}
+        <SidebarGroup className="px-3 py-2">
+            {label && <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</SidebarGroupLabel>}
             <SidebarMenu>
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
@@ -31,10 +31,11 @@ export function NavMain({ items = [], label }: NavMainProps) {
                             asChild
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: item.title }}
+                            className="h-9 rounded-md px-3 text-slate-500 hover:bg-[#004f7d]/8 hover:text-[#004f7d] data-[active=true]:bg-[#004f7d] data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-sm"
                         >
                             <Link href={item.href} prefetch>
                                 {item.icon && <item.icon />}
-                                <span className='text-[0.8rem]'>{item.title}</span>
+                                <span className="text-xs">{item.title}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

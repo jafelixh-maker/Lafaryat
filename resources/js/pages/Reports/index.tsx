@@ -29,11 +29,11 @@ export default function ReportsIndex({ categories, laboratories, products }: Pro
         <>
             <Head title="Centro de Reportes Analíticos" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-8 bg-slate-50/50 min-h-screen animate-in fade-in duration-300">
+            <div className="lafaryat-page animate-in fade-in duration-300">
                 {/* Header Principal */}
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-5 border-b border-slate-200/80 ">
+                <div className="lafaryat-page-header">
                     <div className="flex items-center gap-4">
-                        <span className="p-3 bg-gradient-to-br from-[#215de5]/10 to-indigo-600/10 text-[#215de5] rounded-2xl border border-blue-100 shadow-sm shrink-0 mt-0.5">
+                        <span className="lafaryat-page-icon">
                             <BarChart3 className="h-6 w-6 stroke-[2.5]" />
                         </span>
                         <div>
@@ -55,7 +55,7 @@ export default function ReportsIndex({ categories, laboratories, products }: Pro
                                 <TabsTrigger
                                     key={value}
                                     value={value}
-                                    className="flex items-center gap-2 text-xs font-medium px-4 py-2.5 rounded-lg text-slate-600 transition-all duration-200 data-[state=active]:bg-white data-[state=active]:text-[#215de5] data-[state=active]:shadow-xs whitespace-nowrap"
+                                    className="flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-xs font-medium text-slate-600 transition-all duration-200 data-[state=active]:bg-white data-[state=active]:text-[#004f7d] data-[state=active]:shadow-xs"
                                 >
                                     <Icon className="h-4 w-4 stroke-[1.75] shrink-0" />
                                     <span>{label}</span>

@@ -51,7 +51,7 @@ function ModalContent({
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
             {/* Nombre */}
             <div className="space-y-1.5">
                 <Label htmlFor="user-name">
@@ -62,6 +62,7 @@ function ModalContent({
                     value={data.name}
                     onChange={(e) => setData('name', e.target.value)}
                     placeholder="Nombre completo"
+                    autoComplete="off"
                     autoFocus
                 />
                 {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
@@ -78,6 +79,7 @@ function ModalContent({
                     value={data.email}
                     onChange={(e) => setData('email', e.target.value)}
                     placeholder="correo@ejemplo.com"
+                    autoComplete="off"
                 />
                 {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
             </div>
@@ -100,6 +102,7 @@ function ModalContent({
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         placeholder={isEditing ? '••••••••' : 'Mínimo 8 caracteres'}
+                        autoComplete="new-password"
                         className="pr-10"
                     />
                     <button

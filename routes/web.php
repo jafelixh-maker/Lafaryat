@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BatchController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DepartureController;
 use App\Http\Controllers\EntryController;
 use App\Http\Controllers\LaboratoryController;
@@ -26,6 +27,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('permission:laboratories.view')->group(function () {
         Route::resource('laboratories', LaboratoryController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+    });
+
+    Route::middleware('permission:clients.view')->group(function () {
+        Route::resource('clients', ClientController::class)
             ->only(['index', 'store', 'update', 'destroy']);
     });
 

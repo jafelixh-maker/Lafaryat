@@ -131,7 +131,7 @@ class DashboardController extends Controller
     {
         $entries = Entry::confirmed()
             ->whereBetween('entry_date', [$from, $to])
-            ->selectRaw("strftime('%Y-%m', entry_date) as month, COUNT(*) as count, SUM(total_amount) as total")
+            ->selectRaw($this->yearMonthExpression('entry_date') . " as month, COUNT(*) as count, SUM(total_amount) as total")
             ->groupBy('month')
             ->orderBy('month')
             ->get()
@@ -139,7 +139,7 @@ class DashboardController extends Controller
 
         $departures = Departure::confirmed()
             ->whereBetween('departure_date', [$from, $to])
-            ->selectRaw("strftime('%Y-%m', departure_date) as month, COUNT(*) as count, SUM(total_amount) as total")
+            ->selectRaw($this->yearMonthExpression('departure_date') . " as month, COUNT(*) as count, SUM(total_amount) as total")
             ->groupBy('month')
             ->orderBy('month')
             ->get()
@@ -164,6 +164,32 @@ class DashboardController extends Controller
         return $result;
     }
 
+    /**
+     * Expresión SQL "YYYY-MM" para una columna de fecha, según el motor de BD.
+     */
+    private function yearMonthExpression(string $column): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'mysql', 'mariadb' => "DATE_FORMAT({$column}, '%Y-%m')",
+            'pgsql'            => "TO_CHAR({$column}, 'YYYY-MM')",
+            'sqlsrv'           => "FORMAT({$column}, 'yyyy-MM')",
+            default            => "strftime('%Y-%m', {$column})",
+        };
+    }
+
+    /**
+     * Expresión SQL del día de la semana (0=Domingo ... 6=Sábado), según el motor de BD.
+     */
+    private function weekdayExpression(string $column): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'mysql', 'mariadb' => "(DAYOFWEEK({$column}) - 1)",
+            'pgsql'            => "CAST(EXTRACT(DOW FROM {$column}) AS INTEGER)",
+            'sqlsrv'           => "((DATEPART(WEEKDAY, {$column}) + @@DATEFIRST - 1) % 7)",
+            default            => "CAST(strftime('%w', {$column}) AS INTEGER)",
+        };
+    }
+
     private function getSalesByWeekday($from, $to): array
     {
         $days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -171,13 +197,13 @@ class DashboardController extends Controller
         $data = Departure::confirmed()
             ->sales()
             ->whereBetween('departure_date', [$from, $to])
-            ->selectRaw("CAST(strftime('%w', departure_date) AS INTEGER) as weekday, COUNT(*) as count, SUM(total_amount) as total")
+            ->selectRaw($this->weekdayExpression('departure_date') . " as weekday, COUNT(*) as count, SUM(total_amount) as total")
             ->groupBy('weekday')
             ->get()
             ->keyBy('weekday');
 
         $result = [];
-        // SQLite: 0=Dom, 1=Lun... convertimos a Lun-Dom
+        // weekdayExpression() devuelve 0=Dom, 1=Lun... en todos los motores; convertimos a Lun-Dom
         $order = [1, 2, 3, 4, 5, 6, 0];
         foreach ($order as $i => $sqlDay) {
             $result[] = [

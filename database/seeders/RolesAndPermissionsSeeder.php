@@ -35,6 +35,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'laboratories.edit',
             'laboratories.delete',
 
+            // Clientes
+            'clients.view',
+            'clients.create',
+            'clients.edit',
+            'clients.delete',
+
             // Productos
             'products.view',
             'products.create',
@@ -103,6 +109,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'laboratories.edit',
             'laboratories.delete',
 
+            // Clientes
+            'clients.view',
+            'clients.create',
+            'clients.edit',
+            'clients.delete',
+
             // Productos
             'products.view',
             'products.create',
@@ -148,6 +160,7 @@ class RolesAndPermissionsSeeder extends Seeder
             // Solo lectura en catálogos
             'categories.view',
             'laboratories.view',
+            'clients.view',
             'products.view',
 
             // Lotes: puede ver y crear (al registrar ingresos)

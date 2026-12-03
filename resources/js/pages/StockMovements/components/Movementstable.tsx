@@ -14,7 +14,7 @@ interface Props {
 const TYPE_CONFIG: Record<string, { label: string; color: string; bg: string; icon: 'up' | 'down' | 'adj' }> = {
     entry: { label: 'Ingreso', color: 'text-emerald-600', bg: 'bg-emerald-50 text-emerald-700 border-emerald-100', icon: 'up' },
     exit: { label: 'Venta', color: 'text-slate-700', bg: 'bg-slate-100 text-slate-800 border-slate-200', icon: 'down' },
-    transfer: { label: 'Transferencia', color: 'text-[#2C4174]', bg: 'bg-primary/10 text-primary border-primary/20', icon: 'down' },
+    transfer: { label: 'Transferencia', color: 'text-[#004f7d]', bg: 'bg-primary/10 text-primary border-primary/20', icon: 'down' },
     loss: { label: 'Merma', color: 'text-amber-600', bg: 'bg-amber-50 text-amber-700 border-amber-100', icon: 'down' },
     expired: { label: 'Vencimiento', color: 'text-rose-600', bg: 'bg-rose-50 text-rose-700 border-rose-100', icon: 'down' },
     adjustment: { label: 'Ajuste', color: 'text-slate-500', bg: 'bg-slate-50 text-slate-600 border-slate-200/60', icon: 'adj' },

@@ -37,7 +37,7 @@ export function ReportWrapper({
                 <CardHeader className="border-b border-slate-100 bg-slate-50/40">
                     <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center bg- gap-4">
-                            <div className="bg-white rounded-lg border border-slate-200/60 shadow-xs flex items-center justify-center text-[#215de5]">
+                            <div className="bg-white rounded-lg border border-slate-200/60 shadow-xs flex items-center justify-center text-[#004f7d]">
                                 {icon}
                             </div>
                             <div>
@@ -66,7 +66,7 @@ export function ReportWrapper({
                             onClick={handlePreview}
                             disabled={loading}
                             variant="default"
-                            className="w-full md:w-fit gap-2 bg-[#215de5] hover:bg-[#194bc0] text-white text-xs font-medium shadow-xs transition-all duration-200 h-9 px-4 rounded-lg disabled:opacity-75"
+                            className="w-full md:w-fit gap-2 bg-[#004f7d] hover:bg-[#003f64] text-white text-xs font-medium shadow-xs transition-all duration-200 h-9 px-4 rounded-lg disabled:opacity-75"
                         >
                             {loading ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -110,7 +110,7 @@ export function ReportWrapper({
                             </CardTitle>
                             {loading && (
                                 <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                                    <Loader2 className="h-3 w-3 animate-spin text-[#215de5]" />
+                                    <Loader2 className="h-3 w-3 animate-spin text-[#004f7d]" />
                                     Refrescando matriz...
                                 </div>
                             )}

@@ -63,7 +63,7 @@ export function LaboratoryReport({ laboratories }: Props) {
             <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">Filtro por Proveedor / Laboratorio</Label>
                 <Select value={filters.laboratory_id || 'all'} onValueChange={(v) => setFilters({ ...filters, laboratory_id: v === 'all' ? '' : v })}>
-                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
                         <SelectValue placeholder="Todos" />
                     </SelectTrigger>
                     <SelectContent>
@@ -74,11 +74,11 @@ export function LaboratoryReport({ laboratories }: Props) {
             </div>
             <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">Rango Inicial</Label>
-                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
+                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
             </div>
             <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">Rango de Cierre</Label>
-                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
+                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
             </div>
         </div>
     )

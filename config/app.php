@@ -123,4 +123,21 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Super Admin inicial
+    |--------------------------------------------------------------------------
+    |
+    | Credenciales que usa SuperAdminSeeder para crear el primer usuario.
+    | Si no se define la contraseña, se genera una aleatoria y se muestra
+    | una sola vez en la consola al ejecutar el seeder.
+    |
+    */
+
+    'super_admin' => [
+        'name' => env('SUPER_ADMIN_NAME', 'Super Admin'),
+        'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@drogueria.com'),
+        'password' => env('SUPER_ADMIN_PASSWORD'),
+    ],
+
 ];

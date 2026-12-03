@@ -19,7 +19,7 @@ interface Props {
 const chartConfig = {
     stock: {
         label: "Stock Actual",
-        color: "#215de5",
+        color: "#004f7d",
     },
 } satisfies ChartConfig
 
@@ -102,7 +102,7 @@ export function CriticalStockChart({ data }: Props) {
 
                             <Bar dataKey="stock" radius={4} maxBarSize={20} >
                                 {limitData.map((item, index) => {
-                                    let barColor = "#215de5"
+                                    let barColor = "#004f7d"
 
                                     if (item.stock === 0) {
                                         barColor = "#E11D48"

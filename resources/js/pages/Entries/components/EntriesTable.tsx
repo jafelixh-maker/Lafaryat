@@ -15,6 +15,7 @@ import {
     DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { Entry } from '@/types'
+import { formatLocalDate } from '@/lib/date'
 
 interface Props {
     entries: Entry[]
@@ -85,7 +86,7 @@ export function EntriesTable({ entries }: Props) {
             header: 'Fecha Emisión',
             cell: ({ row }) => (
                 <span className="text-xs font-semibold text-slate-600">
-                    {new Date(row.original.entry_date + 'T00:00:00').toLocaleDateString('es-PE')}
+                    {formatLocalDate(row.original.entry_date)}
                 </span>
             ),
         },

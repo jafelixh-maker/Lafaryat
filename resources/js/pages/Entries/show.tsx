@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { Entry, PageProps } from '@/types'
+import { formatLocalDate } from '@/lib/date'
 
 interface Props extends PageProps {
     entry: Entry
@@ -65,7 +66,7 @@ export default function EntryShow({ entry }: Props) {
                                 <StatusBadge status={entry.status} />
                             </div>
                             <p className="text-xs font-semibold text-slate-400 mt-0.5">
-                                Recepción emitida el {new Date(entry.entry_date + 'T00:00:00').toLocaleDateString('es-PE', {
+                                Recepción emitida el {formatLocalDate(entry.entry_date, {
                                     year: 'numeric', month: 'long', day: 'numeric'
                                 })}
                             </p>

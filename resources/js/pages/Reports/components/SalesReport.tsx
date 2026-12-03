@@ -52,7 +52,7 @@ export function SalesReport() {
         try {
             const res = await fetch(`/reports/preview/sales?${buildQuery()}`)
             const json = await res.json()
-            setData(json.data)
+            setData(json.departures ?? [])
             setSummary(json.summary)
         } finally {
             setLoading(false)
@@ -64,18 +64,18 @@ export function SalesReport() {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-slate-700">Rango de Apertura</Label>
-                    <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
+                    <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
                 </div>
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-slate-700">Rango de Cierre</Label>
-                    <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
+                    <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
                 </div>
             </div>
 
             {summary && (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-1 animate-in fade-in duration-300">
                     {[
-                        { label: 'Ingresos Facturados (Ventas)', value: `S/ ${summary.total_sales.toFixed(2)}`, color: 'border-l-[#215de5] bg-blue-50/20 text-slate-900' },
+                        { label: 'Ingresos Facturados (Ventas)', value: `S/ ${summary.total_sales.toFixed(2)}`, color: 'border-l-[#004f7d] bg-sky-50/20 text-slate-900' },
                         { label: 'Unidades Despachadas', value: summary.total_departures, color: 'border-l-slate-400 bg-slate-50 text-slate-900' },
                         { label: 'Carga de Inventario (Entradas)', value: summary.total_entries, color: 'border-l-emerald-500 bg-emerald-50/20 text-emerald-950' },
                         { label: 'Inversión en Adquisiciones', value: `S/ ${summary.total_purchased.toFixed(2)}`, color: 'border-l-amber-500 bg-amber-50/20 text-amber-950' },

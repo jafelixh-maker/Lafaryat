@@ -93,15 +93,15 @@ export function EntriesVsDeparturesChart({ data }: Props) {
                                 wrapperStyle={{ fontSize: 11, fontWeight: 700, paddingBottom: 12 }}
                             />
 
-                            {/* ── CURVA 1: INGRESOS (Tu Color de Marca Eléctrico #215de5) ── */}
+                            {/* ── CURVA 1: INGRESOS (color de marca LAFARYAT) ── */}
                             <Line
                                 type="monotone"
                                 dataKey="ingresos"
                                 name="Ingresos"
-                                stroke="#215de5"
+                                stroke="#004f7d"
                                 strokeWidth={3}
                                 dot={{ r: 0 }}
-                                activeDot={{ r: 5, strokeWidth: 0, fill: '#215de5' }}
+                                activeDot={{ r: 5, strokeWidth: 0, fill: '#004f7d' }}
                             />
 
                             {/* ── CURVA 2: SALIDAS (Color Contraste Premium Fino) ── */}

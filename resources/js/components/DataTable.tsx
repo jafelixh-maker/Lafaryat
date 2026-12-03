@@ -31,13 +31,13 @@ export function DataTable<TData, TValue>({
     })
 
     return (
-        <div className="rounded-md border bg-white">
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
             <Table>
                 <TableHeader>
                     {table.getHeaderGroups().map((headerGroup) => (
-                        <TableRow key={headerGroup.id} className="bg-gray-50 hover:bg-gray-50">
+                        <TableRow key={headerGroup.id} className="bg-slate-50 hover:bg-slate-50">
                             {headerGroup.headers.map((header) => (
-                                <TableHead key={header.id} className="font-semibold text-gray-700">
+                                <TableHead key={header.id} className="h-11 px-4 text-[11px] font-bold uppercase tracking-wide text-slate-600">
                                     {header.isPlaceholder
                                         ? null
                                         : flexRender(header.column.columnDef.header, header.getContext())}
@@ -49,9 +49,9 @@ export function DataTable<TData, TValue>({
                 <TableBody>
                     {table.getRowModel().rows?.length ? (
                         table.getRowModel().rows.map((row) => (
-                            <TableRow key={row.id} className="hover:bg-gray-50 transition-colors">
+                            <TableRow key={row.id} className="transition-colors hover:bg-[#004f7d]/3">
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell key={cell.id}>
+                                    <TableCell key={cell.id} className="px-4 py-3">
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}

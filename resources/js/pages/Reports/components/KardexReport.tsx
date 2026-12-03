@@ -77,7 +77,7 @@ export function KardexReport({ products }: Props) {
             <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">Producto específico</Label>
                 <Select value={filters.product_id || 'all'} onValueChange={(v) => setFilters({ ...filters, product_id: v === 'all' ? '' : v })}>
-                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
                         <SelectValue placeholder="Todos" />
                     </SelectTrigger>
                     <SelectContent>
@@ -89,7 +89,7 @@ export function KardexReport({ products }: Props) {
             <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">Tipo de transacción</Label>
                 <Select value={filters.type || 'all'} onValueChange={(v) => setFilters({ ...filters, type: v === 'all' ? '' : v })}>
-                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
                         <SelectValue placeholder="Todos" />
                     </SelectTrigger>
                     <SelectContent>
@@ -100,11 +100,11 @@ export function KardexReport({ products }: Props) {
             </div>
             <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">Desde el</Label>
-                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
+                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
             </div>
             <div className="space-y-1.5">
                 <Label className="text-xs font-semibold text-slate-700">Hasta el</Label>
-                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]" />
+                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
             </div>
         </div>
     )

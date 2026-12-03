@@ -14,7 +14,7 @@ interface Props {
     data: ChartDataItem[]
 }
 
-// ── RAMPA DE COLOR VIBRANTE BASADA EN #215de5 ─────────────────────────────────
+// ── Rampa de color basada en la identidad LAFARYAT ────────────────────────────
 // Escala monocromática balanceada desde un tono pastel hasta tu azul de marca puro
 const COLS_RAMP = [
     '#D2DFFE', // Dom - Azul pastel muy suave (baja intensidad)
@@ -22,7 +22,7 @@ const COLS_RAMP = [
     '#829FFE', // Mar - Azul intermedio suave
     '#5F82FA', // Mié - Azul intermedio activo
     '#4369F6', // Jue - Tono cercano al principal
-    '#215de5', // Vie - Tu color de marca puro (pico de semana)
+    '#004f7d', // Vie - color de marca principal
     '#1644B8'  // Sáb - Azul eléctrico profundo para cierre de alta actividad
 ]
 

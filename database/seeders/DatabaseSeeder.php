@@ -3,25 +3,37 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
      * Seed the application's database.
+     *
+     * En producción solo se crean roles, permisos y el super admin.
+     * Los datos de demostración (tesis) y el usuario de prueba solo
+     * se cargan en los entornos local y testing.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
         $this->call([
             RolesAndPermissionsSeeder::class,
             SuperAdminSeeder::class,
         ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        if (! app()->environment(['local', 'testing'])) {
+            return;
+        }
+
+        $this->call([
+            ThesisCatalogSeeder::class,
+            ProductClassificationSeeder::class,
+            ThesisTransactionsSeeder::class,
         ]);
+
+        User::firstOrCreate(
+            ['email' => 'test@example.com'],
+            ['name' => 'Test User', 'password' => bcrypt('password')],
+        );
     }
 }

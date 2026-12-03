@@ -44,12 +44,12 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
             <Head title="Categorías" />
 
             {/* Contenedor general con el mismo fondo y padding de laboratorios */}
-            <div className="flex flex-col gap-6 p-8 bg-slate-50/60 h-full">
+            <div className="lafaryat-page">
 
                 {/* ── Encabezado Principal ──────────────── */}
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-5 border-b border-slate-200/80 ">
+                <div className="lafaryat-page-header">
                     <div className="flex items-center gap-4">
-                        <span className="p-3 bg-gradient-to-br from-[#215de5]/10 to-indigo-600/10 text-[#215de5] rounded-2xl border border-blue-100 shadow-sm shrink-0 mt-0.5">
+                        <span className="lafaryat-page-icon">
                             <Tag className="h-6 w-6 stroke-[2.5]" />
                         </span>
                         <div>

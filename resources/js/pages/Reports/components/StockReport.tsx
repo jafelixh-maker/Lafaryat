@@ -72,7 +72,7 @@ export function StockReport({ categories, laboratories }: Props) {
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-slate-700">Categoría</Label>
                     <Select value={filters.category_id || 'all'} onValueChange={(v) => setFilters({ ...filters, category_id: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]"><SelectValue placeholder="Todas" /></SelectTrigger>
+                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todas" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Todas las categorías</SelectItem>
                             {categories.map((c) => <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>)}
@@ -82,7 +82,7 @@ export function StockReport({ categories, laboratories }: Props) {
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-slate-700">Laboratorio</Label>
                     <Select value={filters.laboratory_id || 'all'} onValueChange={(v) => setFilters({ ...filters, laboratory_id: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]"><SelectValue placeholder="Todos" /></SelectTrigger>
+                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todos" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Todos los laboratorios</SelectItem>
                             {laboratories.map((l) => <SelectItem key={l.id} value={l.id.toString()}>{l.name}</SelectItem>)}
@@ -92,7 +92,7 @@ export function StockReport({ categories, laboratories }: Props) {
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-slate-700">Estado de Inventario</Label>
                     <Select value={filters.status || 'all'} onValueChange={(v) => setFilters({ ...filters, status: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]"><SelectValue placeholder="Todos" /></SelectTrigger>
+                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todos" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Todos los estados</SelectItem>
                             <SelectItem value="normal">Normal</SelectItem>
@@ -161,7 +161,7 @@ export function StockReport({ categories, laboratories }: Props) {
         <ReportWrapper
             title="Inventario de Stock Actual"
             description="Estado físico, cuantificación de existencias y alertas de reposición"
-            icon={<Package className="h-5 w-5 text-[#215de5]" />}
+            icon={<Package className="h-5 w-5 text-[#004f7d]" />}
             filters={filterEl}
             preview={previewEl}
             previewUrl={`/reports/preview/stock?${buildQuery()}`}

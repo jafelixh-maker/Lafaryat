@@ -47,7 +47,7 @@ export function NoMovementReport() {
                 <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-slate-700">Métrica de Inactividad</Label>
                     <Select value={days} onValueChange={setDays}>
-                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#215de5]/20 focus:border-[#215de5]">
+                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
                             <SelectValue placeholder="Seleccione umbral" />
                         </SelectTrigger>
                         <SelectContent>

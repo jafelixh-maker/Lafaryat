@@ -41,12 +41,12 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
             <Head title="Laboratorios / Proveedores" />
 
             {/* Fondo de contraste general para separar todo del layout global */}
-            <div className="flex flex-col gap-6 p-8 h-full">
+            <div className="lafaryat-page">
 
                 {/* ── Encabezado Principal ──────────────── */}
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-5 border-b border-slate-200/80 ">
+                <div className="lafaryat-page-header">
                     <div className="flex items-center gap-4">
-                        <span className="p-3 bg-gradient-to-br from-[#215de5]/10 to-indigo-600/10 text-[#215de5] rounded-2xl border border-blue-100 shadow-sm shrink-0 mt-0.5">
+                        <span className="lafaryat-page-icon">
                             <FlaskConical className="h-6 w-6 stroke-[2.5]" />
                         </span>
                         <div>
@@ -112,24 +112,24 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
                                     <span className="text-sm font-bold text-slate-900 font-mono">{stats.total}</span>
                                 </div>
 
-                                {/* Firmas Activas */}
+                                {/* Activos */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
                                         <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
                                             <ShieldCheck className="h-3.5 w-3.5" />
                                         </div>
-                                        <span>Firmas Activas</span>
+                                        <span>Activo</span>
                                     </div>
                                     <span className="text-sm font-bold text-emerald-600 font-mono">{stats.active}</span>
                                 </div>
 
-                                {/* Firmas Inactivas (NUEVO: Color Ámbar corporativo llamativo) */}
+                                {/* Inactivos */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
                                         <div className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
                                             <ShieldAlert className="h-3.5 w-3.5" />
                                         </div>
-                                        <span>Firmas Inactivas</span>
+                                        <span>Inactivo</span>
                                     </div>
                                     <span className="text-sm font-bold text-amber-600 font-mono">{stats.inactive}</span>
                                 </div>

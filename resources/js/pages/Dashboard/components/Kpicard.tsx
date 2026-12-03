@@ -11,7 +11,7 @@ interface Props {
 }
 
 const COLOR_MAP = {
-    blue: { bg: 'bg-[#2C4174]/10', text: 'text-[#2C4174]', value: 'text-slate-900', border: 'border-l-4 border-l-[#2C4174]' },
+    blue: { bg: 'bg-[#004F7D]/10', text: 'text-[#004F7D]', value: 'text-[#004F7D]', border: 'border-[#004F7D]' },
     amber: { bg: 'bg-amber-50', text: 'text-amber-600', value: 'text-amber-700', border: 'border-l-4 border-l-amber-500' },
     red: { bg: 'bg-rose-50', text: 'text-rose-600', value: 'text-rose-700', border: 'border-l-4 border-l-rose-500' },
     green: { bg: 'bg-emerald-50', text: 'text-emerald-600', value: 'text-slate-900', border: 'border-l-4 border-l-emerald-500' },
@@ -22,7 +22,7 @@ export function KpiCard({ title, value, subtitle, icon, color, alert }: Props) {
     const colors = COLOR_MAP[color]
 
     return (
-        <Card className={`overflow-hidden transition-all duration-200 hover:shadow-md bg-white border-slate-100 ${alert ? colors.border : 'border-l-4 border-l-transparent'}`}>
+        <Card className={`overflow-hidden rounded-lg border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${alert ? colors.border : 'border-slate-200'}`}>
             <CardContent className="pt-6 pb-5 px-5">
                 <div className="flex items-start justify-between">
                     <div className="flex-1 min-w-0">

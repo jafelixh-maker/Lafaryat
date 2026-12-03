@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { toast } from 'sonner'
 
 interface FlashProps {
+    [key: string]: unknown
     flash?: {
         success?: string
         error?: string

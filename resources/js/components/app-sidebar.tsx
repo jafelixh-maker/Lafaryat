@@ -12,6 +12,7 @@ import {
     PackagePlus,
     PackageMinus,
     FlaskConical,
+    UsersRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -54,6 +55,7 @@ export function AppSidebar() {
     const inventoryItems: NavItem[] = [
         ...(isAdmin ? [
             { title: 'Laboratorios', href: '/laboratories', icon: FlaskConical },
+            { title: 'Clientes', href: '/clients', icon: UsersRound },
             { title: 'Categorías', href: '/categories', icon: Tag },
             { title: 'Productos', href: '/products', icon: Package },
             { title: 'Lotes', href: '/batches', icon: Archive },
@@ -72,11 +74,11 @@ export function AppSidebar() {
     ];
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar collapsible="icon" variant="sidebar" className="border-r border-slate-200 bg-white">
+            <SidebarHeader className="border-b border-slate-100 px-3 py-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton size="lg" asChild className="h-12 hover:bg-slate-50 hover:text-[#004f7d]">
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>

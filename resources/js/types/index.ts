@@ -48,6 +48,21 @@ export interface Laboratory {
     updated_at: string;
 }
 
+// ─── Cliente ─────────────────────────────────────────────────────────────────
+
+export interface Client {
+    id: number;
+    name: string;
+    document: string | null;
+    phone: string | null;
+    email: string | null;
+    address: string | null;
+    province: string | null;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
 // ─── Producto ─────────────────────────────────────────────────────────────────
 
 export interface Product {
