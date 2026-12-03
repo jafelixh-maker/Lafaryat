@@ -136,6 +136,7 @@ return [
 
     'super_admin' => [
         'name' => env('SUPER_ADMIN_NAME', 'Super Admin'),
+        'username' => env('SUPER_ADMIN_USERNAME', 'superadmin'),
         'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@drogueria.com'),
         'password' => env('SUPER_ADMIN_PASSWORD'),
     ],

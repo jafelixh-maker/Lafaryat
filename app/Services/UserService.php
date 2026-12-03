@@ -12,7 +12,8 @@ class UserService
     {
         $user = User::create([
             'name' => $data['name'],
-            'email' => $data['email'],
+            'username' => $data['username'],
+            'email' => $data['email'] ?? null,
             'password' => Hash::make($data['password']),
         ]);
 
@@ -29,7 +30,8 @@ class UserService
     {
         $user->update([
             'name' => $data['name'],
-            'email' => $data['email'],
+            'username' => $data['username'],
+            'email' => $data['email'] ?? null,
         ]);
 
         // Actualiza contraseña solo si se envió

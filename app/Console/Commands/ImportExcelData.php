@@ -41,7 +41,7 @@ class ImportExcelData extends Command
         {--clientes= : Ruta del Excel "CLIENTES POR ZONA"}
         {--registro= : Ruta del Excel "registro de ventas" (solo validación)}
         {--fecha-inventario= : Fecha del ingreso de inventario inicial (por defecto, el día anterior a la primera venta)}
-        {--usuario= : Email del usuario que figurará como responsable (por defecto, el super admin)}
+        {--usuario= : Usuario (o correo) que figurará como responsable (por defecto, el super admin)}
         {--reemplazar : Borra antes productos, lotes, clientes, laboratorios, categorías, ingresos, salidas y kardex}
         {--dry-run : Simula la importación y revierte todos los cambios}
         {--force : No pide confirmación al usar --reemplazar}';
@@ -82,7 +82,7 @@ class ImportExcelData extends Command
         }
 
         $user = $this->option('usuario')
-            ? User::where('email', $this->option('usuario'))->first()
+            ? User::where('username', $this->option('usuario'))->orWhere('email', $this->option('usuario'))->first()
             : User::role('super_admin')->orderBy('id')->first();
 
         if (! $user) {

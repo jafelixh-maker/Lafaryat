@@ -12,14 +12,14 @@ class SuperAdminSeeder extends Seeder
     public function run(): void
     {
         $config = config('app.super_admin');
-        $email = $config['email'];
+        $username = Str::lower($config['username']);
 
-        $existing = User::where('email', $email)->first();
+        $existing = User::where('username', $username)->first();
 
         if ($existing) {
             // Nunca se sobrescribe la contraseña de un super admin existente.
             $existing->assignRole('super_admin');
-            $this->command?->info("Super Admin ya existe: {$email} (contraseña sin cambios)");
+            $this->command?->info("Super Admin ya existe: usuario {$username} (contraseña sin cambios)");
 
             return;
         }
@@ -33,18 +33,19 @@ class SuperAdminSeeder extends Seeder
 
         $superAdmin = User::create([
             'name' => $config['name'],
-            'email' => $email,
+            'username' => $username,
+            'email' => $config['email'] ?: null,
             'password' => Hash::make($password),
-            'email_verified_at' => now(),
         ]);
 
+        $superAdmin->forceFill(['email_verified_at' => now()])->save();
         $superAdmin->assignRole('super_admin');
 
         if ($generated) {
-            $this->command?->warn("Super Admin creado: {$email}");
+            $this->command?->warn("Super Admin creado: usuario {$username}");
             $this->command?->warn("Contraseña generada (guárdala ahora, no se volverá a mostrar): {$password}");
         } else {
-            $this->command?->info("Super Admin creado: {$email} (contraseña tomada de SUPER_ADMIN_PASSWORD)");
+            $this->command?->info("Super Admin creado: usuario {$username} (contraseña tomada de SUPER_ADMIN_PASSWORD)");
         }
     }
 }

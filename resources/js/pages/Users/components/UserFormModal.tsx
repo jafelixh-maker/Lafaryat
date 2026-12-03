@@ -35,6 +35,7 @@ function ModalContent({
 
     const { data, setData, post, put, processing, errors } = useForm({
         name: user?.name ?? '',
+        username: user?.username ?? '',
         email: user?.email ?? '',
         password: '',
         role: user?.role ?? '',
@@ -68,10 +69,29 @@ function ModalContent({
                 {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
             </div>
 
-            {/* Email */}
+            {/* Usuario (para iniciar sesión) */}
+            <div className="space-y-1.5">
+                <Label htmlFor="user-username">
+                    Usuario <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                    id="user-username"
+                    value={data.username}
+                    onChange={(e) => setData('username', e.target.value.toLowerCase().replace(/\s+/g, ''))}
+                    placeholder="ej. jperez"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                />
+                <p className="text-xs text-gray-400">Con este usuario inicia sesión. Sin espacios.</p>
+                {errors.username && <p className="text-sm text-red-600">{errors.username}</p>}
+            </div>
+
+            {/* Email (opcional) */}
             <div className="space-y-1.5">
                 <Label htmlFor="user-email">
-                    Correo electrónico <span className="text-red-500">*</span>
+                    Correo electrónico{' '}
+                    <span className="text-gray-400 font-normal text-xs ml-1">(opcional)</span>
                 </Label>
                 <Input
                     id="user-email"

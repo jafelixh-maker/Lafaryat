@@ -21,9 +21,10 @@ class UserController extends Controller
         $this->authorize('users.view');
 
         $users = User::with('roles')
-            ->when($request->search, fn($q) => $q
+            ->when($request->search, fn($q) => $q->where(fn($q) => $q
                 ->where('name', 'like', "%{$request->search}%")
-                ->orWhere('email', 'like', "%{$request->search}%"))
+                ->orWhere('username', 'like', "%{$request->search}%")
+                ->orWhere('email', 'like', "%{$request->search}%")))
             ->when($request->role, fn($q) => $q->role($request->role))
             ->latest()
             ->paginate(15)

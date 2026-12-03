@@ -1,7 +1,7 @@
 "use client"
 
 import { Form, Head } from '@inertiajs/react'
-import { LockKeyhole, Mail } from 'lucide-react'
+import { LockKeyhole, UserRound } from 'lucide-react'
 import InputError from '@/components/input-error'
 import PasswordInput from '@/components/password-input'
 import TextLink from '@/components/text-link'
@@ -65,22 +65,24 @@ export default function Login({ status, canResetPassword }: Props) {
                             {({ processing, errors }) => (
                                 <>
                                     <div className="space-y-2">
-                                        <Label htmlFor="email" className="text-xs font-semibold text-slate-700">Correo electrónico</Label>
+                                        <Label htmlFor="username" className="text-xs font-semibold text-slate-700">Usuario</Label>
                                         <div className="relative">
-                                            <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                                            <UserRound className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
                                             <Input
-                                                id="email"
-                                                type="email"
-                                                name="email"
+                                                id="username"
+                                                type="text"
+                                                name="username"
                                                 required
                                                 autoFocus
                                                 tabIndex={1}
-                                                autoComplete="email"
-                                                placeholder="correo@lafaryat.com"
+                                                autoComplete="username"
+                                                autoCapitalize="none"
+                                                spellCheck={false}
+                                                placeholder="Tu usuario"
                                                 className="lafaryat-login-input h-11 rounded-lg border-slate-200 bg-white pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:border-[#004f7d] focus-visible:ring-[#004f7d]/20"
                                             />
                                         </div>
-                                        <InputError message={errors.email} />
+                                        <InputError message={errors.username} />
                                     </div>
 
                                     <div className="space-y-2">

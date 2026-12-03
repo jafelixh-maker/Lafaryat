@@ -161,8 +161,8 @@ export function UsersTable({ users, onEdit }: Props) {
                                     <h3 className="font-bold text-slate-900 text-sm tracking-tight truncate group-hover:text-primary transition-colors" title={u.name}>
                                         {u.name}
                                     </h3>
-                                    <p className="text-xs text-slate-400 font-medium truncate" title={u.email}>
-                                        {u.email}
+                                    <p className="text-xs text-slate-400 font-medium truncate" title={u.email ?? undefined}>
+                                        @{u.username}{u.email ? ` · ${u.email}` : ''}
                                     </p>
                                 </div>
                             </div>

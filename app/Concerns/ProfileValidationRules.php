@@ -17,7 +17,27 @@ trait ProfileValidationRules
     {
         return [
             'name' => $this->nameRules(),
+            'username' => $this->usernameRules($userId),
             'email' => $this->emailRules($userId),
+        ];
+    }
+
+    /**
+     * Get the validation rules used to validate usernames (login field).
+     *
+     * @return array<int, ValidationRule|array<mixed>|string>
+     */
+    protected function usernameRules(?int $userId = null): array
+    {
+        return [
+            'required',
+            'string',
+            'min:3',
+            'max:50',
+            'regex:/^[a-z0-9._-]+$/',
+            $userId === null
+                ? Rule::unique(User::class)
+                : Rule::unique(User::class)->ignore($userId),
         ];
     }
 
@@ -38,8 +58,9 @@ trait ProfileValidationRules
      */
     protected function emailRules(?int $userId = null): array
     {
+        // El correo es opcional: el inicio de sesión es por nombre de usuario.
         return [
-            'required',
+            'nullable',
             'string',
             'email',
             'max:255',

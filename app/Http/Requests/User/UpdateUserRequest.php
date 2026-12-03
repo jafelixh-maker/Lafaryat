@@ -19,8 +19,16 @@ class UpdateUserRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:100'],
-            'email' => [
+            'username' => [
                 'required',
+                'string',
+                'min:3',
+                'max:50',
+                'regex:/^[a-z0-9._-]+$/',
+                Rule::unique('users', 'username')->ignore($userId),
+            ],
+            'email' => [
+                'nullable',
                 'email',
                 'max:100',
                 Rule::unique('users', 'email')->ignore($userId),
@@ -31,11 +39,22 @@ class UpdateUserRequest extends FormRequest
         ];
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'username' => mb_strtolower(trim((string) $this->input('username'))),
+            'email' => $this->filled('email') ? trim((string) $this->input('email')) : null,
+        ]);
+    }
+
     public function messages(): array
     {
         return [
             'name.required' => 'El nombre es obligatorio.',
-            'email.required' => 'El correo electrónico es obligatorio.',
+            'username.required' => 'El usuario es obligatorio.',
+            'username.min' => 'El usuario debe tener al menos 3 caracteres.',
+            'username.regex' => 'El usuario solo puede tener letras minúsculas, números, punto, guion y guion bajo (sin espacios).',
+            'username.unique' => 'Ya existe un usuario con ese nombre de usuario.',
             'email.email' => 'El formato del correo no es válido.',
             'email.unique' => 'Ya existe un usuario con ese correo.',
             'role.required' => 'El rol es obligatorio.',

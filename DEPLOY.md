@@ -75,6 +75,7 @@ CACHE_STORE=database
 QUEUE_CONNECTION=sync
 MAIL_MAILER=log
 SUPER_ADMIN_NAME="Super Admin"
+SUPER_ADMIN_USERNAME=superadmin
 SUPER_ADMIN_EMAIL=correo-del-administrador@ejemplo.com
 SUPER_ADMIN_PASSWORD=una-contraseña-larga-y-única
 ```
@@ -94,7 +95,7 @@ En el entorno: **Commands → Open console**, y ejecuta:
 ```bash
 php artisan db:seed --force
 ```
-En producción solo crea roles, permisos y el super admin con el correo y la contraseña de `SUPER_ADMIN_*`. Después puedes borrar `SUPER_ADMIN_PASSWORD` de las variables.
+En producción solo crea roles, permisos y el super admin con el usuario y la contraseña de `SUPER_ADMIN_*` (el inicio de sesión es por **usuario**, el correo es opcional). Después puedes borrar `SUPER_ADMIN_PASSWORD` de las variables.
 
 ### 4.2 Importar los Excel (productos, clientes y ventas)
 Los Excel tienen datos de clientes, así que **no** se suben a GitHub. Se importan desde la PC conectándose a la base de producción:

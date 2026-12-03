@@ -45,7 +45,8 @@ return [
     |
     */
 
-    'username' => 'email',
+    // Se inicia sesión con nombre de usuario (no con correo).
+    'username' => 'username',
 
     'email' => 'email',
 
@@ -163,7 +164,8 @@ return [
     'features' => [
         // Registro público desactivado: los usuarios se crean desde el módulo Usuarios.
         // Features::registration(),
-        Features::resetPasswords(),
+        // Sin recuperación por correo: un administrador resetea la contraseña desde Usuarios.
+        // Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([
             'confirm' => true,
