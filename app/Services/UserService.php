@@ -16,6 +16,10 @@ class UserService
             'password' => Hash::make($data['password']),
         ]);
 
+        // Los usuarios los crea un administrador: se consideran verificados,
+        // así pueden entrar aunque no haya un servicio de correo configurado.
+        $user->forceFill(['email_verified_at' => now()])->save();
+
         $user->assignRole($data['role']);
 
         return $user;
