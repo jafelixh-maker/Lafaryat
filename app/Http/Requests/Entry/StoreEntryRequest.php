@@ -14,7 +14,7 @@ class StoreEntryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'laboratory_id'  => ['required', 'exists:laboratories,id'],
+            'document_type'  => ['nullable', 'in:factura,guia,nota_credito'],
             'invoice_number' => ['nullable', 'string', 'max:50'],
             'entry_date'     => ['required', 'date'],
             'notes'          => ['nullable', 'string', 'max:500'],
@@ -33,8 +33,7 @@ class StoreEntryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'laboratory_id.required'                       => 'El laboratorio es obligatorio.',
-            'laboratory_id.exists'                         => 'El laboratorio seleccionado no existe.',
+            'document_type.in'                             => 'El comprobante debe ser factura, guía o nota de crédito.',
             'entry_date.required'                          => 'La fecha de ingreso es obligatoria.',
             'details.required'                             => 'Debe agregar al menos un producto.',
             'details.min'                                  => 'Debe agregar al menos un producto.',

@@ -37,7 +37,6 @@ function ModalContent({
         password: '',
         role: user?.role ?? '',
         is_active: user?.is_active ?? true,
-        access_expires_at: user?.access_expires_at ? String(user.access_expires_at).slice(0, 10) : '',
     })
 
     function handleSubmit(e: React.FormEvent) {
@@ -51,7 +50,7 @@ function ModalContent({
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
+        <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off" data-form-type="other">
             {/* Nombre */}
             <div className="space-y-1.5">
                 <Label htmlFor="user-name">
@@ -75,32 +74,19 @@ function ModalContent({
                 </Label>
                 <Input
                     id="user-username"
+                    name="lf-login-name"
+                    data-lpignore="true"
+                    data-1p-ignore
+                    data-form-type="other"
                     value={data.username}
                     onChange={(e) => setData('username', e.target.value.toLowerCase().replace(/\s+/g, ''))}
-                    placeholder="ej. jperez"
+                    placeholder="ej. jperez o fyañez"
                     autoComplete="off"
                     autoCapitalize="none"
                     spellCheck={false}
                 />
-                <p className="text-xs text-gray-400">Con este usuario inicia sesión. Sin espacios.</p>
+                <p className="text-xs text-gray-400">Con este usuario inicia sesión. Sin espacios; puede llevar ñ.</p>
                 {errors.username && <p className="text-sm text-red-600">{errors.username}</p>}
-            </div>
-
-            {/* Email (opcional) */}
-            <div className="space-y-1.5">
-                <Label htmlFor="user-email">
-                    Correo electrónico{' '}
-                    <span className="text-gray-400 font-normal text-xs ml-1">(opcional)</span>
-                </Label>
-                <Input
-                    id="user-email"
-                    type="email"
-                    value={data.email}
-                    onChange={(e) => setData('email', e.target.value)}
-                    placeholder="correo@ejemplo.com"
-                    autoComplete="off"
-                />
-                {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
             </div>
 
             {/* Contraseña */}
@@ -161,26 +147,16 @@ function ModalContent({
                 {errors.role && <p className="text-sm text-red-600">{errors.role}</p>}
             </div>
 
-            {/* Acceso: activo y fecha de vencimiento */}
-            <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                    <Label htmlFor="user-expires">Acceso hasta <span className="text-xs font-normal text-gray-400">(opcional)</span></Label>
-                    <Input
-                        id="user-expires"
-                        type="date"
-                        value={data.access_expires_at}
-                        onChange={(e) => setData('access_expires_at', e.target.value)}
-                    />
-                    {errors.access_expires_at && <p className="text-sm text-red-600">{errors.access_expires_at}</p>}
-                </div>
-                <div className="flex items-center justify-between rounded-lg border px-3">
+            {/* Acceso: el super admin siempre está activo */}
+            {data.role !== 'super_admin' && (
+                <div className="flex items-center justify-between rounded-lg border px-3 py-2.5">
                     <div>
                         <p className="text-sm font-medium">Usuario activo</p>
-                        <p className="text-xs text-gray-500">Si lo apagas, no podrá entrar</p>
+                        <p className="text-xs text-gray-500">Si lo apagas, no podrá entrar al sistema</p>
                     </div>
                     <Switch checked={data.is_active} onCheckedChange={(v) => setData('is_active', v)} />
                 </div>
-            </div>
+            )}
 
             <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

@@ -69,24 +69,24 @@ export function BatchesCalendar({ data }: Props) {
 
     function getDayClass(dateStr: string, hasData: boolean): string {
         if (!hasData) {
-            return 'text-slate-400 bg-transparent hover:bg-slate-50'
+            return 'border-transparent text-slate-500 dark:text-slate-400'
         }
 
         const diff = getDiffDays(dateStr)
 
         if (diff < 0) {
-            return 'bg-rose-50 text-rose-700 border-rose-200 cursor-pointer hover:bg-rose-100/80'
+            return 'bg-rose-50 text-rose-700 border-rose-200 cursor-pointer hover:bg-rose-100/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30'
         }
 
         if (diff <= 7) {
-            return 'bg-rose-100 text-rose-900 border-rose-200 font-bold cursor-pointer hover:bg-rose-200/80'
+            return 'bg-rose-100 text-rose-900 border-rose-200 cursor-pointer hover:bg-rose-200/80 dark:bg-rose-500/30 dark:text-rose-100 dark:border-rose-400/40'
         }
 
         if (diff <= 30) {
-            return 'bg-amber-50 text-amber-800 border-amber-200 cursor-pointer hover:bg-amber-100/80'
+            return 'bg-amber-50 text-amber-800 border-amber-200 cursor-pointer hover:bg-amber-100/80 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/30'
         }
 
-        return 'bg-primary/5 text-primary border-primary/10 cursor-pointer hover:bg-primary/10'
+        return 'bg-[#004f7d]/8 text-[#004f7d] border-[#004f7d]/15 cursor-pointer hover:bg-[#004f7d]/15 dark:bg-sky-400/15 dark:text-sky-200 dark:border-sky-400/25'
     }
 
     function handleDayClick(dateStr: string) {
@@ -116,9 +116,9 @@ export function BatchesCalendar({ data }: Props) {
                                 }
                             }}
                             className={`
-                                aspect-square h-8 w-8 flex flex-col items-center justify-center border border-slate-100/60
-                                rounded-full text-xs font-bold transition-all duration-150 select-none cursor-default
-                                ${isToday ? 'ring-2 ring-primary ring-offset-1 z-10' : ''}
+                                aspect-square h-8 w-8 flex flex-col items-center justify-center border
+                                rounded-full text-xs font-semibold transition-all duration-150 select-none cursor-default
+                                ${isToday ? 'z-10 bg-[#004f7d]! text-white! border-[#004f7d]! dark:bg-[#7cc242]! dark:text-[#0d1822]! dark:border-[#7cc242]!' : ''}
                                 ${dayClass}
                             `}
                         >
@@ -154,14 +154,14 @@ export function BatchesCalendar({ data }: Props) {
     }
 
     return (
-        <Card className="border-slate-100 shadow-sm bg-white h-[360px] flex flex-col justify-between rounded-xl overflow-hidden gap-2 py-2">
+        <Card className="border-slate-100 shadow-sm bg-white dark:border-[#24384a] dark:bg-[#13222f] h-[360px] flex flex-col justify-between rounded-xl overflow-hidden gap-2 py-2">
             {/* Header del Calendario */}
             <CardHeader className="border-b border-slate-50 flex items-center! p-2! px-6! justify-between">
                 <div className="flex items-center justify-between w-full">
                     <CardTitle className="text-sm font-semibold text-[#003a5c] flex items-center gap-2">
                         Monitoreo de Vencimientos
                     </CardTitle>
-                    <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md font-mono">
+                    <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md dark:bg-white/5 dark:text-slate-400">
                         {data.length} alertas activas
                     </span>
                 </div>
@@ -169,14 +169,14 @@ export function BatchesCalendar({ data }: Props) {
 
             {/* Selector de Meses e Interfaz de Grilla */}
             <CardContent className="flex-1 flex flex-col gap-2 justify-start">
-                <div className="flex items-center w-full justify-between bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-slate-500 hover:bg-white hover:shadow-sm" onClick={prevMonth}>
+                <div className="flex items-center w-full justify-between p-1">
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" onClick={prevMonth}>
                         <ChevronLeft className="h-4 w-4" />
                     </Button>
-                    <span className="text-xs font-black text-slate-700 tracking-wide font-mono">
-                        {MONTHS[current.month].toUpperCase()} {current.year}
+                    <span className="text-sm font-semibold text-[#003a5c] dark:text-slate-100">
+                        {MONTHS[current.month]} {current.year}
                     </span>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-slate-500 hover:bg-white hover:shadow-sm" onClick={nextMonth}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10" onClick={nextMonth}>
                         <ChevronRight className="h-4 w-4" />
                     </Button>
                 </div>
@@ -185,7 +185,7 @@ export function BatchesCalendar({ data }: Props) {
                     {/* Cabecera de Días de la Semana */}
                     <div className="grid grid-cols-7 w-full text-center">
                         {DAYS.map((d) => (
-                            <div key={d} className="text-[10px] font-bold text-slate-400 font-mono">
+                            <div key={d} className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
                                 {d}
                             </div>
                         ))}

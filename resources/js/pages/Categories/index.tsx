@@ -1,9 +1,8 @@
 import { Head } from '@inertiajs/react'
-import { Plus, Tag, GitCommit, ShieldCheck, ShieldAlert, Layers } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import type { Category, PaginatedData, SelectOption, PageProps } from '@/types'
 import { CategoriesTable } from './components/CategoriesTable'
 import { CategoryFormModal } from './components/CategoryFormModal'
@@ -43,118 +42,26 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
         <>
             <Head title="Categorías" />
 
-            {/* Contenedor general con el mismo fondo y padding de laboratorios */}
             <div className="lafaryat-page">
-
-                {/* ── Encabezado Principal ──────────────── */}
                 <div className="lafaryat-page-header">
-                    <div className="flex items-center gap-4">
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-950">Categorías de Productos</h1>
-                            <p className="text-xs text-slate-400 mt-0.5">
-                                Clasificación y familias de productos del catálogo
-                            </p>
-                        </div>
+                    <div>
+                        <h1>Categorías</h1>
+                        <p>
+                            {stats.roots} categorías · {stats.subcategories} subcategorías · {stats.totalProducts} productos
+                            {stats.inactive > 0 && ` · ${stats.inactive} inactivas`}
+                        </p>
                     </div>
-                    <Button
-                        onClick={() => setModalOpen(true)}
-                        className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold tracking-wide rounded-xl h-9 shadow-sm shrink-0"
-                    >
-                        <Plus className="h-4 w-4 mr-1.5" />
+                    <Button onClick={() => setModalOpen(true)} className="h-9 text-xs font-semibold">
+                        <Plus className="mr-1.5 size-4" />
                         Nueva categoría
                     </Button>
                 </div>
 
-                {/* ── Grid de Alta Separación Visual ──────────────── */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-                    {/* 📦 SECCIÓN A: CATÁLOGO DE TABLA MODERNA (Ocupa la columna ancha izquierda) */}
-                    <div className="lg:col-span-8 xl:col-span-9 bg-white p-4 rounded-lg border border-[#004f7d]/10 shadow-sm">
-                        <div>
-                            <h2 className="text-base font-semibold text-[#003a5c]">Categorías y subcategorías</h2>
-                            <p className="text-xs text-slate-500">Ordenadas por familia</p>
-                        </div>
-
-                        <CategoriesTable
-                            categories={categories.data}
-                            onEdit={handleEdit}
-                        />
-
-                        <div className="pt-4 border-t border-slate-100">
-                            <Pagination data={categories} />
-                        </div>
+                <div className="rounded-lg border border-[#004f7d]/10 bg-white p-3 dark:bg-[#13222f]">
+                    <CategoriesTable categories={categories.data} onEdit={handleEdit} />
+                    <div className="border-t border-slate-100 pt-3 dark:border-white/10">
+                        <Pagination data={categories} />
                     </div>
-
-                    {/* 📊 SECCIÓN B: PANEL ANALÍTICO DE JERARQUÍAS (Ocupa la columna lateral derecha) */}
-                    <div className="lg:col-span-4 xl:col-span-3 space-y-4 lg:sticky lg:top-0">
-
-                        {/* Tarjeta Ejecutiva del Resumen */}
-                        <Card className="border-slate-200/80 shadow-md bg-white overflow-hidden rounded-2xl transition-all">
-                            <CardHeader className="pb-3 text-white">
-                                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                                    <Layers className="h-4 w-4 text-primary" />
-                                    Resumen de Jerarquías
-                                </CardTitle>
-                                <CardDescription className="text-[11px] text-slate-400 font-medium">
-                                    Métricas estructurales de la clasificación central
-                                </CardDescription>
-                            </CardHeader>
-
-                            <CardContent className="space-y-4">
-                                {/* Categorías Raíz */}
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Categorías Raíz</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-slate-900 font-mono">{stats.roots}</span>
-                                </div>
-
-                                {/* Subcategorías Dependientes */}
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Subcategorías</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-slate-900 font-mono">{stats.subcategories}</span>
-                                </div>
-
-                                {/* Categorías Activas */}
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Clases Activas</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-emerald-600 font-mono">{stats.active}</span>
-                                </div>
-
-                                {/* Categorías Inactivas (Color Ámbar Corporativo) */}
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Clases Inactivas</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-amber-600 font-mono">{stats.inactive}</span>
-                                </div>
-
-                                {/* Stock Global Mapeado */}
-                                <div className="flex items-center justify-between pt-1">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Ítems Catalogados</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-slate-900 font-mono">
-                                        {stats.totalProducts} <span className="text-[10px] text-slate-400 font-sans font-normal">prods</span>
-                                    </span>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Caja Informativa de Reglas de Negocio */}
-                        <div className="p-4 rounded-xl border border-dashed border-amber-200 bg-amber-50/40 text-[11px] leading-relaxed text-amber-800/90 font-medium">
-                            <span className="font-bold text-amber-900 flex items-center gap-1 mb-1">
-                                ⚠️ Impacto Operativo de Cierre
-                            </span>
-                            Desactivar una categoría o subcategoría provocará que los fármacos asociados queden ocultos en las búsquedas rápidas de los módulos de <span className="font-bold text-amber-700">Ingresos</span> y <span className="font-bold text-amber-700">Salidas</span>.
-                        </div>
-
-                    </div>
-
                 </div>
             </div>
 

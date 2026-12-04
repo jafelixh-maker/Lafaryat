@@ -175,11 +175,12 @@ export default function EntryShow({ entry }: Props) {
                     <Card className="border-slate-100 shadow-sm bg-white rounded-xl">
                         <CardHeader>
                             <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                <FileText className="h-3.5 w-3.5 text-slate-400" /> Documento / Factura
+                                <FileText className="h-3.5 w-3.5 text-slate-400" /> Comprobante
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p className="text-xs font-mono font-bold text-slate-800 break-words">
+                                {entry.document_type && <span className="mr-1.5 font-sans">{({ factura: 'Factura', guia: 'Guía', nota_credito: 'Nota de crédito' } as Record<string, string>)[entry.document_type] ?? entry.document_type}</span>}
                                 {entry.invoice_number ?? <span className="text-slate-300 italic font-sans font-medium">Sin asignar</span>}
                             </p>
                         </CardContent>

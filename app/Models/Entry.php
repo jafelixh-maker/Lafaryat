@@ -14,6 +14,7 @@ class Entry extends Model
 
     protected $fillable = [
         'laboratory_id',
+        'document_type',
         'user_id',
         'entry_number',
         'invoice_number',

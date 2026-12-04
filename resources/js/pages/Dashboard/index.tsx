@@ -4,9 +4,7 @@ import type { PageProps, Product, Batch, StockMovement } from '@/types'
 import { AlertsPanel } from './components/Alertspanel'
 import { BatchesCalendar } from './components/Batchescalendar'
 import { CriticalStockChart } from './components/Criticalstockchart'
-import { EntriesVsDeparturesChart } from './components/Entriesvsdepartureschart'
 import { KpiCard } from './components/Kpicard'
-import { SalesByWeekdayChart } from './components/Salesbyweekdaychart'
 import { TopProductsChart } from './components/Topproductschart'
 
 interface Kpis {
@@ -88,14 +86,14 @@ export default function Dashboard({
                         <h1>Resumen del almacén</h1>
                         <p className="capitalize">{today}</p>
                     </div>
-                    <div className="flex items-center gap-0.5 rounded-lg border border-[#004f7d]/15 bg-white p-0.5">
+                    <div className="flex items-center gap-0.5 rounded-lg border border-[#004f7d]/15 bg-white p-0.5 dark:border-[#24384a] dark:bg-[#13222f]">
                         {PERIOD_OPTIONS.map((opt) => (
                             <button
                                 key={opt.value}
                                 onClick={() => handlePeriodChange(opt.value)}
                                 className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${selectedPeriod === opt.value
                                     ? 'bg-[#004f7d] text-white'
-                                    : 'text-slate-600 hover:bg-[#004f7d]/8'
+                                    : 'text-slate-600 hover:bg-[#004f7d]/8 dark:text-slate-300 dark:hover:bg-white/5'
                                     }`}
                             >
                                 {opt.label}
@@ -129,13 +127,13 @@ export default function Dashboard({
                 </div>
 
                 {/* Estado de los lotes en una sola franja */}
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-[#004f7d]/10 bg-white px-4 py-2.5">
-                    <span className="text-xs font-semibold text-[#003a5c]">Lotes</span>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-[#004f7d]/10 bg-white px-4 py-2.5 dark:border-[#24384a] dark:bg-[#13222f]">
+                    <span className="text-xs font-semibold text-[#003a5c] dark:text-slate-200">Lotes</span>
                     {batchChips.map((chip) => (
-                        <span key={chip.label} className="flex items-center gap-2 text-sm text-slate-600">
+                        <span key={chip.label} className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
                             <span className={`size-2 rounded-full ${chip.dot}`} />
                             {chip.label}
-                            <strong className="text-base text-slate-900">{chip.value}</strong>
+                            <strong className="text-base text-slate-900 dark:text-white">{chip.value}</strong>
                         </span>
                     ))}
                 </div>
@@ -153,11 +151,6 @@ export default function Dashboard({
                 </div>
 
                 {/* Gráficos del período */}
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    <EntriesVsDeparturesChart data={charts.entries_vs_departures} />
-                    <SalesByWeekdayChart data={charts.sales_by_weekday} />
-                </div>
-
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <TopProductsChart data={charts.top_products} />
                     <CriticalStockChart data={charts.critical_stock} />

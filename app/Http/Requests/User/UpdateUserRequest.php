@@ -24,7 +24,7 @@ class UpdateUserRequest extends FormRequest
                 'string',
                 'min:3',
                 'max:50',
-                'regex:/^[a-z0-9._-]+$/',
+                'regex:/^[a-z0-9ñ._-]+$/u',
                 Rule::unique('users', 'username')->ignore($userId),
             ],
             'email' => [
@@ -37,7 +37,6 @@ class UpdateUserRequest extends FormRequest
             'password' => ['nullable', Password::min(8)->letters()->numbers()],
             'role' => ['required', Rule::in($this->getAllowedRoles())],
             'is_active' => ['boolean'],
-            'access_expires_at' => ['nullable', 'date'],
         ];
     }
 
@@ -46,7 +45,6 @@ class UpdateUserRequest extends FormRequest
         $this->merge([
             'username' => mb_strtolower(trim((string) $this->input('username'))),
             'email' => $this->filled('email') ? trim((string) $this->input('email')) : null,
-            'access_expires_at' => $this->filled('access_expires_at') ? $this->input('access_expires_at') : null,
         ]);
     }
 
@@ -56,7 +54,7 @@ class UpdateUserRequest extends FormRequest
             'name.required' => 'El nombre es obligatorio.',
             'username.required' => 'El usuario es obligatorio.',
             'username.min' => 'El usuario debe tener al menos 3 caracteres.',
-            'username.regex' => 'El usuario solo puede tener letras minúsculas, números, punto, guion y guion bajo (sin espacios).',
+            'username.regex' => 'El usuario no puede tener espacios ni símbolos (solo letras, números, punto, guion y guion bajo).',
             'username.unique' => 'Ya existe un usuario con ese nombre de usuario.',
             'email.email' => 'El formato del correo no es válido.',
             'email.unique' => 'Ya existe un usuario con ese correo.',

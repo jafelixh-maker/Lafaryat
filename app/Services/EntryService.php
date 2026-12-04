@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Batch;
 use App\Models\Entry;
 use App\Models\EntryDetail;
+use App\Models\Product;
 use App\Models\StockMovement;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,8 +18,13 @@ class EntryService
     public function create(array $data): Entry
     {
         return DB::transaction(function () use ($data) {
+            // El laboratorio se toma del primer producto del ingreso
+            $laboratoryId = $data['laboratory_id']
+                ?? Product::whereKey($data['details'][0]['product_id'])->value('laboratory_id');
+
             $entry = Entry::create([
-                'laboratory_id'  => $data['laboratory_id'],
+                'laboratory_id'  => $laboratoryId,
+                'document_type'  => $data['document_type'] ?? null,
                 'user_id'        => Auth::id(),
                 'entry_number'   => $this->generateEntryNumber(),
                 'invoice_number' => $data['invoice_number'] ?? null,

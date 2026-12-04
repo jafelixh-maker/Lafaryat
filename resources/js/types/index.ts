@@ -131,6 +131,7 @@ export interface Entry {
     user_id: number;
     entry_number: string;
     invoice_number: string | null;
+    document_type?: string | null;
     entry_date: string;
     total_amount: string;
     status: EntryStatus;

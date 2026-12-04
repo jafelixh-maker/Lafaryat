@@ -24,7 +24,8 @@ export function Pagination({ data }: PaginationProps) {
 
             <div className="flex items-center gap-1">
                 {data.links.map((link, i) => {
-                    if (link.label.includes('Previous')) {
+                    // El primer enlace siempre es "anterior" y el último "siguiente"
+                    if (i === 0) {
                         return (
                             <Link key={i} href={link.url ?? '#'} preserveScroll>
                                 <Button variant="outline" size="sm" disabled={!link.url} className="h-8 w-8 p-0">
@@ -34,7 +35,7 @@ export function Pagination({ data }: PaginationProps) {
                         )
                     }
 
-                    if (link.label.includes('Next')) {
+                    if (i === data.links.length - 1) {
                         return (
                             <Link key={i} href={link.url ?? '#'} preserveScroll>
                                 <Button variant="outline" size="sm" disabled={!link.url} className="h-8 w-8 p-0">

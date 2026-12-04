@@ -14,8 +14,7 @@ class UserService
             'username' => $data['username'],
             'email' => $data['email'] ?? null,
             'password' => Hash::make($data['password']),
-            'is_active' => $data['is_active'] ?? true,
-            'access_expires_at' => $data['access_expires_at'] ?? null,
+            'is_active' => ($data['role'] ?? null) === 'super_admin' ? true : ($data['is_active'] ?? true),
         ]);
 
         // Los usuarios los crea un administrador: se consideran verificados,
@@ -33,9 +32,11 @@ class UserService
             'name' => $data['name'],
             'username' => $data['username'],
             'email' => $data['email'] ?? null,
-            // Nadie puede desactivarse a sí mismo
-            'is_active' => $user->id === auth()->id() ? true : ($data['is_active'] ?? $user->is_active),
-            'access_expires_at' => $data['access_expires_at'] ?? null,
+            // Nadie puede desactivarse a sí mismo y el super admin siempre está activo
+            'is_active' => $user->id === auth()->id() || $user->isSuperAdmin() || ($data['role'] ?? null) === 'super_admin'
+                ? true
+                : ($data['is_active'] ?? $user->is_active),
+            'access_expires_at' => null,
         ]);
 
         // Actualiza contraseña solo si se envió

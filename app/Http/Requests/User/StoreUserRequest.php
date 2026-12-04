@@ -17,12 +17,11 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:100'],
-            'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9._-]+$/', 'unique:users,username'],
+            'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9ñ._-]+$/u', 'unique:users,username'],
             'email' => ['nullable', 'email', 'max:100', 'unique:users,email'],
             'password' => ['required', Password::min(8)->letters()->numbers()],
             'role' => ['required', Rule::in($this->getAllowedRoles())],
             'is_active' => ['boolean'],
-            'access_expires_at' => ['nullable', 'date'],
         ];
     }
 
@@ -31,7 +30,6 @@ class StoreUserRequest extends FormRequest
         $this->merge([
             'username' => mb_strtolower(trim((string) $this->input('username'))),
             'email' => $this->filled('email') ? trim((string) $this->input('email')) : null,
-            'access_expires_at' => $this->filled('access_expires_at') ? $this->input('access_expires_at') : null,
         ]);
     }
 
@@ -41,7 +39,7 @@ class StoreUserRequest extends FormRequest
             'name.required' => 'El nombre es obligatorio.',
             'username.required' => 'El usuario es obligatorio.',
             'username.min' => 'El usuario debe tener al menos 3 caracteres.',
-            'username.regex' => 'El usuario solo puede tener letras minúsculas, números, punto, guion y guion bajo (sin espacios).',
+            'username.regex' => 'El usuario no puede tener espacios ni símbolos (solo letras, números, punto, guion y guion bajo).',
             'username.unique' => 'Ya existe un usuario con ese nombre de usuario.',
             'email.email' => 'El formato del correo no es válido.',
             'email.unique' => 'Ya existe un usuario con ese correo.',

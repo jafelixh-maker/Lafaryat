@@ -29,7 +29,6 @@ interface DetailRow {
 
 export default function EntryCreate({ laboratories, categories }: Props) {
     const [form, setForm] = useState({
-        laboratory_id: '',
         document_type: '',
         invoice_number: '',
         entry_date: todayLocal(),

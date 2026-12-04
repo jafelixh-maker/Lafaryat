@@ -91,65 +91,6 @@ class RolesAndPermissionsSeeder extends Seeder
         // Ver: AuthServiceProvider o AppServiceProvider con Gate::before()
 
         /**
-         * ADMIN
-         * Todo excepto gestión de usuarios del sistema
-         * y configuraciones críticas.
-         */
-        $admin = Role::firstOrCreate(['name' => 'admin']);
-        $admin->syncPermissions([
-            // Categorías
-            'categories.view',
-            'categories.create',
-            'categories.edit',
-            'categories.delete',
-
-            // Laboratorios
-            'laboratories.view',
-            'laboratories.create',
-            'laboratories.edit',
-            'laboratories.delete',
-
-            // Clientes
-            'clients.view',
-            'clients.create',
-            'clients.edit',
-            'clients.delete',
-
-            // Productos
-            'products.view',
-            'products.create',
-            'products.edit',
-            'products.delete',
-
-            // Lotes
-            'batches.view',
-            'batches.create',
-            'batches.edit',
-            'batches.delete',
-
-            // Ingresos
-            'entries.view',
-            'entries.create',
-            'entries.edit',
-            'entries.confirm',
-            'entries.cancel',
-
-            // Salidas
-            'departures.view',
-            'departures.create',
-            'departures.edit',
-            'departures.confirm',
-            'departures.cancel',
-
-            // Movimientos
-            'stock_movements.view',
-
-            // Reportes
-            'reports.view',
-            'reports.export',
-        ]);
-
-        /**
          * EMPLOYEE
          * Puede operar el día a día: crear ingresos/salidas,
          * ver productos/lotes, pero no administrar catálogos

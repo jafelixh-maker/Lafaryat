@@ -43,24 +43,24 @@ export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements
             <CardContent className="flex-1 flex flex-col min-h-0 ">
                 <Tabs defaultValue="activity" className="flex-1 flex flex-col min-h-0">
                     {/* Barra de Navegación de Pestañas Fija */}
-                    <TabsList className="grid w-full grid-cols-3 h-10 bg-slate-100/80 p-1 rounded-xl shrink-0">
-                        <TabsTrigger value="stock" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
+                    <TabsList className="grid w-full grid-cols-3 h-10 bg-slate-100/80 dark:bg-[#0d1822] p-1 rounded-xl shrink-0">
+                        <TabsTrigger value="stock" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 dark:data-[state=active]:bg-[#1f78ad] dark:data-[state=active]:text-white dark:text-slate-400 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
                             Stock
                             {lowStockProducts.length > 0 && (
-                                <span className="ml-0.5 px-1.5 py-0.5 text-[9px] font-black bg-amber-500 text-white rounded-md font-mono">
+                                <span className="ml-0.5 px-1.5 py-0.5 text-[9px] font-semibold bg-amber-500 text-white rounded-md">
                                     {lowStockProducts.length}
                                 </span>
                             )}
                         </TabsTrigger>
-                        <TabsTrigger value="expiring" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
+                        <TabsTrigger value="expiring" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 dark:data-[state=active]:bg-[#1f78ad] dark:data-[state=active]:text-white dark:text-slate-400 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
                             Vence
                             {expiringBatches.length > 0 && (
-                                <span className="ml-0.5 px-1.5 py-0.5 text-[9px] font-black bg-rose-500 text-white rounded-md font-mono">
+                                <span className="ml-0.5 px-1.5 py-0.5 text-[9px] font-semibold bg-rose-500 text-white rounded-md">
                                     {expiringBatches.length}
                                 </span>
                             )}
                         </TabsTrigger>
-                        <TabsTrigger value="activity" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
+                        <TabsTrigger value="activity" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 dark:data-[state=active]:bg-[#1f78ad] dark:data-[state=active]:text-white dark:text-slate-400 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
                             Kardex
                         </TabsTrigger>
                     </TabsList>
@@ -90,8 +90,8 @@ export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements
                                                         {product.laboratory?.name || 'Firma no especificada'}
                                                     </p>
                                                 </div>
-                                                <div className="text-right ml-4 shrink-0 font-mono">
-                                                    <p className={`text-xs font-black tracking-tight ${isOut ? 'text-rose-600' : 'text-amber-600'}`}>
+                                                <div className="text-right ml-4 shrink-0">
+                                                    <p className={`text-xs font-semibold tracking-tight ${isOut ? 'text-rose-600' : 'text-amber-600'}`}>
                                                         {product.current_stock} uds.
                                                     </p>
                                                     <p className="text-[10px] font-bold text-slate-400 font-sans">
@@ -139,17 +139,17 @@ export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements
                                             >
                                                 <div className="min-w-0 flex-1">
                                                     <p className="text-xs font-bold text-slate-800 truncate">{batch.product?.name}</p>
-                                                    <p className="text-[10px] font-mono font-bold text-slate-400 mt-0.5">
+                                                    <p className="text-[10px] font-bold text-slate-400 mt-0.5">
                                                         Lote: {batch.batch_number}
                                                     </p>
                                                 </div>
                                                 <div className="text-right ml-4 shrink-0 flex items-center gap-2">
-                                                    <span className="text-[11px] font-bold text-slate-500 font-mono">
+                                                    <span className="text-[11px] font-bold text-slate-500">
                                                         {batch.current_quantity} u.
                                                     </span>
                                                     <Badge
                                                         variant="outline"
-                                                        className={`text-[9px] font-black font-sans h-5 px-1.5 rounded-md uppercase tracking-wider ${urgent ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+                                                        className={`text-[9px] font-semibold font-sans h-5 px-1.5 rounded-md uppercase tracking-wider ${urgent ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'
                                                             }`}
                                                     >
                                                         {days <= 0 ? 'Vencido' : `${days} días`}
@@ -202,11 +202,11 @@ export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements
                                                             {config?.label || 'Mov.'}
                                                         </span>
                                                         {m.reference && (
-                                                            <span className="font-mono text-slate-400 font-medium truncate">Ref: {m.reference}</span>
+                                                            <span className="text-slate-400 font-medium truncate">Ref: {m.reference}</span>
                                                         )}
                                                     </div>
                                                 </div>
-                                                <span className={`text-xs font-black font-mono tracking-tight shrink-0 ${isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                                <span className={`text-xs font-semibold tracking-tight shrink-0 ${isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
                                                     {isPositive ? '+' : ''}{m.quantity}
                                                 </span>
                                             </div>

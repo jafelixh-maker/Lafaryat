@@ -61,6 +61,11 @@ class User extends Authenticatable implements PasskeyUser
 
     public function accessExpired(): bool
     {
+        // El super admin nunca se desactiva
+        if ($this->isSuperAdmin()) {
+            return false;
+        }
+
         return ! $this->is_active
             || ($this->access_expires_at && $this->access_expires_at->copy()->endOfDay()->isPast());
     }
@@ -99,11 +104,6 @@ class User extends Authenticatable implements PasskeyUser
     public function isSuperAdmin(): bool
     {
         return $this->hasRole('super_admin');
-    }
-
-    public function isAdmin(): bool
-    {
-        return $this->hasRole('admin');
     }
 
     public function isEmployee(): bool

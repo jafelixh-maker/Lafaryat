@@ -32,8 +32,8 @@ class RoleController extends Controller
         'users' => 'Usuarios',
     ];
 
-    /** Perfiles base que no se pueden eliminar */
-    private const BASE_ROLES = ['super_admin', 'admin', 'employee'];
+    /** Perfil que nunca se puede eliminar */
+    private const BASE_ROLES = ['super_admin'];
 
     public function index(): Response
     {
