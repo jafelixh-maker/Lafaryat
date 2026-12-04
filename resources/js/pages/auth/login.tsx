@@ -31,14 +31,14 @@ export default function Login({ status }: Props) {
                     />
                     <div className="absolute inset-0 bg-gradient-to-br from-[#004f7d]/8 via-transparent to-[#003b5d]/28" />
                     <div className="absolute bottom-10 left-12 rounded-lg border border-white/20 bg-[#003f64]/70 px-5 py-4 text-white shadow-xl backdrop-blur-sm">
-                        <p className="text-xs font-bold uppercase tracking-[0.22em] text-lime-300">Sistema de almacen</p>
+                        <p className="text-xs font-bold uppercase tracking-[0.22em] text-lime-300">Gestión de almacén</p>
                         <p className="mt-1 max-w-sm text-sm text-white/85">
-                            Control de productos, lotes, movimientos y vencimientos para la gestión farmacéutica.
+                            Control de productos, lotes, ingresos y salidas para la distribución a hospitales, clínicas, boticas y farmacias.
                         </p>
                     </div>
                 </section>
 
-                <section className="flex min-h-screen items-center justify-center px-6 py-10 sm:px-12">
+                <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-white to-[#eef3f7] px-6 py-10 sm:px-12">
                     <div className="w-full max-w-sm">
                         <div className="mb-9 text-center">
                             <img
@@ -124,7 +124,7 @@ export default function Login({ status }: Props) {
                         </Form>
 
                         <p className="mt-8 text-center text-[11px] text-slate-400">
-                            LAFARYAT · Sistema de gestión de almacen, un Producto creado por Jfelixh.
+                            LAFARYAT · Sistema de gestión de almacén, un producto creado por Jfelixh.
                         </p>
                     </div>
                 </section>

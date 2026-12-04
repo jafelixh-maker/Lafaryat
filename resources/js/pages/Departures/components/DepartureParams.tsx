@@ -1,125 +1,147 @@
 "use client"
 
-import { Calendar, Layers, User, FileText } from 'lucide-react'
+import { Building2, Calendar, Check, FileText, MapPin, Search, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
-const DOC_TYPES = [
-    { value: 'dni', label: 'DNI' },
-    { value: 'ruc', label: 'RUC' },
-    { value: 'ce', label: 'CE' },
-    { value: 'passport', label: 'Pasaporte' },
-    { value: 'other', label: 'Otro' },
-]
-
-const DEPARTURE_TYPES = [
-    { value: 'sale', label: 'Venta directa' },
-    { value: 'transfer', label: 'Transferencia / Despacho' },
-    { value: 'loss', label: 'Merma' },
-    { value: 'expired', label: 'Baja por vencimiento' },
-]
+export interface ClientOption {
+    id: number
+    name: string
+    document: string | null
+    province: string | null
+}
 
 interface Props {
     form: {
-        departure_type: string
+        client_id: number | null
         departure_date: string
-        customer_document_type: string
-        customer_document: string
-        customer_name: string
         notes: string
     }
     setForm: React.Dispatch<React.SetStateAction<any>>
     errors: Record<string, string>
+    clients: ClientOption[]
 }
 
-export function DepartureParams({ form, setForm, errors }: Props) {
-    const isSale = form.departure_type === 'sale'
+function normalize(text: string) {
+    return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+}
+
+export function DepartureParams({ form, setForm, errors, clients }: Props) {
+    const [query, setQuery] = useState('')
+    const selected = clients.find((c) => c.id === form.client_id) ?? null
+
+    const matches = useMemo(() => {
+        const q = normalize(query.trim())
+        const list = q
+            ? clients.filter((c) => normalize(`${c.name} ${c.document ?? ''} ${c.province ?? ''}`).includes(q))
+            : clients
+
+        return list.slice(0, 60)
+    }, [clients, query])
 
     return (
-        <Card className="border-slate-100 spacey shadow-sm bg-white">
-            <CardHeader className="border-b flex border-slate-200">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Parámetros Operativos</CardTitle>
+        <Card className="bg-white">
+            <CardHeader className="border-b border-slate-100">
+                <CardTitle className="text-xs font-bold uppercase tracking-wider text-[#004f7d]">Datos de la salida</CardTitle>
             </CardHeader>
 
-            <CardContent className="space-y-2">
-                <div className="p-4 bg-slate-50/60 border border-slate-100 rounded-xl space-y-3 animate-fadeIn grid-cols-2 grid gap-4">
-                    <div className="space-y-1.5">
-                        <Label className="text-xs text-slate-500 flex items-center gap-1">
-                            <Calendar className="h-3.5 w-3.5" /> Fecha
-                        </Label>
-                        <Input
-                            type="date"
-                            className="h-9 border-slate-200 rounded-lg text-xs font-medium"
-                            value={form.departure_date}
-                            onChange={(e) => setForm({ ...form, departure_date: e.target.value })}
-                        />
-                    </div>
-                    <div className="space-y-1.5">
-                        <Label className="text-xs text-slate-500 flex items-center gap-1">
-                            <Layers className="h-3.5 w-3.5" /> Tipo Mov.
-                        </Label>
-                        <Select value={form.departure_type} onValueChange={(v) => setForm({ ...form, departure_type: v })}>
-                            <SelectTrigger className="h-9 border-slate-200 rounded-lg text-xs font-medium w-full">
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {DEPARTURE_TYPES.map((t) => (
-                                    <SelectItem key={t.value} value={t.value} className="text-xs font-medium">{t.label}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+            <CardContent className="space-y-4">
+                <div className="space-y-1.5">
+                    <Label className="flex items-center gap-1 text-xs font-semibold text-slate-600">
+                        <Calendar className="h-3.5 w-3.5" /> Fecha
+                    </Label>
+                    <Input
+                        type="date"
+                        className="h-9 rounded-lg border-slate-200 text-xs font-medium"
+                        value={form.departure_date}
+                        onChange={(e) => setForm({ ...form, departure_date: e.target.value })}
+                    />
                 </div>
 
-                {isSale && (
-                    <div className="p-4 bg-slate-50/60 border border-slate-100 rounded-xl space-y-3 animate-fadeIn">
-                        <p className="text-[11px]  uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                            <User className="h-3.5 w-3.5 text-[#004f7d]" /> Datos del Comprador
-                        </p>
-                        <div className="grid grid-cols-3 gap-2">
-                            <Select value={form.customer_document_type} onValueChange={(v) => setForm({ ...form, customer_document_type: v })}>
-                                <SelectTrigger className="h-9 border-slate-200 rounded-lg text-xs font-medium bg-white w-full">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {DOC_TYPES.map((d) => (
-                                        <SelectItem key={d.value} value={d.value} className="text-xs">{d.label}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                            <div className="col-span-2">
+                {/* Cliente registrado */}
+                <div className="space-y-1.5">
+                    <Label className="flex items-center gap-1 text-xs font-semibold text-slate-600">
+                        <Building2 className="h-3.5 w-3.5" /> Cliente
+                    </Label>
+
+                    {selected ? (
+                        <div className="flex items-start justify-between gap-3 rounded-xl border border-[#004f7d]/20 bg-[#004f7d]/5 p-3">
+                            <div className="min-w-0">
+                                <p className="text-sm font-semibold leading-snug text-[#003a5c]">{selected.name}</p>
+                                <p className="mt-0.5 flex flex-wrap gap-x-3 text-[11px] text-slate-500">
+                                    {selected.document && <span>RUC/DNI: {selected.document}</span>}
+                                    {selected.province && (
+                                        <span className="inline-flex items-center gap-0.5">
+                                            <MapPin className="h-3 w-3" /> {selected.province}
+                                        </span>
+                                    )}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setForm({ ...form, client_id: null })}
+                                className="shrink-0 rounded-md p-1 text-slate-400 hover:bg-white hover:text-rose-600"
+                                title="Cambiar cliente"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                            <div className="relative border-b border-slate-100">
+                                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                 <Input
-                                    className="h-9 border-slate-200 rounded-lg text-xs bg-white"
-                                    value={form.customer_document}
-                                    onChange={(e) => setForm({ ...form, customer_document: e.target.value })}
-                                    placeholder="Número de documento..."
-                                    maxLength={15}
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder="Buscar por nombre, RUC o provincia..."
+                                    className="h-10 rounded-none border-0 pl-9 text-xs shadow-none focus-visible:ring-0"
                                 />
                             </div>
+                            <ul className="max-h-60 overflow-y-auto py-1">
+                                {matches.length === 0 && (
+                                    <li className="px-3 py-4 text-center text-xs text-slate-400">
+                                        No hay clientes con ese dato. Regístralo primero en Clientes.
+                                    </li>
+                                )}
+                                {matches.map((c) => (
+                                    <li key={c.id}>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setForm({ ...form, client_id: c.id })
+                                                setQuery('')
+                                            }}
+                                            className="flex w-full items-start gap-2 px-3 py-2 text-left hover:bg-[#004f7d]/5"
+                                        >
+                                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-transparent" />
+                                            <span className="min-w-0">
+                                                <span className="block text-xs font-semibold leading-snug text-slate-800">{c.name}</span>
+                                                <span className="block text-[11px] text-slate-400">
+                                                    {[c.document, c.province].filter(Boolean).join(' · ') || 'Sin documento'}
+                                                </span>
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-                        {errors.customer_document && <p className="text-[10px] font-bold text-rose-600">{errors.customer_document}</p>}
-                        <Input
-                            className="h-9 border-slate-200 rounded-lg text-xs bg-white"
-                            value={form.customer_name}
-                            onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
-                            placeholder="Nombre comercial o Razón Social"
-                        />
-                    </div>
-                )}
+                    )}
+                    {errors.client_id && <p className="text-[11px] font-semibold text-rose-600">{errors.client_id}</p>}
+                </div>
 
-                <div className="p-4 bg-slate-50/60 border border-slate-100 rounded-xl space-y-3 animate-fadeIn gap-4">
-                    <Label className="text-xs font-semibold text-slate-500 flex items-center gap-1">
-                        <FileText className="h-3.5 w-3.5" /> Justificación u Observaciones
+                <div className="space-y-1.5">
+                    <Label className="flex items-center gap-1 text-xs font-semibold text-slate-600">
+                        <FileText className="h-3.5 w-3.5" /> Observaciones
                     </Label>
                     <Textarea
                         value={form.notes}
                         onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                        placeholder="Escribe el motivo de la salida o notas internas..."
+                        placeholder="Observaciones de la salida (opcional)"
                         rows={2}
-                        className="resize-none text-xs border-slate-200 rounded-lg"
+                        className="resize-none rounded-lg border-slate-200 text-xs"
                     />
                 </div>
             </CardContent>

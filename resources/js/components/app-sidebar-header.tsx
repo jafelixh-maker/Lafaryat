@@ -8,9 +8,9 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItemType[];
 }) {
     return (
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-slate-200 bg-white/95 px-5 backdrop-blur transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-6">
+        <header className="z-30 flex h-14 shrink-0 items-center gap-2 border-b border-[#004f7d]/10 bg-white px-5 shadow-[0_1px_3px_rgb(0_63_99/0.06)] md:px-6">
             <div className="flex items-center gap-2">
-                <SidebarTrigger className="-ml-1" />
+                <SidebarTrigger className="-ml-1 text-[#004f7d] hover:bg-[#004f7d]/8" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
         </header>

@@ -74,11 +74,11 @@ export function AppSidebar() {
     ];
 
     return (
-        <Sidebar collapsible="icon" variant="sidebar" className="border-r border-slate-200 bg-white">
-            <SidebarHeader className="border-b border-slate-100 px-3 py-4">
+        <Sidebar collapsible="icon" variant="sidebar" className="border-r-0 [&>[data-sidebar=sidebar]]:bg-gradient-to-b [&>[data-sidebar=sidebar]]:from-[#004f7d] [&>[data-sidebar=sidebar]]:to-[#00304d]">
+            <SidebarHeader className="border-b border-white/10 px-3 py-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild className="h-12 hover:bg-slate-50 hover:text-[#004f7d]">
+                        <SidebarMenuButton size="lg" asChild className="h-12 hover:bg-white/10 hover:text-white">
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>

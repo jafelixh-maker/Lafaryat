@@ -42,10 +42,7 @@ class StockMovementController extends Controller
             'products' => Product::active()->select('id', 'name')->orderBy('name')->get(),
             'types' => [
                 ['value' => 'entry',      'label' => 'Ingreso'],
-                ['value' => 'exit',       'label' => 'Salida / Venta'],
-                ['value' => 'transfer',   'label' => 'Transferencia'],
-                ['value' => 'loss',       'label' => 'Merma'],
-                ['value' => 'expired',    'label' => 'Baja por vencimiento'],
+                ['value' => 'exit',       'label' => 'Salida'],
                 ['value' => 'adjustment', 'label' => 'Ajuste de inventario'],
             ],
         ]);

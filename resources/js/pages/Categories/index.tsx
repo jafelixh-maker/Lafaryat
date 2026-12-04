@@ -55,7 +55,7 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                         <div>
                             <h1 className="text-2xl font-bold tracking-tight text-slate-950">Categorías de Productos</h1>
                             <p className="text-xs text-slate-400 mt-0.5">
-                                Clasificación estructural, jerarquías de catálogo y familias farmacológicas
+                                Clasificación y familias de productos del catálogo
                             </p>
                         </div>
                     </div>

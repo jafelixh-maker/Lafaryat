@@ -139,7 +139,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                         prefetch
                         className="flex items-center space-x-2"
                     >
-                        <AppLogo />
+                        <AppLogo tone="light" />
                     </Link>
 
                     {/* Desktop Navigation */}

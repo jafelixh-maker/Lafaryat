@@ -86,6 +86,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     ->select('id', 'name')
                     ->orderBy('name')
                     ->get(),
+                // Las salidas se hacen solo a clientes registrados (hospitales, clínicas, boticas, farmacias)
+                'clients' => \App\Models\Client::query()
+                    ->where('is_active', true)
+                    ->select('id', 'name', 'document', 'province')
+                    ->orderBy('name')
+                    ->get(),
             ]);
         })->name('departures.create');
 

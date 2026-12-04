@@ -82,7 +82,6 @@ export interface Product {
     min_stock: number;
     current_stock: number;
     description: string | null;
-    requires_prescription: boolean;
     is_active: boolean;
     category?: Category;
     laboratory?: Laboratory;

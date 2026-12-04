@@ -11,9 +11,12 @@ export default function AppSidebarLayout({
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
-            <AppContent variant="sidebar" className="overflow-x-hidden bg-white">
+            {/* La barra superior queda fija y solo se desplaza el contenido de la página */}
+            <AppContent variant="sidebar" className="h-svh min-h-0 overflow-hidden bg-[#eef3f7]">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                {children}
+                <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+                    {children}
+                </div>
             </AppContent>
         </AppShell>
     );

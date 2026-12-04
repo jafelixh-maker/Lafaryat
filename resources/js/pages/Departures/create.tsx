@@ -8,19 +8,18 @@ import { Card, CardContent } from '@/components/ui/card'
 import type { SelectOption, PageProps, Product, Batch } from '@/types'
 import { DepartureCart } from './components/DepartureCart'
 import { DepartureParams } from './components/DepartureParams'
+import type { ClientOption } from './components/DepartureParams'
 import { ProductSearch } from './components/ProductSearch'
 
 interface Props extends PageProps {
     categories: SelectOption[]
+    clients: ClientOption[]
 }
 
-export default function DepartureCreate({ categories }: Props) {
-    const [form, setForm] = useState({
-        departure_type: 'sale',
+export default function DepartureCreate({ categories, clients }: Props) {
+    const [form, setForm] = useState<{ client_id: number | null; departure_date: string; notes: string }>({
+        client_id: null,
         departure_date: new Date().toISOString().split('T')[0],
-        customer_document_type: 'dni',
-        customer_document: '',
-        customer_name: '',
         notes: '',
     })
 
@@ -63,6 +62,12 @@ export default function DepartureCreate({ categories }: Props) {
             return
         }
 
+        if (!form.client_id) {
+            setErrors({ client_id: 'Selecciona el cliente de la salida.' })
+
+            return
+        }
+
         setProcessing(true)
         router.post('/departures', {
             ...form,
@@ -83,17 +88,17 @@ export default function DepartureCreate({ categories }: Props) {
     return (
         <>
             <Head title="Nueva salida" />
-            <div className="flex flex-col justify-start gap-2 p-8 h-full">
+            <div className="lafaryat-page">
 
                 {/* Header */}
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="lafaryat-page-header">
                     <div className="flex items-center gap-3">
-                        <Button variant="ghost" size="icon" className="rounded-xl hover:bg-white border border-transparent hover:border-slate-100 shadow-sm" onClick={() => router.get('/departures')}>
+                        <Button variant="ghost" size="icon" className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50" onClick={() => router.get('/departures')}>
                             <ArrowLeft className="h-4 w-4 text-slate-600" />
                         </Button>
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Registrar Salida</h1>
-                            <p className="text-xs font-medium text-slate-400 mt-0.5">Operación de descarga y despacho manual del inventario</p>
+                            <h1 className="text-2xl font-bold tracking-tight">Registrar salida</h1>
+                            <p className="text-xs font-medium text-slate-500 mt-0.5">Despacho de productos a un cliente registrado</p>
                         </div>
                     </div>
                 </div>
@@ -112,14 +117,14 @@ export default function DepartureCreate({ categories }: Props) {
                     </div>
 
                     <div className="lg:col-span-5 flex flex-col gap-2 lg:sticky lg:top-6 h-full">
-                        <DepartureParams form={form} setForm={setForm} errors={errors} />
+                        <DepartureParams form={form} setForm={setForm} errors={errors} clients={clients} />
 
                         {/* Caja de Totales */}
-                        <Card className="border-slate-100 shadow-sm bg-slate-900 text-white overflow-hidden h-full">
+                        <Card className="border-0 shadow-md bg-gradient-to-br from-[#004f7d] to-[#003a5c] text-white overflow-hidden h-full">
                             <CardContent className="p-6 space-y-4 h-full flex flex-col justify-between">
-                                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                                <div className="flex items-center justify-between border-b border-white/15 pb-3">
                                     <div className="space-y-0.5">
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Resumen del Lote</p>
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-[#a9dc7a]">Resumen de la salida</p>
                                         <p className="text-xs text-slate-300 font-medium">{totalItems} productos · {totalQuantity} unidades</p>
                                     </div>
                                     <div className="text-right">
@@ -128,11 +133,11 @@ export default function DepartureCreate({ categories }: Props) {
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-3 gap-2">
-                                    <Button variant="ghost" className="col-span-1 text-slate-400 border hover:text-white hover:bg-slate-800 text-xs font-semibold rounded-xl h-10" onClick={() => router.get('/departures')}>
+                                    <Button variant="ghost" className="col-span-1 text-white/80 border border-white/20 hover:text-white hover:bg-white/10 text-xs font-semibold rounded-xl h-10" onClick={() => router.get('/departures')}>
                                         Cancelar
                                     </Button>
-                                    <Button onClick={handleSubmit} disabled={processing || cart.length === 0} className="col-span-2 bg-primary hover:bg-primary/80 text-white text-xs font-bold tracking-wide rounded-xl h-10 shadow-md">
-                                        {processing ? 'Procesando...' : 'Confirmar Operación'}
+                                    <Button onClick={handleSubmit} disabled={processing || cart.length === 0} className="col-span-2 bg-[#7cc242] hover:bg-[#6aae35] text-[#0b2b17] text-xs font-bold tracking-wide rounded-xl h-10 shadow-md">
+                                        {processing ? 'Procesando...' : 'Registrar salida'}
                                     </Button>
                                 </div>
                             </CardContent>

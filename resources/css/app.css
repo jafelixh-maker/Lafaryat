@@ -86,15 +86,24 @@
     --chart-3: oklch(0.398 0.07 227.392);
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.5rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #64748b;
-    --sidebar-primary: #004f7d;
+    --radius: 0.625rem;
+
+    /* Colores de la marca (logo LAFARYAT) */
+    --brand-navy: #004f7d;
+    --brand-navy-dark: #003a5c;
+    --brand-green: #7cc242;
+    --brand-green-dark: #4f9a1f;
+    --app-bg: #eef3f7;
+
+    /* Barra lateral azul de la marca */
+    --sidebar: #003f63;
+    --sidebar-foreground: rgb(255 255 255 / 0.82);
+    --sidebar-primary: #7cc242;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #004f7d;
+    --sidebar-accent: rgb(255 255 255 / 0.1);
     --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #e2e8f0;
-    --sidebar-ring: #004f7d;
+    --sidebar-border: rgb(255 255 255 / 0.1);
+    --sidebar-ring: #7cc242;
 }
 
 .dark {
@@ -138,7 +147,7 @@
     }
 
     body {
-        @apply bg-[#f8fafc] text-foreground antialiased;
+        @apply bg-[#eef3f7] text-foreground antialiased;
     }
 
     ::selection {
@@ -162,19 +171,39 @@
         box-shadow: 0 0 0 1000px #ffffff inset;
     }
 
+    /* Página: fondo suave de la marca; las tarjetas y tablas resaltan en blanco */
     .lafaryat-page {
-        @apply flex min-h-full flex-col gap-6 bg-white p-5 md:p-7;
+        @apply flex min-h-full flex-col gap-6 bg-transparent p-5 md:p-7;
     }
 
     .lafaryat-page-header {
-        @apply flex flex-col gap-4 border-b border-slate-200 bg-white pb-5 md:flex-row md:items-center md:justify-between;
+        @apply relative flex flex-col gap-4 overflow-hidden rounded-xl border border-[#004f7d]/10 bg-white px-5 py-4 shadow-[0_1px_2px_rgb(0_63_99/0.06)] md:flex-row md:items-center md:justify-between;
+    }
+
+    /* Franja con los colores del logo en el borde izquierdo del encabezado */
+    .lafaryat-page-header::before {
+        content: '';
+        @apply absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#004f7d] to-[#7cc242];
     }
 
     .lafaryat-page-icon {
-        @apply flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#004f7d]/20 bg-[#004f7d]/8 text-[#004f7d];
+        @apply flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#004f7d] to-[#0a6aa1] text-white shadow-sm;
     }
 
     .lafaryat-page-header h1 {
-        @apply text-[#004f7d];
+        @apply text-[#003a5c];
+    }
+
+    /* Tarjetas y tablas: borde suave y sombra ligera sobre el fondo azulado */
+    [data-slot='card'] {
+        @apply border-[#004f7d]/10 shadow-[0_1px_2px_rgb(0_63_99/0.06)];
+    }
+
+    [data-slot='table-header'] [data-slot='table-row'] {
+        @apply bg-[#f3f7fa];
+    }
+
+    [data-slot='table-head'] {
+        @apply text-[11px] font-semibold uppercase tracking-wide text-[#3d5a73];
     }
 }

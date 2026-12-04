@@ -20,11 +20,10 @@ class DepartureController extends Controller
 
         $departures = Departure::with(['user'])
             ->withCount('details')
-            ->when($request->search, fn($q) => $q
+            ->when($request->search, fn($q) => $q->where(fn($q) => $q
                 ->where('departure_number', 'like', "%{$request->search}%")
                 ->orWhere('customer_name', 'like', "%{$request->search}%")
-                ->orWhere('customer_document', 'like', "%{$request->search}%"))
-            ->when($request->departure_type, fn($q) => $q->where('departure_type', $request->departure_type))
+                ->orWhere('customer_document', 'like', "%{$request->search}%")))
             ->when($request->status, fn($q) => $q->where('status', $request->status))
             ->when($request->date_from, fn($q) => $q->whereDate('departure_date', '>=', $request->date_from))
             ->when($request->date_to, fn($q) => $q->whereDate('departure_date', '<=', $request->date_to))
@@ -34,7 +33,7 @@ class DepartureController extends Controller
 
         return Inertia::render('Departures/index', [
             'departures' => $departures,
-            'filters' => $request->only(['search', 'departure_type', 'status', 'date_from', 'date_to']),
+            'filters' => $request->only(['search', 'status', 'date_from', 'date_to']),
         ]);
     }
 
@@ -59,7 +58,7 @@ class DepartureController extends Controller
      */
     public function store(StoreDepartureRequest $request): RedirectResponse
     {
-        $departure = $this->service->create($request->validated());
+        $departure = $this->service->create($request->departureData());
 
         return redirect()
             ->route('departures.show', $departure->id)

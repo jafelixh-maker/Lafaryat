@@ -57,26 +57,6 @@ export function DeparturesFilters({ filters }: Props) {
                 </div>
             </div>
 
-            {/* ── Filtro por Tipo de Salida ── */}
-            <div className="flex flex-col gap-1.5 min-w-[150px]">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tipo de salida</span>
-                <Select
-                    value={filters.departure_type ?? 'all'}
-                    onValueChange={(val) => applyFilter('departure_type', val === 'all' ? '' : val)}
-                >
-                    <SelectTrigger className="h-9 border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:ring-primary">
-                        <SelectValue placeholder="Tipo" />
-                    </SelectTrigger>
-                    <SelectContent className="rounded-xl shadow-xl border-slate-100 text-xs font-medium">
-                        <SelectItem value="all" className="cursor-pointer">Todos los tipos</SelectItem>
-                        <SelectItem value="sale" className="cursor-pointer">Venta</SelectItem>
-                        <SelectItem value="transfer" className="cursor-pointer">Transferencia</SelectItem>
-                        <SelectItem value="loss" className="cursor-pointer">Merma</SelectItem>
-                        <SelectItem value="expired" className="cursor-pointer">Baja por vencimiento</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-
             {/* ── Filtro por Estado Operativo ── */}
             <div className="flex flex-col gap-1.5 min-w-[130px]">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estado</span>

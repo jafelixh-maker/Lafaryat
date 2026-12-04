@@ -29,7 +29,6 @@ class Product extends Model
         'min_stock',
         'current_stock',
         'description',
-        'requires_prescription',
         'is_active',
     ];
 
@@ -38,7 +37,6 @@ class Product extends Model
         'sale_price' => 'decimal:2',
         'min_stock' => 'integer',
         'current_stock' => 'integer',
-        'requires_prescription' => 'boolean',
         'is_active' => 'boolean',
     ];
 

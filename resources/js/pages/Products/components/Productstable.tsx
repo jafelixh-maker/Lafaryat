@@ -119,17 +119,6 @@ export function ProductsTable({ products, onEdit }: Props) {
             ),
         },
         {
-            accessorKey: 'requires_prescription',
-            header: 'Receta',
-            cell: ({ row }) => row.original.requires_prescription ? (
-                <Badge className="bg-blue-50 text-blue-700 border-blue-100 rounded-lg text-[10px] font-bold px-2 py-0.5 shadow-none" variant="outline">
-                    RETENER
-                </Badge>
-            ) : (
-                <span className="text-slate-400 text-xs font-medium pl-2">No</span>
-            ),
-        },
-        {
             accessorKey: 'is_active',
             header: 'Estado',
             cell: ({ row }) => row.original.is_active ? (

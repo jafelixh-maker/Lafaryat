@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Departure;
 
+use App\Models\Client;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,15 +16,10 @@ class StoreDepartureRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'customer_document' => ['nullable', 'string', 'max:20'],
-            'customer_name' => ['nullable', 'string', 'max:150'],
-            'customer_document_type' => [
-                'nullable',
-                Rule::in(['dni', 'ruc', 'ce', 'passport', 'other']),
-            ],
-            'departure_type' => [
+            // La salida siempre es a un cliente registrado
+            'client_id' => [
                 'required',
-                Rule::in(['sale', 'transfer', 'loss', 'expired']),
+                Rule::exists('clients', 'id')->whereNull('deleted_at'),
             ],
             'departure_date' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -40,10 +36,9 @@ class StoreDepartureRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'departure_type.required' => 'El tipo de salida es obligatorio.',
-            'departure_type.in' => 'El tipo de salida no es válido.',
+            'client_id.required' => 'Selecciona el cliente de la salida.',
+            'client_id.exists' => 'El cliente seleccionado no existe.',
             'departure_date.required' => 'La fecha de salida es obligatoria.',
-            'customer_document_type.in' => 'El tipo de documento no es válido.',
             'details.required' => 'Debe agregar al menos un producto al carrito.',
             'details.min' => 'Debe agregar al menos un producto al carrito.',
             'details.*.product_id.required' => 'El producto es obligatorio en cada ítem.',
@@ -57,20 +52,28 @@ class StoreDepartureRequest extends FormRequest
     }
 
     /**
-     * Si el tipo es 'sale', el documento del cliente es obligatorio.
+     * Datos para el servicio: el cliente registrado se copia en la salida
+     * (nombre y RUC/DNI) y el tipo es siempre "salida".
+     *
+     * @return array<string, mixed>
      */
-    public function withValidator($validator): void
+    public function departureData(): array
     {
-        $validator->sometimes(
-            'customer_document',
-            'required',
-            fn ($input) => $input->departure_type === 'sale'
-        );
+        $data = $this->validated();
+        $client = Client::findOrFail($data['client_id']);
+        $document = trim((string) $client->document);
 
-        $validator->sometimes(
-            'customer_document_type',
-            'required',
-            fn ($input) => $input->departure_type === 'sale'
-        );
+        return [
+            ...$data,
+            'customer_name' => $client->name,
+            'customer_document' => $document !== '' ? $document : null,
+            'customer_document_type' => match (strlen($document)) {
+                11 => 'ruc',
+                8 => 'dni',
+                0 => null,
+                default => 'other',
+            },
+            'departure_type' => 'sale',
+        ];
     }
 }
