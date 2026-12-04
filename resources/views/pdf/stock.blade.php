@@ -19,8 +19,8 @@
         .header {
             background: #004f7d;
             color: white;
-            padding: 16px 20px;
-            margin-bottom: 20px;
+            padding: 10px 20px;
+            margin-bottom: 12px;
             border-bottom: 5px solid #7cc242;
         }
 
@@ -49,17 +49,19 @@
         }
 
         .summary {
-            display: flex;
-            gap: 16px;
-            margin-bottom: 16px;
+            display: table;
+            width: 100%;
+            border-spacing: 8px 0;
+            margin: 0 -8px 12px;
         }
 
         .summary-item {
             background: #f3f9ee;
             border-left: 4px solid #7cc242;
             border-radius: 6px;
-            padding: 10px 14px;
-            flex: 1;
+            padding: 6px 12px;
+            display: table-cell;
+            width: 33%;
         }
 
         .summary-item .label {
@@ -69,10 +71,10 @@
         }
 
         .summary-item .value {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
             color: #004f7d;
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
         table {
@@ -150,8 +152,8 @@
                 <div class="value">{{ $totalProducts }}</div>
             </div>
             <div class="summary-item">
-                <div class="label">Stock bajo</div>
-                <div class="value" style="color: #d97706;">{{ $lowStock }}</div>
+                <div class="label">Con stock</div>
+                <div class="value" style="color: #4f9a1f;">{{ $totalProducts - $outOfStock }}</div>
             </div>
             <div class="summary-item">
                 <div class="label">Sin stock</div>

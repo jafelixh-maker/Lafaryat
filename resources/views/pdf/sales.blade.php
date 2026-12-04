@@ -8,8 +8,8 @@
         .header { background:#16a34a; color:white; padding:14px 20px; margin-bottom:14px; }
         .header h1 { font-size:15px; font-weight:bold; }
         .header p  { font-size:9px; opacity:.8; margin-top:2px; }
-        .summary { display:flex; gap:12px; padding:0 20px 12px; }
-        .summary-item { background:#f3f4f6; border-radius:6px; padding:8px 12px; flex:1; }
+        .summary { display:table; width:100%; border-spacing:8px 0; padding:0 12px 12px; }
+        .summary-item { display:table-cell; background:#f3f4f6; border-radius:6px; padding:8px 12px; }
         .summary-item .label { font-size:8px; color:#6b7280; text-transform:uppercase; }
         .summary-item .value { font-size:16px; font-weight:bold; color:#1f2937; margin-top:1px; }
         .content { padding:0 20px; }

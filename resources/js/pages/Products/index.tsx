@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import type { Product, PaginatedData, SelectOption, PageProps } from '@/types'
 import { ProductFormModal } from './components/Productformmodal'
 import { ProductsFilters } from './components/Productsfilters'
+import { ProductsTabs } from './components/ProductsTabs'
 import { ProductsTable } from './components/Productstable'
 
 interface Props extends PageProps {
@@ -40,7 +41,7 @@ export default function ProductsIndex({ products, filters, categories, laborator
 
             <div className="lafaryat-page">
                 <div className="lafaryat-page-header">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900">Productos</h1>
                             <p className="text-sm text-gray-500 mt-1">
@@ -53,6 +54,8 @@ export default function ProductsIndex({ products, filters, categories, laborator
                         Nuevo producto
                     </Button>
                 </div>
+
+                <ProductsTabs active="catalog" />
 
                 <ProductsFilters
                     filters={filters}

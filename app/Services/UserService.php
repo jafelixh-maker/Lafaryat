@@ -44,8 +44,8 @@ class UserService
             $user->update(['password' => Hash::make($data['password'])]);
         }
 
-        // Sincroniza el rol (solo uno a la vez)
-        if (! empty($data['role'])) {
+        // Sincroniza el rol (solo uno a la vez). El super admin conserva siempre su perfil.
+        if (! empty($data['role']) && ! $user->isSuperAdmin()) {
             $user->syncRoles([$data['role']]);
         }
 

@@ -60,7 +60,7 @@ class ProductService
     public function delete(Product $product): void
     {
         if ($product->batches()->whereIn('status', ['active'])->where('current_quantity', '>', 0)->exists()) {
-            throw new \Exception('No se puede eliminar el producto porque tiene lotes con stock activo.');
+            throw new \App\Exceptions\BusinessRuleException('No se puede eliminar el producto porque tiene lotes con stock activo.');
         }
 
         $product->delete();

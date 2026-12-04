@@ -21,7 +21,7 @@ class LaboratoryService
     public function delete(Laboratory $laboratory): void
     {
         if ($laboratory->products()->exists()) {
-            throw new \Exception('No se puede eliminar el laboratorio porque tiene productos asignados.');
+            throw new \App\Exceptions\BusinessRuleException('No se puede eliminar el laboratorio porque tiene productos asignados.');
         }
 
         $laboratory->delete();

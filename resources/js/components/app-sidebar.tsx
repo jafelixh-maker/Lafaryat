@@ -3,11 +3,13 @@ import {
     ArrowDownToLine,
     ArrowUpFromLine,
     Boxes,
+    ClipboardList,
     Building2,
     FileBarChart,
     History,
     Home,
     Layers,
+    PackageCheck,
     Pill,
     Send,
     ShieldCheck,
@@ -35,6 +37,7 @@ type Item = NavItem & { permission?: string };
 // Cada opción se muestra solo si el perfil del usuario tiene ese módulo
 const OPERATIONS: Item[] = [
     { title: 'Inicio', href: '/', icon: Home },
+    { title: 'Pedidos', href: '/orders', icon: ClipboardList, permission: 'orders.view' },
     { title: 'Nueva salida', href: '/departures/create', icon: Send, permission: 'departures.create' },
     { title: 'Salidas', href: '/departures', icon: ArrowUpFromLine, permission: 'departures.view' },
     { title: 'Ingresos', href: '/entries', icon: ArrowDownToLine, permission: 'entries.view' },
@@ -44,6 +47,7 @@ const OPERATIONS: Item[] = [
 const INVENTORY: Item[] = [
     { title: 'Clientes', href: '/clients', icon: Building2, permission: 'clients.view' },
     { title: 'Productos', href: '/products', icon: Pill, permission: 'products.view' },
+    { title: 'Atender pedidos', href: '/products/orders', icon: PackageCheck, permission: 'order_processing.view' },
     { title: 'Lotes', href: '/batches', icon: Boxes, permission: 'batches.view' },
     { title: 'Categorías', href: '/categories', icon: Tags, permission: 'categories.view' },
     { title: 'Laboratorios', href: '/laboratories', icon: Layers, permission: 'laboratories.view' },

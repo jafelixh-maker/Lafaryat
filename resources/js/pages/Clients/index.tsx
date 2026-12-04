@@ -154,7 +154,7 @@ export default function ClientsIndex({ clients }: Props) {
                             {visible.map((client) => (
                                 <tr key={client.id} className="odd:bg-white even:bg-slate-50/60 hover:bg-[#7cc242]/10 dark:odd:bg-transparent dark:even:bg-white/[0.02]">
                                     <td className="px-4 py-2.5">
-                                        <p className="text-[14px] font-semibold text-[#003a5c] dark:text-slate-100">{client.name}</p>
+                                        <p className="text-base font-semibold leading-snug text-[#003a5c] dark:text-slate-100">{client.name}</p>
                                         <p className="mt-0.5 text-xs text-slate-500">{client.address ? pretty(client.address) : 'Sin dirección registrada'}</p>
                                     </td>
                                     <td className="whitespace-nowrap px-4 py-2 font-mono text-[13px] text-slate-700">{client.document || '—'}</td>

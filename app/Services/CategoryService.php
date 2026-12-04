@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\BusinessRuleException;
 use App\Models\Category;
 
 class CategoryService
@@ -25,12 +26,21 @@ class CategoryService
 
     public function delete(Category $category): void
     {
-        // Si tiene productos asignados, no se puede eliminar
-        if ($category->products()->exists()) {
-            throw new \Exception('No se puede eliminar la categoría porque tiene productos asignados.');
+        // Con productos no se puede eliminar: se avisa cuántos tiene
+        $products = $category->products()->count();
+
+        if ($products > 0) {
+            throw new BusinessRuleException(
+                "No se puede eliminar \"{$category->name}\": tiene {$products} producto(s). Cámbialos de categoría o desactívala."
+            );
         }
 
-        // Las subcategorías quedan como raíz por nullOnDelete()
+        if ($category->children()->exists()) {
+            throw new BusinessRuleException(
+                "No se puede eliminar \"{$category->name}\": tiene subcategorías. Elimínalas o muévelas primero."
+            );
+        }
+
         $category->delete();
     }
 }

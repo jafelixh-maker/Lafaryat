@@ -36,7 +36,7 @@ class BatchService
     public function recall(Batch $batch): void
     {
         if ($batch->status === 'recalled') {
-            throw new \Exception('El lote ya está marcado como retirado.');
+            throw new \App\Exceptions\BusinessRuleException('El lote ya está marcado como retirado.');
         }
 
         $batch->update(['status' => 'recalled']);

@@ -58,7 +58,7 @@ class EntryService
     public function confirm(Entry $entry): void
     {
         if (! $entry->isDraft()) {
-            throw new \Exception('Solo se pueden confirmar ingresos en estado borrador.');
+            throw new \App\Exceptions\BusinessRuleException('Solo se pueden confirmar ingresos en estado borrador.');
         }
 
         DB::transaction(function () use ($entry) {
@@ -104,7 +104,7 @@ class EntryService
     public function cancel(Entry $entry): void
     {
         if ($entry->isCancelled()) {
-            throw new \Exception('El ingreso ya está anulado.');
+            throw new \App\Exceptions\BusinessRuleException('El ingreso ya está anulado.');
         }
 
         DB::transaction(function () use ($entry) {

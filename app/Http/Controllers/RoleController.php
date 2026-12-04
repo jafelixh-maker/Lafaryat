@@ -30,6 +30,8 @@ class RoleController extends Controller
         'batches' => 'Lotes',
         'reports' => 'Reportes',
         'users' => 'Usuarios',
+        'orders' => 'Pedidos (representante)',
+        'order_processing' => 'Atender pedidos (almacén)',
     ];
 
     /** Perfil que nunca se puede eliminar */

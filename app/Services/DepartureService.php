@@ -60,7 +60,7 @@ class DepartureService
     public function confirm(Departure $departure): void
     {
         if (! $departure->isDraft()) {
-            throw new \Exception('Solo se pueden confirmar salidas en estado borrador.');
+            throw new \App\Exceptions\BusinessRuleException('Solo se pueden confirmar salidas en estado borrador.');
         }
 
         DB::transaction(function () use ($departure) {
@@ -122,7 +122,7 @@ class DepartureService
     public function cancel(Departure $departure): void
     {
         if ($departure->isCancelled()) {
-            throw new \Exception('La salida ya está anulada.');
+            throw new \App\Exceptions\BusinessRuleException('La salida ya está anulada.');
         }
 
         DB::transaction(function () use ($departure) {
@@ -172,11 +172,11 @@ class DepartureService
         $batch = Batch::findOrFail($batchId);
 
         if ($batch->status !== 'active') {
-            throw new \Exception("El lote {$batch->batch_number} no está activo.");
+            throw new \App\Exceptions\BusinessRuleException("El lote {$batch->batch_number} no está activo.");
         }
 
         if ($batch->current_quantity < $quantity) {
-            throw new \Exception(
+            throw new \App\Exceptions\BusinessRuleException(
                 "Stock insuficiente en lote {$batch->batch_number}. ".
                     "Disponible: {$batch->current_quantity}, solicitado: {$quantity}."
             );

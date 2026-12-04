@@ -73,6 +73,15 @@ class RolesAndPermissionsSeeder extends Seeder
             // Reportes
             'reports.view',
             'reports.export',
+
+            // Pedidos de representantes de ventas
+            'orders.view',
+            'orders.create',
+            'orders.cancel',
+
+            // Atención de pedidos (almacén)
+            'order_processing.view',
+            'order_processing.confirm',
         ];
 
         foreach ($permissions as $permission) {
@@ -120,6 +129,20 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Kardex: solo lectura
             'stock_movements.view',
+
+            // Atiende los pedidos de los representantes
+            'order_processing.view',
+            'order_processing.confirm',
+        ]);
+
+        /**
+         * REPRESENTANTE DE VENTAS
+         * Ve el stock y hace pedidos; almacén los atiende.
+         */
+        Role::firstOrCreate(['name' => 'sales_rep'])->syncPermissions([
+            'orders.view',
+            'orders.create',
+            'orders.cancel',
         ]);
 
         $this->command->info('✅ Roles y permisos creados correctamente.');

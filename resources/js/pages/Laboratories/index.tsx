@@ -1,9 +1,8 @@
 import { Head } from '@inertiajs/react'
-import { Plus, Building2, Activity, ShieldCheck, ShieldAlert, Layers, FlaskConical } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import type { Laboratory, PaginatedData, PageProps } from '@/types'
 import { LaboratoryFormModal } from './components/LaboratoriesFormModal'
 import { LaboratoriesTable } from './components/LaboratoriesTable'
@@ -38,111 +37,25 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
 
     return (
         <>
-            <Head title="Laboratorios / Proveedores" />
+            <Head title="Laboratorios" />
 
-            {/* Fondo de contraste general para separar todo del layout global */}
             <div className="lafaryat-page">
-
-                {/* ── Encabezado Principal ──────────────── */}
                 <div className="lafaryat-page-header">
-                    <div className="flex items-center gap-4">
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-950">Laboratorios / Proveedores</h1>
-                            <p className="text-xs  text-slate-400 mt-0.5">
-                                Gestión de firmas comerciales, estados operativos y trazabilidad de marcas
-                            </p>
-                        </div>
+                    <div>
+                        <h1>Laboratorios</h1>
+                        <p>
+                            {stats.total} laboratorios · {stats.active} activos
+                            {stats.inactive > 0 && ` · ${stats.inactive} inactivos`} · {stats.totalProducts} productos
+                        </p>
                     </div>
-                    <Button
-                        onClick={() => setModalOpen(true)}
-                        className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold tracking-wide rounded-xl h-9 shadow-sm shrink-0"
-                    >
-                        <Plus className="h-4 w-4 mr-1.5" />
+                    <Button onClick={() => setModalOpen(true)} className="h-9 text-xs font-semibold">
+                        <Plus className="mr-1.5 size-4" />
                         Nuevo laboratorio
                     </Button>
                 </div>
 
-                {/* ── Grid Asimétrico con alta separación visual ──────────────── */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-                    {/* 📦 SECCIÓN A: CATÁLOGO DE TARJETAS (Ocupa 8 columnas en LG, 9 en XL) */}
-                    <div className="lg:col-span-8 xl:col-span-9 space-y-6 bg-white h-full p-6 rounded-2xl border border-slate-200/60 shadow-sm">
-                        <div>
-                            <h2 className="text-sm font-bold text-slate-800 tracking-tight">Registros Disponibles</h2>
-                            <p className="text-[11px] font-medium text-slate-400">Listado interactivo de entidades comerciales</p>
-                        </div>
-
-                        <LaboratoriesTable
-                            laboratories={laboratories.data}
-                            onEdit={handleEdit}
-                        />
-
-                        <div className="pt-4 border-t border-slate-100">
-                            <Pagination data={laboratories} />
-                        </div>
-                    </div>
-
-                    {/* 📊 SECCIÓN B: PANEL ANALÍTICO DE COBERTURA (Ocupa el resto del espacio) */}
-                    <div className="lg:col-span-4 xl:col-span-3 space-y-4 lg:sticky lg:top-6">
-
-                        {/* Tarjeta de Resumen */}
-                        <Card className="border-slate-200/80 shadow-md bg-white overflow-hidden rounded-2xl transition-all">
-                            <CardHeader className="pb-3  text-white">
-                                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                                    <Activity className="h-4 w-4 text-primary" />
-                                    Resumen de Cobertura
-                                </CardTitle>
-                                <CardDescription className="text-[11px] text-slate-400 font-medium">
-                                    Métricas en tiempo real del catálogo comercial
-                                </CardDescription>
-                            </CardHeader>
-
-                            <CardContent className="pt-5 space-y-4">
-                                {/* Total Registrados */}
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Total Proveedores</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-slate-900 font-mono">{stats.total}</span>
-                                </div>
-
-                                {/* Activos */}
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Activo</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-emerald-600 font-mono">{stats.active}</span>
-                                </div>
-
-                                {/* Inactivos */}
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Inactivo</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-amber-600 font-mono">{stats.inactive}</span>
-                                </div>
-
-                                {/* Productos Vinculados */}
-                                <div className="flex items-center justify-between pt-1">
-                                    <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <span>Fármacos Vinculados</span>
-                                    </div>
-                                    <span className="text-sm font-bold text-slate-900 font-mono">{stats.totalProducts} <span className="text-[10px] text-slate-400">uds.</span></span>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Bloque Informativo de Auditoría */}
-                        <div className="p-4 rounded-xl border border-dashed border-amber-200 bg-amber-50/40 text-[11px] leading-relaxed text-amber-800/90 font-medium">
-                            <span className="font-bold text-amber-900 flex items-center gap-1 mb-1">
-                                ⚠️ Control de Catálogo Activo
-                            </span>
-                            Las firmas comerciales en estado <span className="font-bold text-amber-700">Inactivo</span> bloquean automáticamente el ingreso de nuevas guías de remisión y lotes en el Kardex hasta regularizar su situación.
-                        </div>
-
-                    </div>
-
-                </div>
+                <LaboratoriesTable laboratories={laboratories.data} onEdit={handleEdit} />
+                <Pagination data={laboratories} />
             </div>
 
             <LaboratoryFormModal

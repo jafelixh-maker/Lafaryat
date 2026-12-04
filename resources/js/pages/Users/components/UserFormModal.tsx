@@ -132,6 +132,7 @@ function ModalContent({
                 <Select
                     value={data.role}
                     onValueChange={(v) => setData('role', v)}
+                    disabled={user?.role === 'super_admin'}
                 >
                     <SelectTrigger>
                         <SelectValue placeholder="Seleccionar perfil" />
@@ -144,6 +145,9 @@ function ModalContent({
                         ))}
                     </SelectContent>
                 </Select>
+                {user?.role === 'super_admin' && (
+                    <p className="text-xs text-gray-500">El perfil del super admin no se puede cambiar.</p>
+                )}
                 {errors.role && <p className="text-sm text-red-600">{errors.role}</p>}
             </div>
 

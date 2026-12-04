@@ -46,7 +46,7 @@ export function LaboratoriesTable({ laboratories, onEdit }: Props) {
                 {laboratories.map((lab) => (
                     <div
                         key={lab.id}
-                        className={`group relative bg-white border rounded-2xl  shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 flex flex-col justify-between h-[260px] p-6 overflow-hidden ${lab.is_active
+                        className={`group relative bg-white border rounded-2xl  shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 flex flex-col justify-between min-h-[230px] p-5 overflow-hidden ${lab.is_active
                             ? 'border-slate-100'
                             : 'border-slate-100 bg-slate-50/40 opacity-75'
                             }`}
@@ -92,13 +92,13 @@ export function LaboratoriesTable({ laboratories, onEdit }: Props) {
 
                             {/* Identificación Corporativa */}
                             <div className="space-y-0.5 min-w-0">
-                                <h3 className="font-bold text-slate-900 text-base truncate tracking-tight group-hover:text-primary transition-colors" title={lab.name}>
+                                <h3 className="font-bold text-slate-900 text-xl leading-snug tracking-tight group-hover:text-primary transition-colors" title={lab.name}>
                                     {lab.name}
                                 </h3>
                                 {lab.ruc ? (
-                                    <p className="text-[10px] font-mono font-bold text-slate-400 tracking-wider">RUC: {lab.ruc}</p>
+                                    <p className="text-sm font-medium text-slate-500">RUC {lab.ruc}</p>
                                 ) : (
-                                    <p className="text-[10px] italic font-medium text-slate-300">Sin registro de RUC</p>
+                                    <p className="text-sm text-amber-700">Falta el RUC</p>
                                 )}
                             </div>
                         </div>
@@ -106,21 +106,21 @@ export function LaboratoriesTable({ laboratories, onEdit }: Props) {
                         {/* Canales Operativos de Contacto */}
                         <div className="space-y-1.5 py-2 border-t border-slate-50 mt-2">
 
-                            <div className="flex flex-col gap-1 text-slate-500 text-[11px] font-medium">
+                            <div className="flex flex-col gap-1 text-slate-600 text-sm font-medium">
                                 {lab.phone ? (
                                     <a href={`tel:${lab.phone}`} className="flex items-center gap-1.5 hover:text-primary transition-colors w-fit">
-                                        <Phone className="h-3 w-3 text-slate-400" />
+                                        <Phone className="h-4 w-4 text-slate-400" />
                                         {lab.phone}
                                     </a>
                                 ) : null}
                                 {lab.email ? (
                                     <a href={`mailto:${lab.email}`} className="flex items-center gap-1.5 hover:text-primary transition-colors truncate max-w-[220px] w-fit" title={lab.email}>
-                                        <Mail className="h-3 w-3 text-slate-400" />
+                                        <Mail className="h-4 w-4 text-slate-400" />
                                         {lab.email}
                                     </a>
                                 ) : null}
                                 {!lab.phone && !lab.email && (
-                                    <p className="text-[11px] italic text-slate-300 font-medium">No registra canales de comunicación rápido.</p>
+                                    <p className="text-sm text-amber-700">Falta el teléfono</p>
                                 )}
                             </div>
                         </div>
@@ -129,21 +129,21 @@ export function LaboratoriesTable({ laboratories, onEdit }: Props) {
                         <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-100/70">
                             {/* Contador de Catálogo Estilizado */}
                             <div className="flex items-center gap-1.5">
-                                <PackageCheck className="h-3.5 w-3.5 text-slate-400" />
-                                <span className="text-xs font-bold text-slate-800 font-mono">
+                                <PackageCheck className="h-5 w-5 text-[#004f7d] dark:text-sky-300" />
+                                <span className="text-2xl font-bold text-slate-900 tabular-nums">
                                     {lab.products_count ?? 0}
-                                    <span className="text-[10px] font-sans font-medium text-slate-400 ml-1">ítems</span>
+                                    <span className="text-sm font-medium text-slate-500 ml-1.5">productos</span>
                                 </span>
                             </div>
 
                             {/* Badge del Estado General */}
                             {lab.is_active ? (
-                                <Badge className="bg-emerald-50 hover:bg-emerald-50 text-emerald-700 border-emerald-100 rounded-lg text-[10px] font-bold px-2 py-0.5 shadow-none flex items-center gap-1">
-                                    <ShieldCheck className="h-3 w-3" /> ACTIVO
+                                <Badge className="bg-emerald-50 hover:bg-emerald-50 text-emerald-700 border-emerald-200 rounded-lg text-sm font-bold px-3 py-1 shadow-none flex items-center gap-1.5">
+                                    <ShieldCheck className="h-4 w-4" /> Activo
                                 </Badge>
                             ) : (
-                                <Badge className="bg-slate-50 hover:bg-slate-50 text-slate-400 border-slate-200 rounded-lg text-[10px] font-bold px-2 py-0.5 shadow-none flex items-center gap-1">
-                                    <ShieldAlert className="h-3 w-3" /> INACTIVO
+                                <Badge className="bg-slate-50 hover:bg-slate-50 text-slate-500 border-slate-300 rounded-lg text-sm font-bold px-3 py-1 shadow-none flex items-center gap-1.5">
+                                    <ShieldAlert className="h-4 w-4" /> Inactivo
                                 </Badge>
                             )}
                         </div>

@@ -18,8 +18,14 @@ use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Illuminate\Http\RedirectResponse
     {
+        $user = $request->user();
+
+        if (! $user->can('departures.view') && ! $user->can('entries.view') && $user->can('orders.view')) {
+            return redirect()->route('orders.index');
+        }
+
         // ── Período seleccionado ───────────────────────────────────
         $period    = $request->get('period', '1month');
         $dateRange = $this->getDateRange($period);

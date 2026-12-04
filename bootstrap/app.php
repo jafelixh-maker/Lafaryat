@@ -36,6 +36,15 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
 
+        // Reglas de negocio: volver a la pantalla con un aviso claro
+        $exceptions->render(function (\App\Exceptions\BusinessRuleException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+
+            return back()->with('error', $e->getMessage());
+        });
+
         // Renderiza errores HTTP como páginas Inertia
         $exceptions->respond(function (Response $response, \Throwable $exception, Request $request) {
 

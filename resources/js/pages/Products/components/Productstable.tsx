@@ -49,7 +49,7 @@ export function ProductsTable({ products, onEdit }: Props) {
                     <div className="flex items-center gap-3">
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                                <span className="font-semibold text-slate-900 text-sm">{p.name}</span>
+                                <span className="text-[15px] font-semibold text-slate-900">{p.name}</span>
                                 {isLow && (
                                     <TooltipProvider delayDuration={100}>
                                         <Tooltip>
@@ -63,9 +63,9 @@ export function ProductsTable({ products, onEdit }: Props) {
                                     </TooltipProvider>
                                 )}
                             </div>
-                            {p.sku && <p className="text-xs font-mono text-slate-500">Cód. {p.sku}</p>}
+                            {p.sku && <p className="text-xs text-slate-500">Cód. {p.sku}</p>}
                             {p.active_ingredient && (
-                                <p className="text-[11px] text-slate-400 font-medium italic">{p.active_ingredient}</p>
+                                <p className="text-xs text-slate-500">{p.active_ingredient}</p>
                             )}
                         </div>
                     </div>
@@ -76,16 +76,16 @@ export function ProductsTable({ products, onEdit }: Props) {
             accessorKey: 'laboratory.name',
             header: 'Laboratorio',
             cell: ({ row }) => (
-                <span className="text-sm text-slate-700">{row.original.laboratory?.name ?? '—'}</span>
+                <span className="text-sm font-medium text-slate-700">{row.original.laboratory?.name ?? '—'}</span>
             ),
         },
         {
             accessorKey: 'category.name',
             header: 'Categoría',
             cell: ({ row }) => (
-                <Badge variant="outline" className="text-[11px] font-bold rounded-md bg-primary/5 text-primary border-primary/10">
+                <span className="inline-block rounded-md bg-[#004f7d]/10 px-2.5 py-1 text-[13px] font-semibold text-[#004f7d] dark:bg-sky-400/15 dark:text-sky-200">
                     {row.original.category?.name ?? '—'}
-                </Badge>
+                </span>
             ),
         },
         {
@@ -97,11 +97,11 @@ export function ProductsTable({ products, onEdit }: Props) {
                 const isLow = p.min_stock > 0 && p.current_stock <= p.min_stock
 
                 return (
-                    <div className="flex items-center gap-1 text-xs">
-                        <span className={`font-bold font-mono text-sm tracking-tight ${isOut ? 'text-rose-600' : isLow ? 'text-amber-600' : 'text-slate-900'}`}>
-                            {p.current_stock}
-                        </span>
-                    </div>
+                    <span className={`inline-flex min-w-[3.5rem] items-center justify-center rounded-md px-2.5 py-1 text-base font-bold tabular-nums ${isOut
+                        ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200'
+                        : isLow ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200'}`}>
+                        {isOut ? 'Sin stock' : p.current_stock}
+                    </span>
                 )
             },
         },
@@ -109,7 +109,7 @@ export function ProductsTable({ products, onEdit }: Props) {
             accessorKey: 'sale_price',
             header: 'Precio Venta',
             cell: ({ row }) => (
-                <span className="font-bold text-slate-900 tracking-tight text-sm">
+                <span className="text-[15px] font-semibold tabular-nums text-slate-900">
                     S/ {parseFloat(row.original.sale_price).toFixed(2)}
                 </span>
             ),

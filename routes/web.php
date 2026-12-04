@@ -44,6 +44,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->only(['index', 'store', 'update', 'destroy']);
     });
 
+    // ── Pedidos de representantes de ventas ───────────────────────
+    Route::middleware('permission:orders.view')->group(function () {
+        Route::get('orders', [\App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
+        Route::post('orders', [\App\Http\Controllers\OrderController::class, 'store'])->name('orders.store');
+        Route::patch('orders/{order}/cancel', [\App\Http\Controllers\OrderController::class, 'cancel'])->name('orders.cancel');
+    });
+
+    // ── Atención de pedidos (almacén, pestaña "Pedidos" de Productos) ──
+    Route::middleware('permission:order_processing.view')->group(function () {
+        Route::get('products/orders', [\App\Http\Controllers\OrderProcessingController::class, 'index'])->name('orders.processing');
+        Route::patch('orders/{order}/take', [\App\Http\Controllers\OrderProcessingController::class, 'take'])->name('orders.take');
+        Route::patch('orders/{order}/release', [\App\Http\Controllers\OrderProcessingController::class, 'release'])->name('orders.release');
+        Route::patch('orders/{order}/confirm', [\App\Http\Controllers\OrderProcessingController::class, 'confirm'])->name('orders.confirm');
+        Route::patch('orders/{order}/reject', [\App\Http\Controllers\OrderProcessingController::class, 'reject'])->name('orders.reject');
+    });
+
     // ── Lotes (todos los roles) ───────────────────────────────────
     Route::middleware('permission:batches.view')->group(function () {
         Route::resource('batches', BatchController::class)

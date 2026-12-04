@@ -17,6 +17,7 @@ export const ROLE_LABELS: Record<string, string> = {
     super_admin: 'Super Admin',
     admin: 'Administrador',
     employee: 'Personal de almacén',
+    sales_rep: 'Representante de ventas',
 };
 
 export function roleLabel(name?: string | null): string {
