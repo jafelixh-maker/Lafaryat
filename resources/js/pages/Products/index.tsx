@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import type { Product, PaginatedData, SelectOption, PageProps } from '@/types'
 import { ProductFormModal } from './components/Productformmodal'
 import { ProductsFilters } from './components/Productsfilters'
-import { ProductsTabs } from './components/ProductsTabs'
 import { ProductsTable } from './components/Productstable'
 
 interface Props extends PageProps {
@@ -54,8 +53,6 @@ export default function ProductsIndex({ products, filters, categories, laborator
                         Nuevo producto
                     </Button>
                 </div>
-
-                <ProductsTabs active="catalog" />
 
                 <ProductsFilters
                     filters={filters}

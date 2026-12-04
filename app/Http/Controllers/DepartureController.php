@@ -34,6 +34,7 @@ class DepartureController extends Controller
         return Inertia::render('Departures/index', [
             'departures' => $departures,
             'filters' => $request->only(['search', 'status', 'date_from', 'date_to']),
+            'openOrders' => $request->user()->can('order_processing.view') ? \App\Models\Order::open()->count() : null,
         ]);
     }
 

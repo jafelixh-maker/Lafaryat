@@ -6,7 +6,7 @@ import { useCan } from '@/hooks/use-can'
 import type { PageProps } from '@/types'
 import { money, STATUS, when } from '../Orders/shared'
 import type { OrderRow } from '../Orders/shared'
-import { ProductsTabs } from './components/ProductsTabs'
+import { DeparturesTabs } from './components/DeparturesTabs'
 
 interface Props extends PageProps {
     open: OrderRow[]
@@ -14,22 +14,22 @@ interface Props extends PageProps {
 }
 
 /** Almacén: toma los pedidos de los representantes y los confirma según el stock */
-export default function ProductOrders({ open, done }: Props) {
+export default function DepartureOrders({ open, done }: Props) {
     const pending = open.filter((o) => o.status === 'pending')
     const taken = open.filter((o) => o.status === 'taken')
 
     return (
         <>
-            <Head title="Pedidos" />
+            <Head title="Atender pedidos" />
             <div className="lafaryat-page">
                 <div className="lafaryat-page-header">
                     <div>
-                        <h1>Productos</h1>
-                        <p>Pedidos de los representantes: tómalos, revisa el stock y confirma lo que hay.</p>
+                        <h1>Salidas</h1>
+                        <p>Pedidos de los representantes: tómalos, revisa el stock y confirma lo que hay. Al confirmar se genera la salida.</p>
                     </div>
                 </div>
 
-                <ProductsTabs active="orders" openOrders={open.length} />
+                <DeparturesTabs active="orders" openOrders={open.length} />
 
                 <Section title="En preparación" count={taken.length} empty="Nadie está preparando pedidos.">
                     {taken.map((o) => <OrderCard key={o.id} order={o} />)}

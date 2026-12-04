@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react'
 import { useCan } from '@/hooks/use-can'
 
-/** Pestañas del módulo Productos: catálogo y pedidos de los representantes */
-export function ProductsTabs({ active, openOrders }: { active: 'catalog' | 'orders'; openOrders?: number }) {
+/** Pestañas de Salidas: el historial de salidas y los pedidos de los representantes por atender */
+export function DeparturesTabs({ active, openOrders }: { active: 'departures' | 'orders'; openOrders?: number | null }) {
     const can = useCan()
 
     if (!can('order_processing.view')) {
@@ -15,11 +15,11 @@ export function ProductsTabs({ active, openOrders }: { active: 'catalog' | 'orde
 
     return (
         <div className="flex w-fit gap-1 rounded-xl border border-[#004f7d]/15 bg-white p-1 dark:bg-[#13222f]">
-            {can('products.view') && (
-                <Link href="/products" className={tab(active === 'catalog')}>Catálogo</Link>
+            {can('departures.view') && (
+                <Link href="/departures" className={tab(active === 'departures')}>Salidas</Link>
             )}
-            <Link href="/products/orders" className={tab(active === 'orders')}>
-                Pedidos
+            <Link href="/departures/orders" className={tab(active === 'orders')}>
+                Atender pedidos
                 {!!openOrders && <span className="ml-1.5 rounded-full bg-amber-400 px-1.5 text-xs text-slate-900">{openOrders}</span>}
             </Link>
         </div>

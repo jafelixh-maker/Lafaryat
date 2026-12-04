@@ -74,7 +74,8 @@ export default function OrdersIndex({ products, laboratories, categories, client
     const can = useCan()
     const canCreate = can('orders.create')
     const [tab, setTab] = useState<'new' | 'mine'>(canCreate ? 'new' : 'mine')
-    const [search, setSearch] = useState('')
+    // Llega con ?q= desde la búsqueda rápida
+    const [search, setSearch] = useState(() => (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('q') ?? ''))
     const [lab, setLab] = useState('')
     const [category, setCategory] = useState('')
     const [onlyStock, setOnlyStock] = useState(true)

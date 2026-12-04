@@ -39,7 +39,7 @@ class OrderProcessingController extends Controller
             ->limit(30)
             ->get();
 
-        return Inertia::render('Products/orders', [
+        return Inertia::render('Departures/orders', [
             'open' => $open->map(fn (Order $o) => OrderPresenter::present(
                 $o,
                 $this->service->reserved($o->items->pluck('product_id')->all(), $o->id),

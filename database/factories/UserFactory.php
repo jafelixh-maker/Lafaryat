@@ -31,6 +31,9 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // Igual que el valor por defecto de la tabla: sin esto el usuario en memoria
+            // se ve desactivado y EnforceAccountPolicy cierra su sesión en las pruebas
+            'is_active' => true,
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,

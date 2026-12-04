@@ -75,6 +75,10 @@ export function BatchesTable({ batches }: Props) {
             accessorKey: 'expiration_date',
             header: 'Vencimiento Operativo',
             cell: ({ row }) => {
+                if (!row.original.expiration_date) {
+                    return <span className="text-xs font-semibold text-slate-500">Sin fecha registrada</span>
+                }
+
                 const { label, color } = getDaysInfo(row.original.expiration_date)
 
                 return (

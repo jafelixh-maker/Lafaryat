@@ -163,7 +163,7 @@ class OrderService
                 $batches = Batch::where('product_id', $item->product_id)
                     ->where('status', 'active')
                     ->where('current_quantity', '>', 0)
-                    ->orderBy('expiration_date')
+                    ->orderByRaw('expiration_date IS NULL, expiration_date')
                     ->lockForUpdate()
                     ->get();
 

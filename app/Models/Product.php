@@ -79,7 +79,7 @@ class Product extends Model
         return $this->hasMany(Batch::class)
             ->where('status', 'active')
             ->where('current_quantity', '>', 0)
-            ->orderBy('expiration_date'); // FEFO: First Expired, First Out
+            ->orderByRaw('expiration_date IS NULL, expiration_date'); // FEFO; los lotes sin fecha van al final
     }
 
     public function entryDetails(): HasMany

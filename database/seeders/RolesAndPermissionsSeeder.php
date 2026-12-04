@@ -82,6 +82,9 @@ class RolesAndPermissionsSeeder extends Seeder
             // Atención de pedidos (almacén)
             'order_processing.view',
             'order_processing.confirm',
+
+            // Toma de inventario desde Excel
+            'inventory.import',
         ];
 
         foreach ($permissions as $permission) {
@@ -143,6 +146,28 @@ class RolesAndPermissionsSeeder extends Seeder
             'orders.view',
             'orders.create',
             'orders.cancel',
+        ]);
+
+        /**
+         * GERENTE GENERAL: todo. JEFE DE ALMACÉN: todo menos administrar usuarios.
+         * DIGITADORA DE ADMINISTRACIÓN: documentos, catálogos y reportes.
+         */
+        $all = Permission::pluck('name')->all();
+        Role::firstOrCreate(['name' => 'general_manager'])->syncPermissions($all);
+        Role::firstOrCreate(['name' => 'warehouse_chief'])->syncPermissions(
+            array_values(array_diff($all, ['users.create', 'users.edit', 'users.delete']))
+        );
+        Role::firstOrCreate(['name' => 'admin_clerk'])->syncPermissions([
+            'clients.view', 'clients.create', 'clients.edit',
+            'laboratories.view', 'laboratories.create', 'laboratories.edit',
+            'categories.view', 'categories.create', 'categories.edit',
+            'products.view', 'products.create', 'products.edit',
+            'batches.view',
+            'entries.view', 'entries.create',
+            'departures.view', 'departures.create',
+            'stock_movements.view',
+            'reports.view', 'reports.export',
+            'orders.view',
         ]);
 
         $this->command->info('✅ Roles y permisos creados correctamente.');

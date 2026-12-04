@@ -116,7 +116,7 @@ class ReportController extends Controller
             ->active()
             ->orderBy('expiration_date')
             ->get()
-            ->filter(fn($b) => Carbon::parse($b->expiration_date)->startOfDay()
+            ->filter(fn($b) => $b->expiration_date && Carbon::parse($b->expiration_date)->startOfDay()
                 ->greaterThanOrEqualTo(Carbon::today())
                 && Carbon::parse($b->expiration_date)->startOfDay()
                 ->lessThanOrEqualTo(Carbon::today()->addDays($days)))

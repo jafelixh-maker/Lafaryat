@@ -4,10 +4,12 @@ import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
 import type { Departure, PaginatedData, PageProps } from '@/types'
 import { DeparturesFilters } from './components/DeparturesFilters'
+import { DeparturesTabs } from './components/DeparturesTabs'
 import { DeparturesTable } from './components/DeparturesTable'
 
 interface Props extends PageProps {
     departures: PaginatedData<Departure>
+    openOrders?: number | null
     filters: {
         search?: string
         departure_type?: string
@@ -17,7 +19,7 @@ interface Props extends PageProps {
     }
 }
 
-export default function DeparturesIndex({ departures, filters }: Props) {
+export default function DeparturesIndex({ departures, filters, openOrders }: Props) {
     return (
         <>
             <Head title="Salidas" />
@@ -37,6 +39,8 @@ export default function DeparturesIndex({ departures, filters }: Props) {
                         Nueva salida
                     </Button>
                 </div>
+
+                <DeparturesTabs active="departures" openOrders={openOrders} />
 
                 <DeparturesFilters filters={filters} />
 

@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { QuickSearch } from '@/components/quick-search';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAppearance } from '@/hooks/use-appearance';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
@@ -19,6 +20,9 @@ export function AppSidebarHeader({
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
 
+            <div className="flex items-center gap-2">
+            <QuickSearch />
+
             {/* Cambio rápido entre tema claro y oscuro */}
             <button
                 type="button"
@@ -29,6 +33,7 @@ export function AppSidebarHeader({
                 {isDark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
                 <span className="hidden sm:inline">{isDark ? 'Claro' : 'Oscuro'}</span>
             </button>
+            </div>
         </header>
     );
 }

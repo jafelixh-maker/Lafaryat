@@ -16,7 +16,10 @@ export function useCan() {
 export const ROLE_LABELS: Record<string, string> = {
     super_admin: 'Super Admin',
     admin: 'Administrador',
-    employee: 'Personal de almacén',
+    general_manager: 'Gerente general',
+    warehouse_chief: 'Jefe de almacén',
+    employee: 'Auxiliar de almacén',
+    admin_clerk: 'Digitadora de administración',
     sales_rep: 'Representante de ventas',
 };
 

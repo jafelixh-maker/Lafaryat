@@ -268,6 +268,10 @@ class DashboardController extends Controller
             ->where('status', 'active')
             ->get(['id', 'product_id', 'batch_number', 'expiration_date', 'current_quantity'])
             ->filter(function ($batch) use ($today, $limit) {
+                if (! $batch->expiration_date) {
+                    return false;
+                }
+
                 $expDate = \Carbon\Carbon::parse($batch->expiration_date)->startOfDay();
                 return $expDate->greaterThanOrEqualTo($today)
                     && $expDate->lessThanOrEqualTo($limit);

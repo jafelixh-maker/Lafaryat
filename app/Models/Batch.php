@@ -81,6 +81,7 @@ class Batch extends Model
     public function scopeExpiredButActive($query)
     {
         return $query->where('status', 'active')
+            ->whereNotNull('expiration_date')
             ->where('expiration_date', '<', Carbon::today());
     }
 
@@ -88,7 +89,7 @@ class Batch extends Model
 
     public function isExpired(): bool
     {
-        return $this->expiration_date->isPast();
+        return $this->expiration_date !== null && $this->expiration_date->isPast();
     }
 
     public function isDepleted(): bool
@@ -101,7 +102,7 @@ class Batch extends Model
      */
     public function daysUntilExpiration(): int
     {
-        return (int) Carbon::today()->diffInDays($this->expiration_date, false);
+        return $this->expiration_date ? (int) Carbon::today()->diffInDays($this->expiration_date, false) : PHP_INT_MAX;
     }
 
     /**

@@ -19,6 +19,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard — cualquier autenticado
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Búsqueda rápida (Ctrl + K); el permiso se valida en el controlador
+    Route::get('quick-search', \App\Http\Controllers\QuickSearchController::class)->name('quick-search');
+
     // ── Catálogos (admin y super_admin) ───────────────────────────
     Route::middleware('permission:categories.view')->group(function () {
         Route::resource('categories', CategoryController::class)
@@ -51,13 +54,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('orders/{order}/cancel', [\App\Http\Controllers\OrderController::class, 'cancel'])->name('orders.cancel');
     });
 
-    // ── Atención de pedidos (almacén, pestaña "Pedidos" de Productos) ──
+    // ── Atención de pedidos (almacén, pestaña "Atender pedidos" de Salidas) ──
     Route::middleware('permission:order_processing.view')->group(function () {
-        Route::get('products/orders', [\App\Http\Controllers\OrderProcessingController::class, 'index'])->name('orders.processing');
+        Route::redirect('products/orders', '/departures/orders');
+        Route::get('departures/orders', [\App\Http\Controllers\OrderProcessingController::class, 'index'])->name('orders.processing');
         Route::patch('orders/{order}/take', [\App\Http\Controllers\OrderProcessingController::class, 'take'])->name('orders.take');
         Route::patch('orders/{order}/release', [\App\Http\Controllers\OrderProcessingController::class, 'release'])->name('orders.release');
         Route::patch('orders/{order}/confirm', [\App\Http\Controllers\OrderProcessingController::class, 'confirm'])->name('orders.confirm');
         Route::patch('orders/{order}/reject', [\App\Http\Controllers\OrderProcessingController::class, 'reject'])->name('orders.reject');
+    });
+
+    // ── Toma de inventario desde Excel ──────────────────────────
+    Route::middleware('permission:inventory.import')->group(function () {
+        Route::get('inventory/import', [\App\Http\Controllers\InventoryImportController::class, 'index'])->name('inventory.import');
+        Route::post('inventory/import', [\App\Http\Controllers\InventoryImportController::class, 'store'])->name('inventory.import.store');
     });
 
     // ── Lotes (todos los roles) ───────────────────────────────────

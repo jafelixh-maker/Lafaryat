@@ -168,7 +168,7 @@ export function ProductSearch({ categories, onBatchSelect }: Props) {
                                 >
                                     <div className="flex items-center gap-4">
                                         <span className="font-mono font-bold text-xs text-primary bg-primary/5 px-2 py-0.5 rounded-md">{batch.batch_number}</span>
-                                        <span className="text-xs text-slate-400">Vence: {new Date(batch.expiration_date).toLocaleDateString('es-PE')}</span>
+                                        <span className="text-xs text-slate-400">Vence: {batch.expiration_date ? new Date(batch.expiration_date).toLocaleDateString('es-PE') : 'sin fecha'}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Disp: {batch.current_quantity} u.</span>
