@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react'
-import { Minus, Plus, Search, ShoppingCart, Trash2, X } from 'lucide-react'
+import { Copy, MessageSquareText, Minus, Plus, RotateCcw, Search, ShoppingCart, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -8,7 +8,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useCan } from '@/hooks/use-can'
 import type { PageProps } from '@/types'
-import { money, STATUS, when } from './shared'
+import { MessageOrder } from './components/MessageOrder'
+import { money, orderSummaryText, STATUS, when } from './shared'
 import type { OrderRow } from './shared'
 
 interface CatalogProduct {
@@ -74,8 +75,7 @@ export default function OrdersIndex({ products, laboratories, categories, client
     const can = useCan()
     const canCreate = can('orders.create')
     const [tab, setTab] = useState<'new' | 'mine'>(canCreate ? 'new' : 'mine')
-    // Llega con ?q= desde la búsqueda rápida
-    const [search, setSearch] = useState(() => (typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('q') ?? ''))
+    const [search, setSearch] = useState('')
     const [lab, setLab] = useState('')
     const [category, setCategory] = useState('')
     const [onlyStock, setOnlyStock] = useState(true)
@@ -87,6 +87,8 @@ export default function OrdersIndex({ products, laboratories, categories, client
         }
     })
     const [reviewOpen, setReviewOpen] = useState(false)
+    const [messageOpen, setMessageOpen] = useState(false)
+    const [presetClient, setPresetClient] = useState<number | null>(null)
 
     // El carrito se guarda en el equipo para no perderlo si se cierra la página
     useEffect(() => {
@@ -135,6 +137,23 @@ export default function OrdersIndex({ products, laboratories, categories, client
         })
     }
 
+    function repeat(order: OrderRow) {
+        setCart((c) => {
+            const next = { ...c }
+            order.items.forEach((i) => {
+                const product = byId.get(i.product_id)
+
+                if (product && product.available > 0) {
+                    next[i.product_id] = Math.min(product.available, (next[i.product_id] ?? 0) + i.quantity)
+                }
+            })
+
+            return next
+        })
+        setTab('new')
+        window.scrollTo({ top: 0 })
+    }
+
     const pendingCount = orders.filter((o) => o.status === 'pending' || o.status === 'taken').length
 
     return (
@@ -162,6 +181,20 @@ export default function OrdersIndex({ products, laboratories, categories, client
 
                 {tab === 'new' ? (
                     <>
+                        {/* Pedido por mensaje */}
+                        <button
+                            type="button"
+                            onClick={() => setMessageOpen(true)}
+                            className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-[#25a244]/40 bg-[#f3fbf0] px-4 py-3 text-left transition-colors hover:border-[#25a244] dark:bg-[#25a244]/10"
+                        >
+                            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#25a244] text-white"><MessageSquareText className="size-6" /></span>
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-base font-semibold text-slate-900 dark:text-white">¿Te llegó el pedido por WhatsApp?</span>
+                                <span className="block text-sm text-slate-600 dark:text-slate-300">Pega el mensaje y lo convertimos en pedido: productos, cantidades y cliente.</span>
+                            </span>
+                            <span className="hidden rounded-lg bg-[#25a244] px-4 py-2 text-sm font-semibold text-white sm:block">Pegar mensaje</span>
+                        </button>
+
                         {/* Filtros */}
                         <div className="space-y-2">
                             <div className="relative">
@@ -231,7 +264,7 @@ export default function OrdersIndex({ products, laboratories, categories, client
                         </div>
                     </>
                 ) : (
-                    <MyOrders orders={orders} canCancel={can('orders.cancel')} />
+                    <MyOrders orders={orders} canCancel={can('orders.cancel')} onRepeat={canCreate ? repeat : undefined} />
                 )}
             </div>
 
@@ -253,7 +286,27 @@ export default function OrdersIndex({ products, laboratories, categories, client
                 </div>
             )}
 
+            <MessageOrder
+                open={messageOpen}
+                onOpenChange={setMessageOpen}
+                catalog={products}
+                clients={clients}
+                onApply={(picked, client) => {
+                    setCart((c) => {
+                        const next = { ...c }
+                        picked.forEach(({ product, quantity }) => {
+                            next[product.id] = Math.min(product.available, (next[product.id] ?? 0) + quantity)
+                        })
+
+                        return next
+                    })
+                    setPresetClient(client?.id ?? null)
+                    setReviewOpen(true)
+                }}
+            />
+
             <ReviewDialog
+                presetClient={presetClient}
                 open={reviewOpen}
                 onOpenChange={setReviewOpen}
                 lines={lines}
@@ -270,7 +323,8 @@ export default function OrdersIndex({ products, laboratories, categories, client
 }
 
 /** Revisión final: cliente, productos agrupados por laboratorio y nota */
-function ReviewDialog({ open, onOpenChange, lines, clients, setQty, onSent }: {
+function ReviewDialog({ presetClient, open, onOpenChange, lines, clients, setQty, onSent }: {
+    presetClient: number | null
     open: boolean
     onOpenChange: (v: boolean) => void
     lines: { product: CatalogProduct; qty: number }[]
@@ -283,6 +337,13 @@ function ReviewDialog({ open, onOpenChange, lines, clients, setQty, onSent }: {
     const [notes, setNotes] = useState('')
     const [errors, setErrors] = useState<Record<string, string>>({})
     const [sending, setSending] = useState(false)
+
+    // El cliente que se detectó en el mensaje de WhatsApp
+    useEffect(() => {
+        if (open && presetClient) {
+            setClientId(presetClient)
+        }
+    }, [open, presetClient])
 
     const client = clients.find((c) => c.id === clientId)
     const matches = useMemo(() => {
@@ -389,7 +450,19 @@ function ReviewDialog({ open, onOpenChange, lines, clients, setQty, onSent }: {
     )
 }
 
-function MyOrders({ orders, canCancel }: { orders: OrderRow[]; canCancel: boolean }) {
+function MyOrders({ orders, canCancel, onRepeat }: { orders: OrderRow[]; canCancel: boolean; onRepeat?: (order: OrderRow) => void }) {
+    const [copied, setCopied] = useState<number | null>(null)
+
+    async function copy(order: OrderRow) {
+        try {
+            await navigator.clipboard.writeText(orderSummaryText(order))
+            setCopied(order.id)
+            setTimeout(() => setCopied(null), 2000)
+        } catch {
+            window.prompt('Copia el resumen:', orderSummaryText(order))
+        }
+    }
+
     if (orders.length === 0) {
         return <p className="rounded-xl border border-dashed p-10 text-center text-sm text-slate-500">Todavía no tienes pedidos.</p>
     }
@@ -437,8 +510,18 @@ function MyOrders({ orders, canCancel }: { orders: OrderRow[]; canCancel: boolea
                     {o.notes && <p className="mt-2 text-xs text-slate-500">Tu nota: {o.notes}</p>}
                     {o.warehouse_notes && <p className="mt-1 text-sm text-slate-700">Almacén: {o.warehouse_notes}</p>}
 
-                    <div className="mt-3 flex items-center justify-between">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm text-slate-500">{money(o.total)}</span>
+                        <span className="ml-auto flex gap-1.5">
+                            <Button type="button" variant="ghost" className="h-10 gap-1.5 px-3 text-slate-600" onClick={() => copy(o)} title="Copiar resumen para WhatsApp">
+                                <Copy className="size-4" /> {copied === o.id ? '¡Copiado!' : 'Copiar'}
+                            </Button>
+                            {onRepeat && (
+                                <Button type="button" variant="ghost" className="h-10 gap-1.5 px-3 text-[#004f7d] dark:text-sky-300" onClick={() => onRepeat(o)} title="Cargar estos productos en un pedido nuevo">
+                                    <RotateCcw className="size-4" /> Repetir
+                                </Button>
+                            )}
+                        </span>
                         {canCancel && o.status === 'pending' && (
                             <Button
                                 type="button"

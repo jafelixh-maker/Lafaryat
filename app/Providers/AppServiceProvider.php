@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Support\StrictSQLiteGrammar;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Connection;
+use Illuminate\Database\SQLiteConnection;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -16,7 +19,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Local y pruebas: SQLite falla con columnas inexistentes, como MySQL en producción
+        Connection::resolverFor('sqlite', function ($pdo, $database, $prefix, $config) {
+            $connection = new SQLiteConnection($pdo, $database, $prefix, $config);
+            $connection->setQueryGrammar(new StrictSQLiteGrammar($connection));
+
+            return $connection;
+        });
     }
 
     /**

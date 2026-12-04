@@ -57,12 +57,23 @@ class EntryController extends Controller
 
     public function store(StoreEntryRequest $request): RedirectResponse
     {
-        $entry = $this->service->create($request->validated());
+        $confirm = $request->boolean('auto_confirm') && $request->user()->can('entries.confirm');
 
-        // Redirige al show del ingreso recién creado
+        $entry = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $confirm) {
+            $entry = $this->service->create($request->validated());
+
+            if ($confirm) {
+                $this->service->confirm($entry);
+            }
+
+            return $entry;
+        });
+
         return redirect()
             ->route('entries.show', $entry->id)
-            ->with('success', "Ingreso {$entry->entry_number} creado correctamente.");
+            ->with('success', $confirm
+                ? "Ingreso {$entry->entry_number} registrado. Stock actualizado."
+                : "Ingreso {$entry->entry_number} guardado como borrador. Confírmalo para sumar el stock.");
     }
 
     public function confirm(Entry $entry): RedirectResponse

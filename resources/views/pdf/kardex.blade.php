@@ -121,6 +121,7 @@
     @endif
 
     <div class="content">
+        @foreach ($movements->chunk(120) as $chunk)
         <table>
             <thead>
                 <tr>
@@ -136,7 +137,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($movements as $m)
+                @foreach ($chunk as $m)
                     @php
                         $typeLabels = [
                             'entry' => 'Ingreso',
@@ -163,10 +164,14 @@
                 @endforeach
             </tbody>
         </table>
+        @endforeach
     </div>
 
     <div class="footer">
         Total: {{ $movements->count() }} movimientos
+        @if (!empty($truncated))
+            · Se muestran los {{ $movements->count() }} más recientes de {{ $truncated }}. Filtra por fechas o producto para ver el resto.
+        @endif
     </div>
 </body>
 

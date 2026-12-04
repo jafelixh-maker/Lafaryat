@@ -20,10 +20,6 @@ class Product extends Model
         'slug',
         'sku',
         'barcode',
-        'active_ingredient',
-        'presentation',
-        'concentration',
-        'unit_measure',
         'purchase_price',
         'sale_price',
         'min_stock',
@@ -50,6 +46,14 @@ class Product extends Model
         static::creating(function (Product $product) {
             if (empty($product->slug)) {
                 $product->slug = Str::slug($product->name);
+            }
+        });
+
+        // Todo producto queda con código de barras (si no trae uno de fábrica)
+        static::created(function (Product $product) {
+            if (blank($product->barcode)) {
+                $product->barcode = \App\Support\Barcode::forProduct($product);
+                $product->saveQuietly();
             }
         });
     }
@@ -121,8 +125,7 @@ class Product extends Model
         return $query->where(function ($q) use ($term) {
             $q->where('name', 'like', "%{$term}%")
                 ->orWhere('sku', 'like', "%{$term}%")
-                ->orWhere('barcode', 'like', "%{$term}%")
-                ->orWhere('active_ingredient', 'like', "%{$term}%");
+                ->orWhere('barcode', 'like', "%{$term}%");
         });
     }
 

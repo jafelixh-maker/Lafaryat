@@ -31,7 +31,7 @@ class OrderController extends Controller
         $products = Product::query()
             ->active()
             ->with(['laboratory:id,name', 'category:id,name'])
-            ->select('id', 'name', 'sku', 'presentation', 'concentration', 'laboratory_id', 'category_id', 'sale_price', 'current_stock')
+            ->select('id', 'name', 'sku', 'barcode', 'laboratory_id', 'category_id', 'sale_price', 'current_stock')
             ->orderBy('name')
             ->get();
 
@@ -42,7 +42,7 @@ class OrderController extends Controller
                 'id' => $p->id,
                 'name' => $p->name,
                 'code' => $p->sku,
-                'detail' => trim(implode(' ', array_filter([$p->presentation, $p->concentration]))),
+                'detail' => (string) $p->barcode,
                 'laboratory_id' => $p->laboratory_id,
                 'laboratory' => $p->laboratory?->name,
                 'category_id' => $p->category_id,
@@ -97,7 +97,7 @@ class OrderController extends Controller
     {
         return Order::query()
             ->when(! $request->user()->isSuperAdmin(), fn ($q) => $q->where('user_id', $request->user()->id))
-            ->with(['client:id,name,province', 'items.product:id,name,laboratory_id', 'items.product.laboratory:id,name', 'taker:id,name'])
+            ->with(['client:id,name,province', 'items.product:id,name,sku,laboratory_id', 'items.product.laboratory:id,name', 'taker:id,name'])
             ->latest('id')
             ->limit(50)
             ->get()

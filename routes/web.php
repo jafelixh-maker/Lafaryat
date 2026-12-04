@@ -19,9 +19,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Dashboard — cualquier autenticado
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Búsqueda rápida (Ctrl + K); el permiso se valida en el controlador
-    Route::get('quick-search', \App\Http\Controllers\QuickSearchController::class)->name('quick-search');
-
     // ── Catálogos (admin y super_admin) ───────────────────────────
     Route::middleware('permission:categories.view')->group(function () {
         Route::resource('categories', CategoryController::class)
@@ -43,6 +40,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('products/search', [ProductController::class, 'search'])
             ->name('products.search');
 
+        Route::get('products/labels', [ProductController::class, 'labels'])
+            ->name('products.labels');
+
         Route::resource('products', ProductController::class)
             ->only(['index', 'store', 'update', 'destroy']);
     });
@@ -62,12 +62,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('orders/{order}/release', [\App\Http\Controllers\OrderProcessingController::class, 'release'])->name('orders.release');
         Route::patch('orders/{order}/confirm', [\App\Http\Controllers\OrderProcessingController::class, 'confirm'])->name('orders.confirm');
         Route::patch('orders/{order}/reject', [\App\Http\Controllers\OrderProcessingController::class, 'reject'])->name('orders.reject');
-    });
-
-    // ── Toma de inventario desde Excel ──────────────────────────
-    Route::middleware('permission:inventory.import')->group(function () {
-        Route::get('inventory/import', [\App\Http\Controllers\InventoryImportController::class, 'index'])->name('inventory.import');
-        Route::post('inventory/import', [\App\Http\Controllers\InventoryImportController::class, 'store'])->name('inventory.import.store');
     });
 
     // ── Lotes (todos los roles) ───────────────────────────────────
@@ -91,6 +85,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     ->select('id', 'name')
                     ->orderBy('name')
                     ->get(),
+                'canConfirm' => request()->user()->can('entries.confirm'),
             ]);
         })->name('entries.create');
 
@@ -118,6 +113,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                     ->select('id', 'name', 'document', 'province')
                     ->orderBy('name')
                     ->get(),
+                'pendingOrders' => request()->user()->can('order_processing.view')
+                    ? \App\Models\Order::open()->count()
+                    : 0,
+                'canConfirm' => request()->user()->can('departures.confirm'),
             ]);
         })->name('departures.create');
 

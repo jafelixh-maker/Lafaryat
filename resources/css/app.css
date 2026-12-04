@@ -231,3 +231,27 @@
 .dark :is(.bg-amber-50, .bg-amber-50\/60) { background-color: rgb(245 158 11 / 0.12); }
 .dark :is(.bg-rose-50, .bg-rose-50\/60) { background-color: rgb(244 63 94 / 0.12); }
 .dark input[type='date'] { color-scheme: dark; }
+
+/* Menú lateral: se desplaza con la rueda sin mostrar la barra gris */
+.lafaryat-sidebar-scroll {
+    scrollbar-width: none;
+}
+.lafaryat-sidebar-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+/* Etiquetas: al imprimir solo sale la grilla de etiquetas */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .lafaryat-print-area,
+    .lafaryat-print-area * {
+        visibility: visible;
+    }
+    .lafaryat-print-area {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 100%;
+    }
+}

@@ -44,7 +44,7 @@ export function BatchFormModal({ open, onOpenChange, batch, products }: Props) {
                 product_id: batch.product_id.toString(),
                 batch_number: batch.batch_number,
                 manufacturing_date: batch.manufacturing_date ?? '',
-                expiration_date: batch.expiration_date,
+                expiration_date: batch.expiration_date ?? '',
                 initial_quantity: batch.initial_quantity.toString(),
                 status: batch.status,
             })

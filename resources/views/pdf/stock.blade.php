@@ -161,6 +161,7 @@
             </div>
         </div>
 
+        @foreach (collect($products)->chunk(120) as $chunk)
         <table>
             <thead>
                 <tr>
@@ -174,7 +175,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($products as $product)
+                @foreach ($chunk as $product)
                     @php
                         $isOut = $product['current_stock'] <= 0;
                         $isLow =
@@ -197,6 +198,7 @@
                 @endforeach
             </tbody>
         </table>
+        @endforeach
     </div>
 
     <div class="footer">

@@ -59,11 +59,24 @@ class DepartureController extends Controller
      */
     public function store(StoreDepartureRequest $request): RedirectResponse
     {
-        $departure = $this->service->create($request->departureData());
+        $confirm = $request->boolean('auto_confirm') && $request->user()->can('departures.confirm');
+
+        // Si la confirmación falla (p. ej. falta stock) no queda una salida a medias
+        $departure = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $confirm) {
+            $departure = $this->service->create($request->departureData());
+
+            if ($confirm) {
+                $this->service->confirm($departure);
+            }
+
+            return $departure;
+        });
 
         return redirect()
             ->route('departures.show', $departure->id)
-            ->with('success', "Salida {$departure->departure_number} creada correctamente.");
+            ->with('success', $confirm
+                ? "Salida {$departure->departure_number} registrada. Stock descontado."
+                : "Salida {$departure->departure_number} guardada como borrador. Confírmala para descontar el stock.");
     }
 
 

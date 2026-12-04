@@ -83,8 +83,6 @@ class RolesAndPermissionsSeeder extends Seeder
             'order_processing.view',
             'order_processing.confirm',
 
-            // Toma de inventario desde Excel
-            'inventory.import',
         ];
 
         foreach ($permissions as $permission) {

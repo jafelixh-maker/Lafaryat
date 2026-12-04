@@ -4,7 +4,6 @@ import {
     ArrowUpFromLine,
     Boxes,
     ClipboardList,
-    FileSpreadsheet,
     Building2,
     FileBarChart,
     History,
@@ -44,7 +43,6 @@ const OPERATIONS: Item[] = [
     { title: 'Atender pedidos', href: '/departures/orders', icon: PackageCheck, permission: 'order_processing.view' },
     { title: 'Ingresos', href: '/entries', icon: ArrowDownToLine, permission: 'entries.view' },
     { title: 'Movimientos', href: '/stock-movements', icon: History, permission: 'stock_movements.view' },
-    { title: 'Importar inventario', href: '/inventory/import', icon: FileSpreadsheet, permission: 'inventory.import' },
 ];
 
 const INVENTORY: Item[] = [
@@ -59,9 +57,6 @@ const ADMINISTRATION: Item[] = [
     { title: 'Reportes', href: '/reports', icon: FileBarChart, permission: 'reports.view' },
     { title: 'Usuarios', href: '/users', icon: Users, permission: 'users.view' },
 ];
-
-/** Todas las opciones del menú (las usa también la búsqueda rápida) */
-export const NAV_ITEMS: Item[] = [...OPERATIONS, ...INVENTORY, ...ADMINISTRATION];
 
 export function AppSidebar() {
     const { auth } = usePage().props as { auth: { user: User | null } };
@@ -89,7 +84,7 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="lafaryat-sidebar-scroll">
                 <NavMain items={visible(OPERATIONS)} label="Operaciones" />
                 <NavMain items={visible(INVENTORY)} label="Inventario" />
                 <NavMain items={administration} label="Administración" />

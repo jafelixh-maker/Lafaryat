@@ -10,7 +10,7 @@ use App\Models\StockMovement;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
+use App\Services\InventoryImportService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Tests\TestCase;
@@ -41,7 +41,7 @@ class InventoryImportTest extends TestCase
         $this->existing->recalculateStock();
     }
 
-    private function excel(): UploadedFile
+    private function excel(): string
     {
         $book = new Spreadsheet;
         $book->getActiveSheet()->fromArray([
@@ -56,22 +56,22 @@ class InventoryImportTest extends TestCase
         $path = tempnam(sys_get_temp_dir(), 'inv').'.xlsx';
         (new Xlsx($book))->save($path);
 
-        return new UploadedFile($path, 'stock x laboratorio.xlsx', null, null, true);
+        return $path;
     }
 
-    private function chief(): User
+    /** @return array<string, mixed> */
+    private function import(bool $dryRun = false): array
     {
-        $user = User::factory()->create();
-        $user->assignRole('warehouse_chief');
-
-        return $user;
+        return app(InventoryImportService::class)->run($this->excel(), User::factory()->create(), $dryRun);
     }
 
     public function test_preview_does_not_save_anything(): void
     {
-        $this->actingAs($this->chief())
-            ->post(route('inventory.import.store'), ['file' => $this->excel()])
-            ->assertOk();
+        $report = $this->import(dryRun: true);
+
+        // Lote B2 del producto existente y X9 del producto nuevo; Z1 tiene saldo negativo
+        $this->assertSame(2, $report['lots_created']);
+        $this->assertSame(1, count($report['skipped']));
 
         $this->assertSame(45, $this->existing->fresh()->current_stock);
         $this->assertDatabaseMissing('products', ['sku' => '00450']);
@@ -79,9 +79,7 @@ class InventoryImportTest extends TestCase
 
     public function test_apply_sets_stock_to_the_excel_and_keeps_history(): void
     {
-        $this->actingAs($this->chief())
-            ->post(route('inventory.import.store'), ['file' => $this->excel(), 'apply' => 1])
-            ->assertOk();
+        $this->import();
 
         // Producto existente: A1 ajustado a 30, B2 nuevo (sin fecha), VIEJO a 0
         $this->assertSame(42, $this->existing->fresh()->current_stock);
@@ -104,31 +102,12 @@ class InventoryImportTest extends TestCase
 
     public function test_running_twice_changes_nothing(): void
     {
-        $this->actingAs($this->chief())->post(route('inventory.import.store'), ['file' => $this->excel(), 'apply' => 1]);
+        $this->import();
         $movements = StockMovement::count();
 
-        $this->actingAs($this->chief())->post(route('inventory.import.store'), ['file' => $this->excel(), 'apply' => 1]);
+        $this->import();
 
         $this->assertSame($movements, StockMovement::count());
         $this->assertSame(42, $this->existing->fresh()->current_stock);
-    }
-
-    public function test_other_profiles_cannot_import(): void
-    {
-        $user = User::factory()->create();
-        $user->assignRole('employee');
-
-        $this->actingAs($user)->get(route('inventory.import'))->assertForbidden();
-    }
-
-    public function test_quick_search_shows_available_stock(): void
-    {
-        $rep = User::factory()->create();
-        $rep->assignRole('sales_rep');
-
-        $this->actingAs($rep)->getJson(route('quick-search', ['q' => 'parace']))
-            ->assertOk()
-            ->assertJsonPath('0.code', '00001')
-            ->assertJsonPath('0.available', 45);
     }
 }

@@ -1,5 +1,5 @@
-import { Head } from '@inertiajs/react'
-import { Plus, Package } from 'lucide-react'
+import { Head, Link } from '@inertiajs/react'
+import { Barcode, Plus, Package } from 'lucide-react'
 import { useState } from 'react'
 import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
@@ -48,10 +48,18 @@ export default function ProductsIndex({ products, filters, categories, laborator
                             </p>
                         </div>
                     </div>
-                    <Button onClick={() => setModalOpen(true)}>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Nuevo producto
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={`/products/labels${window.location.search}`}>
+                                <Barcode className="h-4 w-4 mr-2" />
+                                Etiquetas
+                            </Link>
+                        </Button>
+                        <Button onClick={() => setModalOpen(true)}>
+                            <Plus className="h-4 w-4 mr-2" />
+                            Nuevo producto
+                        </Button>
+                    </div>
                 </div>
 
                 <ProductsFilters

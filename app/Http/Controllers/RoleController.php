@@ -32,7 +32,6 @@ class RoleController extends Controller
         'users' => 'Usuarios',
         'orders' => 'Pedidos (representante)',
         'order_processing' => 'Atender pedidos (almacén)',
-        'inventory' => 'Importar inventario',
     ];
 
     /** Perfil que nunca se puede eliminar */

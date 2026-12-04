@@ -73,10 +73,6 @@ export interface Product {
     slug: string;
     sku: string | null;
     barcode: string | null;
-    active_ingredient: string | null;
-    presentation: string | null;
-    concentration: string | null;
-    unit_measure: string;
     purchase_price: string;
     sale_price: string;
     min_stock: number;
@@ -100,7 +96,7 @@ export interface Batch {
     product_id: number;
     batch_number: string;
     manufacturing_date: string | null;
-    expiration_date: string;
+    expiration_date: string | null;
     initial_quantity: number;
     current_quantity: number;
     status: BatchStatus;

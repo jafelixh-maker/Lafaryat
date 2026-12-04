@@ -129,7 +129,7 @@ export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements
                                 {/* Contenedor con Scroll dedicado */}
                                 <div className="flex-1 overflow-y-auto space-y-1 pr-1 custom-scrollbar">
                                     {expiringBatches.map((batch) => {
-                                        const days = getDaysUntil(batch.expiration_date)
+                                        const days = getDaysUntil(batch.expiration_date ?? '9999-12-31')
                                         const urgent = days <= 7
 
                                         return (

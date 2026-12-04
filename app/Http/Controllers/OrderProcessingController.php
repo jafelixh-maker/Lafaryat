@@ -11,7 +11,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Almacén atiende los pedidos de los representantes (pestaña "Pedidos" en Productos).
+ * Almacén atiende los pedidos de los representantes (pestaña "Atender pedidos" en Salidas).
  */
 class OrderProcessingController extends Controller
 {
@@ -27,11 +27,14 @@ class OrderProcessingController extends Controller
             'client:id,name,province',
             'user:id,name',
             'taker:id,name',
-            'items.product:id,name,laboratory_id,current_stock',
+            'items.product:id,name,sku,barcode,laboratory_id,current_stock',
             'items.product.laboratory:id,name',
         ];
 
-        $open = Order::open()->with($relations)->oldest('id')->get();
+        $open = Order::open()
+            ->with([...$relations, 'items.product.activeBatches:id,product_id,batch_number,expiration_date,current_quantity'])
+            ->oldest('id')
+            ->get();
 
         $done = Order::whereNotIn('status', Order::OPEN)
             ->with($relations)

@@ -19,6 +19,7 @@ class StoreEntryRequest extends FormRequest
             'entry_date'     => ['required', 'date'],
             'notes'          => ['nullable', 'string', 'max:500'],
 
+            'auto_confirm'                     => ['nullable', 'boolean'],
             'details'                          => ['required', 'array', 'min:1'],
             'details.*.product_id'             => ['required', 'exists:products,id'],
             'details.*.batch_id'               => ['nullable', 'exists:batches,id'],

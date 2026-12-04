@@ -34,7 +34,8 @@ createInertiaApp({
         return (
             <TooltipProvider delayDuration={0}>
                 {app}
-                <Toaster />
+                {/* Un solo contenedor de avisos para toda la app (antes había dos y cada aviso salía duplicado) */}
+                <Toaster richColors position="top-right" />
             </TooltipProvider>
         );
     },

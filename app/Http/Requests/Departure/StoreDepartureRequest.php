@@ -23,6 +23,7 @@ class StoreDepartureRequest extends FormRequest
             ],
             'departure_date' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'auto_confirm' => ['nullable', 'boolean'],
 
             // Array de detalles del carrito — al menos 1 ítem
             'details' => ['required', 'array', 'min:1'],

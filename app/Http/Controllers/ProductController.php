@@ -41,6 +41,33 @@ class ProductController extends Controller
         ]);
     }
 
+    /** Etiquetas con código de barras para imprimir (mismos filtros que la lista) */
+    public function labels(Request $request): Response
+    {
+        $this->authorize('products.view');
+
+        $query = Product::with('laboratory:id,name')
+            ->where('is_active', true)
+            ->when($request->search, fn ($q) => $q->search($request->search))
+            ->when($request->category_id, fn ($q) => $q->where('category_id', $request->category_id))
+            ->when($request->laboratory_id, fn ($q) => $q->where('laboratory_id', $request->laboratory_id))
+            ->when($request->status === 'low_stock', fn ($q) => $q->lowStock())
+            ->when($request->status === 'out_of_stock', fn ($q) => $q->where('current_stock', '<=', 0));
+
+        return Inertia::render('Products/labels', [
+            'total' => (clone $query)->count(),
+            'products' => $query->orderBy('name')->limit(300)->get(['id', 'name', 'sku', 'barcode', 'laboratory_id'])
+                ->map(fn (Product $p) => [
+                    'id' => $p->id,
+                    'name' => $p->name,
+                    'sku' => $p->sku,
+                    'barcode' => $p->barcode,
+                    'laboratory' => $p->laboratory?->name,
+                ]),
+            'filters' => array_filter($request->only(['search', 'category_id', 'laboratory_id', 'status'])),
+        ]);
+    }
+
     public function store(StoreProductRequest $request): RedirectResponse
     {
         $this->service->create($request->validated());
@@ -77,7 +104,7 @@ class ProductController extends Controller
             ->when($request->get('q'), fn($q, $term) => $q->search($term))
             ->when($request->get('category_id'), fn($q, $catId) => $q->where('category_id', $catId))
             ->limit(15)
-            ->get(['id', 'name', 'sku', 'barcode', 'sale_price', 'purchase_price', 'unit_measure', 'current_stock', 'laboratory_id']);
+            ->get(['id', 'name', 'sku', 'barcode', 'sale_price', 'purchase_price', 'current_stock', 'laboratory_id']);
 
         return response()->json($products);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Batch;
 use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Support\Collection;
@@ -36,6 +37,7 @@ class OrderPresenter
                 'id' => $i->id,
                 'product_id' => $i->product_id,
                 'product' => $i->product?->name,
+                'code' => $i->product?->sku,
                 'laboratory' => $i->product?->laboratory?->name,
                 'quantity' => $i->quantity,
                 'confirmed_quantity' => $i->confirmed_quantity,
@@ -43,6 +45,16 @@ class OrderPresenter
                 // Solo para almacén: stock físico y lo separado por otros pedidos
                 'stock' => $reservedByOthers !== null ? (int) ($i->product?->current_stock ?? 0) : null,
                 'reserved_others' => $reservedByOthers !== null ? (int) ($reservedByOthers[$i->product_id] ?? 0) : null,
+                // Para preparar el pedido: código de barras y lotes en orden FEFO
+                'barcode' => $reservedByOthers !== null ? $i->product?->barcode : null,
+                'lots' => $reservedByOthers !== null && $i->product?->relationLoaded('activeBatches')
+                    ? $i->product->activeBatches->map(fn (Batch $b) => [
+                        'id' => $b->id,
+                        'number' => $b->batch_number,
+                        'expires' => $b->expiration_date?->toDateString(),
+                        'quantity' => (int) $b->current_quantity,
+                    ])->values()->all()
+                    : null,
             ])->values()->all(),
         ];
     }

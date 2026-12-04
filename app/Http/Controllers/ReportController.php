@@ -27,6 +27,8 @@ use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
+    private const KARDEX_PDF_LIMIT = 1000;
+
     // ── Vista principal ────────────────────────────────────────────
     public function index(): \Inertia\Response
     {
@@ -240,6 +242,7 @@ class ReportController extends Controller
 
     public function stockPdf(Request $request): Response
     {
+        @ini_set('memory_limit', '512M'); // dompdf con cientos de filas
         $this->authorize('reports.export');
         $products = $this->getStockData($request);
         $pdf = Pdf::loadView('pdf.stock', [
@@ -260,10 +263,14 @@ class ReportController extends Controller
 
     public function kardexPdf(Request $request): Response
     {
+        @ini_set('memory_limit', '512M'); // dompdf con cientos de filas
         $this->authorize('reports.export');
-        $movements = $this->getKardexData($request);
+        // Un PDF con miles de movimientos no sirve ni entra en memoria: se limita a los más recientes
+        $all = collect($this->getKardexData($request));
+        $movements = $all->take(self::KARDEX_PDF_LIMIT);
         $pdf = Pdf::loadView('pdf.kardex', [
-            'movements' => collect($movements),
+            'movements' => $movements,
+            'truncated' => $all->count() > self::KARDEX_PDF_LIMIT ? $all->count() : null,
             'filters'   => [
                 'product'   => $request->product_id ? Product::find($request->product_id)?->name : null,
                 'date_from' => $request->date_from,

@@ -63,10 +63,10 @@ export function ProductsTable({ products, onEdit }: Props) {
                                     </TooltipProvider>
                                 )}
                             </div>
-                            {p.sku && <p className="text-xs text-slate-500">Cód. {p.sku}</p>}
-                            {p.active_ingredient && (
-                                <p className="text-xs text-slate-500">{p.active_ingredient}</p>
-                            )}
+                            <p className="text-xs text-slate-500">
+                                {p.sku && <>Cód. {p.sku}</>}
+                                {p.barcode && <span className="ml-2 font-mono tracking-wide text-slate-400">▮ {p.barcode}</span>}
+                            </p>
                         </div>
                     </div>
                 )

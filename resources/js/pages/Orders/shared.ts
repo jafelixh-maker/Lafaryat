@@ -6,12 +6,16 @@ export interface OrderItemRow {
     id: number
     product_id: number
     product: string | null
+    code: string | null
     laboratory: string | null
     quantity: number
     confirmed_quantity: number | null
     unit_price: number
     stock: number | null
     reserved_others: number | null
+    /** Solo en almacén: para verificar con el lector y sacar los lotes en orden FEFO */
+    barcode?: string | null
+    lots?: { id: number; number: string; expires: string | null; quantity: number }[] | null
 }
 
 export interface OrderRow {
@@ -41,7 +45,30 @@ export const STATUS: Record<OrderStatus, { label: string; className: string }> =
     cancelled: { label: 'Anulado', className: 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-300' },
 }
 
-export const money = (n: number) => `S/ ${n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+/** Resumen listo para pegar en WhatsApp: qué se pidió y qué se despachó */
+export function orderSummaryText(order: OrderRow): string {
+    const done = order.items.some((i) => i.confirmed_quantity !== null)
+    const lines = order.items.map((i) => {
+        if (!done) {
+            return `• ${i.quantity} × ${i.product}`
+        }
+
+        const given = i.confirmed_quantity ?? 0
+        const mark = given === i.quantity ? '✅' : given === 0 ? '❌' : '⚠️'
+
+        return `${mark} ${given}/${i.quantity} × ${i.product}${given === 0 ? ' (sin stock)' : ''}`
+    })
+
+    return [
+        `*${order.number}* · ${order.client ?? ''}`,
+        `Estado: ${STATUS[order.status].label}`,
+        '',
+        ...lines,
+        order.warehouse_notes ? `\nAlmacén: ${order.warehouse_notes}` : '',
+    ].filter((l, idx, all) => l !== '' || all[idx - 1] !== '').join('\n').trim()
+}
+
+export const money =(n: number) => `S/ ${n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 /** "hoy 10:35", "ayer 18:02" o "03/12 09:10" en hora local */
 export function when(iso: string | null): string {
