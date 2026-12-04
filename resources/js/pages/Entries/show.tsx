@@ -168,7 +168,7 @@ export default function EntryShow({ entry }: Props) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-xs font-bold text-slate-800 truncate">{entry.laboratory?.name}</p>
+                            <p className="text-xs font-bold text-slate-800 break-words">{entry.laboratory?.name}</p>
                         </CardContent>
                     </Card>
 
@@ -179,7 +179,7 @@ export default function EntryShow({ entry }: Props) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-xs font-mono font-bold text-slate-800 truncate">
+                            <p className="text-xs font-mono font-bold text-slate-800 break-words">
                                 {entry.invoice_number ?? <span className="text-slate-300 italic font-sans font-medium">Sin asignar</span>}
                             </p>
                         </CardContent>
@@ -192,7 +192,7 @@ export default function EntryShow({ entry }: Props) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-xs font-bold text-slate-800 truncate">{entry.user?.name ?? 'Sistema'}</p>
+                            <p className="text-xs font-bold text-slate-800 break-words">{entry.user?.name ?? 'Sistema'}</p>
                         </CardContent>
                     </Card>
 

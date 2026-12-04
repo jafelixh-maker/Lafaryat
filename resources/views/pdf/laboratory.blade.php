@@ -87,7 +87,7 @@
                 <tr>
                     <th>Laboratorio</th>
                     <th>RUC</th>
-                    <th>Contacto</th>
+                    <th>Teléfono</th>
                     <th>Productos</th>
                     <th>Ingresos en período</th>
                 </tr>
@@ -105,7 +105,7 @@
                     <tr>
                         <td><strong>{{ $lab->name }}</strong></td>
                         <td>{{ $lab->ruc ?? '—' }}</td>
-                        <td>{{ $lab->contact_name ?? '—' }}</td>
+                        <td>{{ $lab->phone ?? '—' }}</td>
                         <td>{{ $lab->products_count ?? 0 }}</td>
                         <td>{{ $entries->count() }}</td>
                     </tr>

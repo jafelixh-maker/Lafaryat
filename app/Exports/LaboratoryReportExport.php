@@ -32,7 +32,7 @@ class LaboratoryReportExport implements FromCollection, WithHeadings, WithMappin
 
     public function headings(): array
     {
-        return ['Laboratorio', 'RUC', 'Contacto', 'Productos', 'Ingresos en período'];
+        return ['Laboratorio', 'RUC', 'Teléfono', 'Productos', 'Ingresos en período'];
     }
 
     public function map($lab): array
@@ -45,7 +45,7 @@ class LaboratoryReportExport implements FromCollection, WithHeadings, WithMappin
         return [
             $lab->name,
             $lab->ruc ?? '—',
-            $lab->contact_name ?? '—',
+            $lab->phone ?? '—',
             $lab->products_count,
             $entries->count(),
         ];

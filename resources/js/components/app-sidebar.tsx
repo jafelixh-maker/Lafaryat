@@ -68,7 +68,7 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon" variant="sidebar" className="border-r-0 [&>[data-sidebar=sidebar]]:bg-gradient-to-b [&>[data-sidebar=sidebar]]:from-[#004f7d] [&>[data-sidebar=sidebar]]:to-[#00304d] dark:[&>[data-sidebar=sidebar]]:from-[#0b1d2b] dark:[&>[data-sidebar=sidebar]]:to-[#07131c]">
-            <SidebarHeader className="border-b border-white/10 px-3 py-3">
+            <SidebarHeader className="border-b border-white/10 px-2 py-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild className="h-12 hover:bg-white/10 hover:text-white">

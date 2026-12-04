@@ -1,6 +1,7 @@
 "use client"
 
 import { Head, router } from '@inertiajs/react'
+import { todayLocal } from '@/lib/date'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -31,7 +32,7 @@ export default function EntryCreate({ laboratories, categories }: Props) {
         laboratory_id: '',
         document_type: '',
         invoice_number: '',
-        entry_date: new Date().toISOString().split('T')[0],
+        entry_date: todayLocal(),
         notes: '',
     })
 

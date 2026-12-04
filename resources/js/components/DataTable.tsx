@@ -51,7 +51,7 @@ export function DataTable<TData, TValue>({
                         table.getRowModel().rows.map((row) => (
                             <TableRow key={row.id} className="transition-colors odd:bg-white even:bg-[#f7fafc] hover:bg-[#7cc242]/10 dark:odd:bg-transparent dark:even:bg-white/[0.03] dark:border-[#24384a]">
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell key={cell.id} className="px-4 py-2.5 text-sm">
+                                    <TableCell key={cell.id} className="px-4 py-2.5 text-sm whitespace-normal">
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}

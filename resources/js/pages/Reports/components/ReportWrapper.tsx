@@ -34,17 +34,14 @@ export function ReportWrapper({
     return (
         <div className="space-y-3">
             {/* Filtros y acciones */}
-            <div className="rounded-lg border border-[#004f7d]/10 bg-white p-4 shadow-[0_1px_2px_rgb(0_63_99/0.06)]">
-                <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h2 className="text-base font-semibold text-[#003a5c]">{title}</h2>
-                        <p className="text-xs text-slate-500">{description}</p>
-                    </div>
+            <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[#004f7d]/10 bg-white px-3 py-2.5 shadow-[0_1px_2px_rgb(0_63_99/0.06)]">
+                <h2 className="mr-2 self-center text-sm font-semibold text-[#003a5c]" title={description}>{title}</h2>
+                <div className="min-w-0 flex-1">{filters}</div>
                     <div className="flex flex-wrap items-center gap-2">
                         <Button
                             onClick={() => onPreview()}
                             disabled={loading}
-                            className="h-9 gap-1.5 bg-[#004f7d] px-3.5 text-xs font-semibold text-white hover:bg-[#003f64]"
+                            className="h-8 gap-1.5 bg-[#004f7d] px-3.5 text-xs font-semibold text-white hover:bg-[#003f64]"
                         >
                             {loading ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
                             {loading ? 'Consultando...' : 'Actualizar'}
@@ -52,7 +49,7 @@ export function ReportWrapper({
                         <Button
                             variant="outline"
                             disabled={!hasData}
-                            className="h-9 gap-1.5 px-3 text-xs font-semibold"
+                            className="h-8 gap-1.5 px-3 text-xs font-semibold"
                             onClick={() => (window.location.href = pdfUrl)}
                         >
                             <FileText className="size-3.5 text-rose-600" /> PDF
@@ -60,15 +57,12 @@ export function ReportWrapper({
                         <Button
                             variant="outline"
                             disabled={!hasData}
-                            className="h-9 gap-1.5 px-3 text-xs font-semibold"
+                            className="h-8 gap-1.5 px-3 text-xs font-semibold"
                             onClick={() => (window.location.href = excelUrl)}
                         >
                             <FileSpreadsheet className="size-3.5 text-emerald-600" /> Excel
                         </Button>
                     </div>
-                </div>
-
-                {filters}
             </div>
 
             {/* Resultados */}

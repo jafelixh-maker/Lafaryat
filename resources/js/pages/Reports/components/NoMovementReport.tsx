@@ -42,12 +42,12 @@ export function NoMovementReport() {
     const totalValue = data.reduce((sum, r) => sum + r.stock_value, 0)
 
     const filterEl = (
-        <div className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">Métrica de Inactividad</Label>
+        <div className="space-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div className="space-y-1">
+                    <Label className="text-[11px] font-medium text-slate-500">Métrica de Inactividad</Label>
                     <Select value={days} onValueChange={setDays}>
-                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
+                        <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
                             <SelectValue placeholder="Seleccione umbral" />
                         </SelectTrigger>
                         <SelectContent>
@@ -58,10 +58,10 @@ export function NoMovementReport() {
             </div>
 
             {data.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-1 animate-in fade-in duration-300">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 animate-in fade-in duration-300">
                     <div className="rounded-xl border border-rose-200/60 border-l-4 border-l-rose-500 bg-rose-50/40 p-4 shadow-xs">
                         <p className="text-[10px] uppercase tracking-wider font-semibold text-rose-900/80">Valor del stock sin movimiento (precio de venta)</p>
-                        <p className="text-2xl font-bold mt-1 text-rose-950 tracking-tight">S/ {totalValue.toFixed(2)}</p>
+                        <p className="text-base font-bold text-rose-950 tracking-tight">S/ {totalValue.toFixed(2)}</p>
                     </div>
                 </div>
             )}

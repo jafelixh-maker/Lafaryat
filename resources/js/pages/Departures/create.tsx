@@ -1,4 +1,5 @@
 import { Head, router } from '@inertiajs/react'
+import { todayLocal } from '@/lib/date'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -19,7 +20,7 @@ interface Props extends PageProps {
 export default function DepartureCreate({ categories, clients }: Props) {
     const [form, setForm] = useState<{ client_id: number | null; departure_date: string; notes: string }>({
         client_id: null,
-        departure_date: new Date().toISOString().split('T')[0],
+        departure_date: todayLocal(),
         notes: '',
     })
 

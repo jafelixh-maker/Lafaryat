@@ -65,9 +65,9 @@ export function BatchesTable({ batches }: Props) {
             accessorKey: 'product.name',
             header: 'Fármaco / Medicamento',
             cell: ({ row }) => (
-                <div className="max-w-[240px]">
-                    <p className="font-bold text-slate-800 text-sm truncate">{row.original.product?.name ?? '—'}</p>
-                    <p className="text-[11px] font-medium text-slate-400 truncate">{row.original.product?.laboratory?.name}</p>
+                <div className="min-w-[260px] whitespace-normal">
+                    <p className="font-semibold text-slate-800 text-sm leading-snug">{row.original.product?.name ?? '—'}</p>
+                    <p className="text-xs text-slate-500">{row.original.product?.laboratory?.name}</p>
                 </div>
             ),
         },

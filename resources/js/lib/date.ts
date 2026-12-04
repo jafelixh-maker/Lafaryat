@@ -20,3 +20,10 @@ export function formatLocalDate(
 
     return new Intl.DateTimeFormat('es-PE', options).format(date)
 }
+
+/** Fecha de hoy en la hora del equipo (Perú), formato YYYY-MM-DD */
+export function todayLocal(): string {
+    const now = new Date()
+
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}

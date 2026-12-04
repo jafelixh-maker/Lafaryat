@@ -60,11 +60,11 @@ export function LaboratoryReport({ laboratories }: Props) {
     }
 
     const filterEl = (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-700">Filtro por Proveedor / Laboratorio</Label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+            <div className="space-y-1">
+                <Label className="text-[11px] font-medium text-slate-500">Filtro por Proveedor / Laboratorio</Label>
                 <Select value={filters.laboratory_id || 'all'} onValueChange={(v) => setFilters({ ...filters, laboratory_id: v === 'all' ? '' : v })}>
-                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
+                    <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
                         <SelectValue placeholder="Todos" />
                     </SelectTrigger>
                     <SelectContent>
@@ -73,13 +73,13 @@ export function LaboratoryReport({ laboratories }: Props) {
                     </SelectContent>
                 </Select>
             </div>
-            <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-700">Rango Inicial</Label>
-                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
+            <div className="space-y-1">
+                <Label className="text-[11px] font-medium text-slate-500">Rango Inicial</Label>
+                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
             </div>
-            <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-slate-700">Rango de Cierre</Label>
-                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
+            <div className="space-y-1">
+                <Label className="text-[11px] font-medium text-slate-500">Rango de Cierre</Label>
+                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
             </div>
         </div>
     )

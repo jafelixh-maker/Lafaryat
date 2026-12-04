@@ -22,7 +22,7 @@ export function NavMain({ items = [], label }: NavMainProps) {
     }
 
     return (
-        <SidebarGroup className="px-3 py-2">
+        <SidebarGroup className="px-2 py-1">
             {label && <SidebarGroupLabel className="px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#a9dc7a]/80">{label}</SidebarGroupLabel>}
             <SidebarMenu>
                 {items.map((item) => (
@@ -31,7 +31,7 @@ export function NavMain({ items = [], label }: NavMainProps) {
                             asChild
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: item.title }}
-                            className="h-9 rounded-md px-3 text-white/80 transition-colors hover:bg-white/10 hover:text-white data-[active=true]:bg-white/15 data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-[inset_3px_0_0_#7cc242] [&>svg]:stroke-[1.75]"
+                            className="h-8 rounded-md px-2.5 text-white/80 transition-colors hover:bg-white/10 hover:text-white data-[active=true]:bg-white/15 data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-[inset_3px_0_0_#7cc242] [&>svg]:stroke-[1.75]"
                         >
                             <Link href={item.href} prefetch>
                                 {item.icon && <item.icon />}

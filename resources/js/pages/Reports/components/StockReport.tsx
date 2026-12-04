@@ -66,33 +66,33 @@ export function StockReport({ categories, laboratories }: Props) {
     }
 
     const filterEl = (
-        <div className="space-y-5">
+        <div className="space-y-2">
             {/* Formulario de Filtros */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">Categoría</Label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div className="space-y-1">
+                    <Label className="text-[11px] font-medium text-slate-500">Categoría</Label>
                     <Select value={filters.category_id || 'all'} onValueChange={(v) => setFilters({ ...filters, category_id: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todas" /></SelectTrigger>
+                        <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todas" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Todas las categorías</SelectItem>
                             {categories.map((c) => <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
-                <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">Laboratorio</Label>
+                <div className="space-y-1">
+                    <Label className="text-[11px] font-medium text-slate-500">Laboratorio</Label>
                     <Select value={filters.laboratory_id || 'all'} onValueChange={(v) => setFilters({ ...filters, laboratory_id: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todos" /></SelectTrigger>
+                        <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todos" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Todos los laboratorios</SelectItem>
                             {laboratories.map((l) => <SelectItem key={l.id} value={l.id.toString()}>{l.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
-                <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">Estado de Inventario</Label>
+                <div className="space-y-1">
+                    <Label className="text-[11px] font-medium text-slate-500">Estado de Inventario</Label>
                     <Select value={filters.status || 'all'} onValueChange={(v) => setFilters({ ...filters, status: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todos" /></SelectTrigger>
+                        <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todos" /></SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">Todos los estados</SelectItem>
                             <SelectItem value="normal">Normal</SelectItem>
@@ -105,16 +105,16 @@ export function StockReport({ categories, laboratories }: Props) {
 
             {/* Tarjetas KPI de Resumen */}
             {summary && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-1 animate-in fade-in duration-200">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 animate-in fade-in duration-200">
                     {[
                         { label: 'Total ítems', value: summary.total, color: 'border-l-slate-400 bg-slate-50' },
                         { label: 'Stock Normal', value: summary.normal, color: 'border-l-emerald-500 bg-emerald-50/40 text-emerald-900' },
                         { label: 'Stock Bajo', value: summary.low_stock, color: 'border-l-amber-500 bg-amber-50/40 text-amber-900' },
                         { label: 'Agotados', value: summary.out, color: 'border-l-rose-500 bg-rose-50/40 text-rose-900' },
                     ].map((s) => (
-                        <div key={s.label} className={`rounded-xl border border-slate-200/60 border-l-4 p-3.5 shadow-xs transition-all ${s.color}`}>
+                        <div key={s.label} className={`rounded-xl border border-slate-200/60 border-l-4 px-3 py-1.5 shadow-xs transition-all ${s.color}`}>
                             <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-500">{s.label}</p>
-                            <p className="text-xl font-bold mt-1 tracking-tight">{s.value}</p>
+                            <p className="text-base font-bold tracking-tight">{s.value}</p>
                         </div>
                     ))}
                 </div>

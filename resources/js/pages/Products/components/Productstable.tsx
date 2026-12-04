@@ -65,7 +65,7 @@ export function ProductsTable({ products, onEdit }: Props) {
                             </div>
                             {p.sku && <p className="text-xs font-mono text-slate-500">Cód. {p.sku}</p>}
                             {p.active_ingredient && (
-                                <p className="text-[11px] text-slate-400 font-medium italic truncate max-w-[200px]">{p.active_ingredient}</p>
+                                <p className="text-[11px] text-slate-400 font-medium italic">{p.active_ingredient}</p>
                             )}
                         </div>
                     </div>

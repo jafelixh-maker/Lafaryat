@@ -61,28 +61,28 @@ export function SalesReport() {
     }
 
     const filterEl = (
-        <div className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">Desde</Label>
-                    <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
+        <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                <div className="space-y-1">
+                    <Label className="text-[11px] font-medium text-slate-500">Desde</Label>
+                    <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-8 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
                 </div>
-                <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">Hasta</Label>
-                    <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
+                <div className="space-y-1">
+                    <Label className="text-[11px] font-medium text-slate-500">Hasta</Label>
+                    <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-8 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
                 </div>
             </div>
 
             {summary && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 animate-in fade-in duration-300">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-in fade-in duration-300">
                     {[
                         { label: 'Total de salidas (S/)', value: `S/ ${summary.total_sales.toFixed(2)}`, color: 'border-l-[#004f7d] bg-sky-50/20 text-slate-900' },
                         { label: 'Salidas registradas', value: summary.total_departures, color: 'border-l-slate-400 bg-slate-50 text-slate-900' },
                         { label: 'Ingresos registrados', value: summary.total_entries, color: 'border-l-emerald-500 bg-emerald-50/20 text-emerald-950' },
                     ].map((s) => (
-                        <div key={s.label} className={`rounded-xl border border-slate-200/70 border-l-4 p-4 shadow-xs ${s.color}`}>
+                        <div key={s.label} className={`rounded-xl border border-slate-200/70 border-l-4 px-3 py-1.5 shadow-xs ${s.color}`}>
                             <p className="text-[10px] uppercase tracking-wider font-semibold opacity-75">{s.label}</p>
-                            <p className="text-xl font-bold mt-1 tracking-tight">{s.value}</p>
+                            <p className="text-base font-bold tracking-tight">{s.value}</p>
                         </div>
                     ))}
                 </div>

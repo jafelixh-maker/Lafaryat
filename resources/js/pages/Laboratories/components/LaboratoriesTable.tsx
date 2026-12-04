@@ -105,11 +105,6 @@ export function LaboratoriesTable({ laboratories, onEdit }: Props) {
 
                         {/* Canales Operativos de Contacto */}
                         <div className="space-y-1.5 py-2 border-t border-slate-50 mt-2">
-                            {lab.contact_name && (
-                                <p className="text-xs font-bold text-slate-700 truncate mb-1">
-                                    <span className="text-slate-400 font-normal">Contacto:</span> {lab.contact_name}
-                                </p>
-                            )}
 
                             <div className="flex flex-col gap-1 text-slate-500 text-[11px] font-medium">
                                 {lab.phone ? (

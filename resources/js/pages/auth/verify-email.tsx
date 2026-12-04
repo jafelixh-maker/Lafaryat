@@ -9,12 +9,11 @@ import { send } from '@/routes/verification';
 export default function VerifyEmail({ status }: { status?: string }) {
     return (
         <>
-            <Head title="Email verification" />
+            <Head title="Verificar correo" />
 
             {status === 'verification-link-sent' && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
+                    Se envió un nuevo enlace de verificación a tu correo.
                 </div>
             )}
 
@@ -23,15 +22,15 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     <>
                         <Button disabled={processing} variant="secondary">
                             {processing && <Spinner />}
-                            Resend verification email
+                            Reenviar correo
                         </Button>
 
                         <TextLink
                             href={logout()}
                             className="mx-auto block text-sm"
                         >
-                            Log out
-                        </TextLink>
+                            Cerrar sesión
+</TextLink>
                     </>
                 )}
             </Form>
@@ -40,7 +39,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: 'Verify email',
+    title: 'Verificar correo',
     description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
+        'Verifica tu correo con el enlace que te enviamos.',
 };

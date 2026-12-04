@@ -54,11 +54,11 @@ export function ExpiringReport() {
     }
 
     const filterEl = (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div className="space-y-1.5 md:col-start-1">
-                <Label className="text-xs font-semibold text-slate-700">Horizonte Temporal de Vencimiento</Label>
+                <Label className="text-[11px] font-medium text-slate-500">Horizonte Temporal de Vencimiento</Label>
                 <Select value={days} onValueChange={setDays}>
-                    <SelectTrigger className="w-full h-9 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
+                    <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
                         <SelectValue placeholder="Seleccione período" />
                     </SelectTrigger>
                     <SelectContent>

@@ -24,7 +24,6 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
         address: '',
         phone: '',
         email: '',
-        contact_name: '',
         is_active: true,
     })
 
@@ -36,7 +35,6 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                 address: laboratory.address ?? '',
                 phone: laboratory.phone ?? '',
                 email: laboratory.email ?? '',
-                contact_name: laboratory.contact_name ?? '',
                 is_active: laboratory.is_active,
             })
         } else {
@@ -83,11 +81,11 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
 
                     {/* RUC */}
                     <div className="space-y-1.5">
-                        <Label htmlFor="lab-ruc">RUC</Label>
+                        <Label htmlFor="lab-ruc">RUC <span className="text-red-500">*</span></Label>
                         <Input
                             id="lab-ruc"
                             value={data.ruc}
-                            onChange={(e) => setData('ruc', e.target.value)}
+                            onChange={(e) => setData('ruc', e.target.value.replace(/D/g, ''))}
                             placeholder="20123456789"
                             maxLength={11}
                         />
@@ -97,7 +95,7 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                     {/* Teléfono y Email */}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5">
-                            <Label htmlFor="lab-phone">Teléfono</Label>
+                            <Label htmlFor="lab-phone">Teléfono <span className="text-red-500">*</span></Label>
                             <Input
                                 id="lab-phone"
                                 value={data.phone}
@@ -107,7 +105,7 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                             {errors.phone && <p className="text-sm text-red-600">{errors.phone}</p>}
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="lab-email">Email</Label>
+                            <Label htmlFor="lab-email">Correo <span className="text-xs font-normal text-slate-400">(opcional)</span></Label>
                             <Input
                                 id="lab-email"
                                 type="email"
@@ -117,17 +115,6 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                             />
                             {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
                         </div>
-                    </div>
-
-                    {/* Persona de contacto */}
-                    <div className="space-y-1.5">
-                        <Label htmlFor="lab-contact">Persona de contacto</Label>
-                        <Input
-                            id="lab-contact"
-                            value={data.contact_name}
-                            onChange={(e) => setData('contact_name', e.target.value)}
-                            placeholder="Nombre del representante"
-                        />
                     </div>
 
                     {/* Dirección */}
