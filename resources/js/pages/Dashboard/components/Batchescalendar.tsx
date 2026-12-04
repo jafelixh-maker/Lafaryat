@@ -1,7 +1,7 @@
 "use client"
 
 import { router } from '@inertiajs/react'
-import { ChevronLeft, ChevronRight, CalendarX } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'

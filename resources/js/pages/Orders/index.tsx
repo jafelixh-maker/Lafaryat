@@ -306,6 +306,7 @@ export default function OrdersIndex({ products, laboratories, categories, client
             />
 
             <ReviewDialog
+                key={presetClient ?? 'sin-cliente'}
                 presetClient={presetClient}
                 open={reviewOpen}
                 onOpenChange={setReviewOpen}
@@ -332,18 +333,12 @@ function ReviewDialog({ presetClient, open, onOpenChange, lines, clients, setQty
     setQty: (id: number, qty: number) => void
     onSent: () => void
 }) {
-    const [clientId, setClientId] = useState<number | null>(null)
+    // Si el pedido vino de un mensaje de WhatsApp, el cliente detectado ya viene elegido
+    const [clientId, setClientId] = useState<number | null>(presetClient)
     const [clientSearch, setClientSearch] = useState('')
     const [notes, setNotes] = useState('')
     const [errors, setErrors] = useState<Record<string, string>>({})
     const [sending, setSending] = useState(false)
-
-    // El cliente que se detectó en el mensaje de WhatsApp
-    useEffect(() => {
-        if (open && presetClient) {
-            setClientId(presetClient)
-        }
-    }, [open, presetClient])
 
     const client = clients.find((c) => c.id === clientId)
     const matches = useMemo(() => {

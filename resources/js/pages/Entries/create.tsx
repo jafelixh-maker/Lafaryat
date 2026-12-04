@@ -190,7 +190,9 @@ export default function EntryCreate({ canConfirm }: Props) {
                                                     <label className="block">
                                                         <span className="mb-1 block text-[11px] font-semibold text-slate-500">N.º de lote</span>
                                                         <input
-                                                            ref={(el) => { lotInputs.current[line.key] = el }}
+                                                            ref={(el) => {
+                                                                lotInputs.current[line.key] = el
+                                                            }}
                                                             value={line.lot}
                                                             onChange={(e) => {
                                                                 const lot = e.target.value.toUpperCase()

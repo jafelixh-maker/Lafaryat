@@ -2,7 +2,7 @@
 
 import { useForm } from '@inertiajs/react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal, Pencil, Trash2, AlertTriangle, Pill } from 'lucide-react'
+import { MoreHorizontal, Pencil, Trash2, AlertTriangle } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { DataTable } from '@/components/DataTable'

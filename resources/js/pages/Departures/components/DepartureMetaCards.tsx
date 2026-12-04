@@ -1,6 +1,5 @@
 "use client"
 
-import { User, FileText, Landmark } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { Departure } from '@/types'
 

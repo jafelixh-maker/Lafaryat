@@ -1,6 +1,5 @@
 "use client"
 
-import { Award } from "lucide-react"
 import * as React from "react"
 import { Label, Pie, PieChart } from "recharts"
 import { Card, CardContent, CardTitle, CardDescription } from "@/components/ui/card"

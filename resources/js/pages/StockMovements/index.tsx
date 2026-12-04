@@ -1,5 +1,4 @@
 import { Head } from '@inertiajs/react'
-import { ClipboardList } from 'lucide-react'
 import { Pagination } from '@/components/Pagination'
 import type { StockMovement, PaginatedData, SelectOption, PageProps } from '@/types'
 import { MovementsFilters } from './components/Movementsfilters'

@@ -8,7 +8,7 @@ interface PaginationProps {
 }
 
 export function Pagination({ data }: PaginationProps) {
-    const { current_page, last_page, from, to, total } = data
+    const { last_page, from, to, total } = data
 
     if (last_page <= 1) {
         return null

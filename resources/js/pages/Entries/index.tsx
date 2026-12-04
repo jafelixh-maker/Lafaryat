@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react'
-import { Plus, PackagePlus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
 import type { Entry, PaginatedData, SelectOption, PageProps } from '@/types'

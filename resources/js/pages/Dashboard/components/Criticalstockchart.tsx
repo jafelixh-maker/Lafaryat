@@ -1,6 +1,6 @@
 "use client"
 
-import { AlertTriangle, TrendingUp } from "lucide-react"
+import { TrendingUp } from "lucide-react"
 import { Bar, BarChart, XAxis, YAxis, Cell, LabelList } from "recharts"
 import { Card, CardContent, CardDescription, CardFooter, CardTitle } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart"

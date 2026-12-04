@@ -102,11 +102,8 @@ export default function DepartureOrders({ open, done }: Props) {
     const canProcess = can('order_processing.confirm')
     const me = auth.user.id
 
-    // La cola se actualiza sola cada 20 s (se pausa si la pestaña no está a la vista)
-    usePoll(20_000, { only: ['open', 'done'] })
-
-    const [now, setNow] = useState(Date.now())
-    const [synced, setSynced] = useState(Date.now())
+    const [now, setNow] = useState(() => Date.now())
+    const [synced, setSynced] = useState(() => Date.now())
     useEffect(() => {
         const t = setInterval(() => setNow(Date.now()), 30_000)
 
@@ -114,19 +111,30 @@ export default function DepartureOrders({ open, done }: Props) {
     }, [])
 
     // Avisa con un sonido cuando llega un pedido nuevo
-    const known = useRef(new Set(open.map((o) => o.id)))
+    const known = useRef<Set<number> | null>(null)
     const [fresh, setFresh] = useState<Set<number>>(new Set())
-    useEffect(() => {
-        setSynced(Date.now())
-        const arrived = open.filter((o) => !known.current.has(o.id)).map((o) => o.id)
+
+    function onRefresh(page: { props: unknown }) {
+        const list = (page.props as Props).open
+        const ids = new Set(list.map((o) => o.id))
+        const arrived = known.current ? list.filter((o) => !known.current!.has(o.id)).map((o) => o.id) : []
 
         if (arrived.length) {
             beep('warn')
             setFresh((f) => new Set([...f, ...arrived]))
         }
 
+        known.current = ids
+        setSynced(Date.now())
+        setNow(Date.now())
+    }
+
+    if (known.current === null) {
         known.current = new Set(open.map((o) => o.id))
-    }, [open])
+    }
+
+    // La cola se actualiza sola cada 20 s (se pausa si la pestaña no está a la vista)
+    usePoll(20_000, { only: ['open', 'done'], onSuccess: onRefresh })
 
     const queue = useMemo(() => {
         const rank = (o: OrderRow) => (o.status === 'taken' && o.taken_by === me ? 0 : o.status === 'taken' ? 2 : 1)
@@ -165,7 +173,7 @@ export default function DepartureOrders({ open, done }: Props) {
                         <h1>Salidas</h1>
                         <p>Pedidos de los representantes: tómalo, sácalo del estante verificando con el lector y confírmalo. La salida se registra sola.</p>
                     </div>
-                    <button type="button" onClick={() => router.reload({ only: ['open', 'done'] })} className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-[#004f7d]">
+                    <button type="button" onClick={() => router.reload({ only: ['open', 'done'], onSuccess: onRefresh })} className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-[#004f7d]">
                         <RefreshCw className="size-3.5" /> Actualizado {Math.max(0, Math.round((now - synced) / 60000)) === 0 ? 'hace un momento' : `hace ${Math.round((now - synced) / 60000)} min`}
                     </button>
                 </div>

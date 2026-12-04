@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react'
-import { Barcode, Plus, Package } from 'lucide-react'
+import { Barcode, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'

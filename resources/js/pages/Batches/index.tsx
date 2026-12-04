@@ -1,5 +1,4 @@
 import { Head } from '@inertiajs/react'
-import { Archive } from 'lucide-react'
 import { Pagination } from '@/components/Pagination'
 import type { Batch, PaginatedData, SelectOption, PageProps } from '@/types'
 import { BatchesFilters } from './components/BatchesFilters'
@@ -23,7 +22,7 @@ export default function BatchesIndex({ batches, filters, products }: Props) {
 
             <div className="lafaryat-page">
                 <div className="lafaryat-page-header">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900">Lotes</h1>
                             <p className="text-sm text-gray-500 mt-1">
