@@ -1,4 +1,4 @@
-import { ArrowLeft, ClipboardPaste, MessageSquareText, Sparkles, UserRound } from 'lucide-react'
+import { ArrowLeft, ClipboardPaste, MessageSquareText, UserRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { QtyStepper } from '@/components/qty-stepper'
 import { Button } from '@/components/ui/button'
@@ -88,7 +88,7 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
             <DialogContent className="flex max-h-[92svh] flex-col gap-0 p-0 sm:max-w-2xl">
                 <DialogHeader className="border-b px-5 py-4">
                     <DialogTitle className="flex items-center gap-2">
-                        <MessageSquareText className="size-5 text-[#25a244]" /> Pedido por mensaje
+                        <MessageSquareText className="size-5 text-slate-500" /> Pedido por mensaje
                     </DialogTitle>
                     <DialogDescription>
                         Pega el mensaje del cliente tal como llegó (WhatsApp, correo, nota). Reconocemos cada producto y su cantidad.
@@ -103,7 +103,7 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
                             rows={10}
                             autoFocus
                             placeholder={EXAMPLE}
-                            className="w-full resize-none rounded-xl border-2 border-slate-200 bg-[#f7faf5] p-3 font-mono text-sm leading-relaxed outline-none focus:border-[#25a244] dark:border-white/15 dark:bg-[#0f1d29]"
+                            className="w-full resize-none rounded-md border border-slate-300 bg-white p-3 font-mono text-sm leading-relaxed outline-none focus:border-[#004f7d] focus:ring-1 focus:ring-[#004f7d] dark:border-white/15 dark:bg-[#0f1d29]"
                         />
                         <ul className="space-y-0.5 text-xs text-slate-500">
                             <li>• Una línea por producto. La cantidad puede ir al inicio (<b>3 amoxicilina</b>) o al final (<b>amoxicilina x 3</b>, <b>- 3</b>, <b>(3)</b>).</li>
@@ -176,8 +176,8 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
                             <Button type="button" variant="outline" onClick={pasteFromClipboard} className="h-12 gap-2">
                                 <ClipboardPaste className="size-4" /> Pegar
                             </Button>
-                            <Button type="button" disabled={!text.trim()} onClick={read} className="h-12 flex-1 gap-2 bg-[#25a244] text-base font-semibold hover:bg-[#1e8c39]">
-                                <Sparkles className="size-5" /> Leer mensaje
+                            <Button type="button" disabled={!text.trim()} onClick={read} className="flex-1 bg-[#004f7d] hover:bg-[#003d61]">
+                                Leer mensaje
                             </Button>
                         </>
                     ) : (
@@ -193,9 +193,9 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
                                     setText('')
                                     close(false)
                                 }}
-                                className="h-12 flex-1 bg-[#4f9a1f] text-base font-semibold hover:bg-[#438a18]"
+                                className="flex-1 bg-[#004f7d] hover:bg-[#003d61]"
                             >
-                                Agregar {chosen.length} producto(s) al pedido
+                                Agregar {chosen.length} producto(s) a la lista
                             </Button>
                         </>
                     )}

@@ -56,7 +56,7 @@ export function orderSummaryText(order: OrderRow): string {
         const given = i.confirmed_quantity ?? 0
         const mark = given === i.quantity ? '✅' : given === 0 ? '❌' : '⚠️'
 
-        return `${mark} ${given}/${i.quantity} × ${i.product}${given === 0 ? ' (sin stock)' : ''}`
+        return `${mark} ${given}/${i.quantity} × ${i.product}${given === 0 ? ' (no despachado)' : ''}`
     })
 
     return [
