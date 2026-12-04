@@ -17,10 +17,20 @@
         }
 
         .header {
-            background: #1e40af;
+            background: #004f7d;
             color: white;
             padding: 16px 20px;
             margin-bottom: 20px;
+            border-bottom: 5px solid #7cc242;
+        }
+
+        .header .brand {
+            font-size: 9px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #a9dc7a;
+            text-transform: uppercase;
+            margin-bottom: 3px;
         }
 
         .header h1 {
@@ -45,7 +55,8 @@
         }
 
         .summary-item {
-            background: #f3f4f6;
+            background: #f3f9ee;
+            border-left: 4px solid #7cc242;
             border-radius: 6px;
             padding: 10px 14px;
             flex: 1;
@@ -60,7 +71,7 @@
         .summary-item .value {
             font-size: 18px;
             font-weight: bold;
-            color: #1f2937;
+            color: #004f7d;
             margin-top: 2px;
         }
 
@@ -70,7 +81,7 @@
         }
 
         thead tr {
-            background: #1e40af;
+            background: #004f7d;
             color: white;
         }
 
@@ -82,7 +93,7 @@
         }
 
         tbody tr:nth-child(even) {
-            background: #f9fafb;
+            background: #f3f9ee;
         }
 
         tbody td {
@@ -127,6 +138,7 @@
 
 <body>
     <div class="header">
+        <div class="brand">LAFARYAT · Gestión de almacén</div>
         <h1>Reporte de Stock Actual</h1>
         <p>Generado el {{ now()->format('d/m/Y H:i') }}</p>
     </div>
@@ -188,7 +200,7 @@
     </div>
 
     <div class="footer">
-        Total: {{ $totalProducts }} productos · Droguería
+        Total: {{ $totalProducts }} productos · LAFARYAT
     </div>
 </body>
 

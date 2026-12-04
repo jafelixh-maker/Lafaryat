@@ -208,7 +208,7 @@ export default function EntryShow({ entry }: Props) {
                     <Card className="border-slate-100 shadow-sm bg-white rounded-xl">
                         <CardHeader>
                             <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                <MessageSquare className="h-3.5 w-3.5 text-slate-400" /> Justificación Interna
+                                <MessageSquare className="h-3.5 w-3.5 text-slate-400" /> Observaciones
                             </CardTitle>
                         </CardHeader>
                         <CardContent>

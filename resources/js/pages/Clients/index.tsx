@@ -1,21 +1,23 @@
 import { Head, router, useForm } from '@inertiajs/react'
 import { Building2, Edit3, Plus, Search, Trash2, UsersRound } from 'lucide-react'
-import { FormEvent, useEffect, useState } from 'react'
-import { Pagination } from '@/components/Pagination'
+import { FormEvent, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import type { Client, PaginatedData, PageProps } from '@/types'
+import type { Client, PageProps } from '@/types'
 
 interface Props extends PageProps {
-    clients: PaginatedData<Client>
-    filters: { search?: string }
+    clients: Client[]
 }
 
-export default function ClientsIndex({ clients, filters }: Props) {
-    const [search, setSearch] = useState(filters.search ?? '')
+function normalize(text: string) {
+    return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+}
+
+export default function ClientsIndex({ clients }: Props) {
+    const [search, setSearch] = useState('')
     const [open, setOpen] = useState(false)
     const [editing, setEditing] = useState<Client | null>(null)
 
@@ -29,15 +31,16 @@ export default function ClientsIndex({ clients, filters }: Props) {
         is_active: true,
     })
 
-    useEffect(() => {
-        const timer = window.setTimeout(() => {
-            if (search !== (filters.search ?? '')) {
-                router.get('/clients', search ? { search } : {}, { preserveState: true, replace: true })
-            }
-        }, 350)
+    // Filtro instantáneo sobre la lista completa
+    const visible = useMemo(() => {
+        const q = normalize(search.trim())
 
-        return () => window.clearTimeout(timer)
-    }, [search])
+        if (!q) {
+            return clients
+        }
+
+        return clients.filter((c) => normalize(`${c.name} ${c.document ?? ''} ${c.province ?? ''} ${c.address ?? ''}`).includes(q))
+    }, [clients, search])
 
     function showForm(client: Client | null = null) {
         setEditing(client)
@@ -82,7 +85,7 @@ export default function ClientsIndex({ clients, filters }: Props) {
                         <span className="lafaryat-page-icon"><UsersRound className="size-6" /></span>
                         <div>
                             <h1 className="text-2xl font-bold tracking-tight">Clientes</h1>
-                            <p className="mt-0.5 text-xs text-slate-400">Boticas y establecimientos atendidos por la droguería</p>
+                            <p className="mt-0.5 text-xs text-slate-500">Hospitales, clínicas, boticas y farmacias atendidos por la distribuidora</p>
                         </div>
                     </div>
                     <Button onClick={() => showForm()} className="h-9 rounded-xl text-xs font-bold">
@@ -90,21 +93,24 @@ export default function ClientsIndex({ clients, filters }: Props) {
                     </Button>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-                    <div className="mb-5 flex items-center justify-between gap-4">
+                <div className="rounded-xl border border-[#004f7d]/10 bg-white p-5 shadow-[0_1px_2px_rgb(0_63_99/0.06)]">
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-sm font-bold text-slate-800">Directorio comercial</h2>
-                            <p className="text-[11px] text-slate-400">{clients.total} clientes registrados</p>
+                            <h2 className="text-sm font-bold text-[#003a5c]">Directorio comercial</h2>
+                            <p className="text-[11px] text-slate-500">
+                                {search ? `${visible.length} de ${clients.length} clientes` : `${clients.length} clientes registrados`}
+                            </p>
                         </div>
                         <div className="relative w-full max-w-sm">
                             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                            <Input value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" placeholder="Buscar cliente o provincia..." />
+                            <Input value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" placeholder="Buscar por nombre, RUC, provincia o dirección..." />
                         </div>
                     </div>
 
-                    <div className="overflow-x-auto">
+                    {/* Lista completa con cabecera fija al desplazarse */}
+                    <div className="max-h-[calc(100svh-17rem)] overflow-auto rounded-lg border border-[#004f7d]/10">
                         <table className="w-full text-left text-sm">
-                            <thead className="border-y border-slate-100 bg-slate-50/70 text-[11px] uppercase tracking-wide text-slate-500">
+                            <thead className="sticky top-0 z-10 bg-[#f1f6fa] text-[11px] uppercase tracking-wide text-[#35546d] shadow-[0_1px_0_rgb(0_79_125/0.1)]">
                                 <tr>
                                     <th className="px-4 py-3">Cliente</th>
                                     <th className="px-4 py-3">Provincia</th>
@@ -115,8 +121,8 @@ export default function ClientsIndex({ clients, filters }: Props) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
-                                {clients.data.map((client) => (
-                                    <tr key={client.id} className="hover:bg-slate-50/60">
+                                {visible.map((client) => (
+                                    <tr key={client.id} className="hover:bg-[#7cc242]/8">
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-2.5">
                                                 <span className="rounded-lg bg-sky-50 p-2 text-[#004f7d]"><Building2 className="size-4" /></span>
@@ -130,11 +136,10 @@ export default function ClientsIndex({ clients, filters }: Props) {
                                         <td className="px-4 py-3"><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" onClick={() => showForm(client)}><Edit3 className="size-4" /></Button><Button variant="ghost" size="icon" onClick={() => remove(client)} className="text-rose-500"><Trash2 className="size-4" /></Button></div></td>
                                     </tr>
                                 ))}
-                                {clients.data.length === 0 && <tr><td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-400">No se encontraron clientes.</td></tr>}
+                                {visible.length === 0 && <tr><td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-400">No se encontraron clientes.</td></tr>}
                             </tbody>
                         </table>
                     </div>
-                    <div className="mt-4 border-t border-slate-100 pt-4"><Pagination data={clients} /></div>
                 </div>
             </div>
 

@@ -20,7 +20,7 @@ interface Props extends PageProps {
 }
 
 const DEPARTURE_TYPE_LABELS: Record<string, string> = {
-    sale: 'Venta directa',
+    sale: 'Salida',
     transfer: 'Transferencia / Despacho',
     loss: 'Merma',
     expired: 'Baja por vencimiento',

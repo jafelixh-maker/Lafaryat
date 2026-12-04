@@ -39,7 +39,7 @@ class SalesReportExport implements FromQuery, WithHeadings, WithMapping, WithSty
     public function map($departure): array
     {
         $typeLabels = [
-            'sale' => 'Venta',
+            'sale' => 'Salida',
             'transfer' => 'Transferencia',
             'loss' => 'Merma',
             'expired' => 'Baja por vencimiento',

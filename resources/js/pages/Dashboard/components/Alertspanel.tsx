@@ -16,7 +16,7 @@ interface Props {
 
 const MOVEMENT_TYPE_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
     entry: { label: 'Ingreso', color: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-100' },
-    exit: { label: 'Venta', color: 'text-slate-700', bg: 'bg-slate-100 border-slate-200/60' },
+    exit: { label: 'Salida', color: 'text-slate-700', bg: 'bg-slate-100 border-slate-200/60' },
     transfer: { label: 'Transf.', color: 'text-blue-700', bg: 'bg-blue-50 border-blue-100' },
     loss: { label: 'Merma', color: 'text-amber-700', bg: 'bg-amber-50 border-amber-100' },
     expired: { label: 'Venc.', color: 'text-rose-700', bg: 'bg-rose-50 border-rose-100' },

@@ -56,7 +56,7 @@
             <tbody>
                 @foreach($departures as $d)
                     @php
-                        $typeLabels = ['sale'=>'Venta','transfer'=>'Transferencia','loss'=>'Merma','expired'=>'Baja'];
+                        $typeLabels = ['sale'=>'Salida','transfer'=>'Transferencia','loss'=>'Merma','expired'=>'Baja'];
                     @endphp
                     <tr>
                         <td><strong>{{ $d->departure_number }}</strong></td>

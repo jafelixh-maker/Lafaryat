@@ -20,7 +20,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
 
     // Movimientos
     entry: { label: 'Ingreso', className: 'bg-blue-100 text-blue-800 border-blue-200' },
-    exit: { label: 'Venta', className: 'bg-purple-100 text-purple-800 border-purple-200' },
+    exit: { label: 'Salida', className: 'bg-purple-100 text-purple-800 border-purple-200' },
     transfer: { label: 'Transferencia', className: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
     loss: { label: 'Merma', className: 'bg-orange-100 text-orange-800 border-orange-200' },
     adjustment: { label: 'Ajuste', className: 'bg-gray-100 text-gray-700 border-gray-200' },

@@ -2,7 +2,7 @@
 
 import { useForm, router } from '@inertiajs/react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreHorizontal, Eye, CheckCircle, XCircle, FileText } from 'lucide-react'
+import { Eye, CheckCircle, XCircle, FileText } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { DataTable } from '@/components/DataTable'
@@ -10,10 +10,6 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-    DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-    DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import type { Entry } from '@/types'
 import { formatLocalDate } from '@/lib/date'
 
@@ -119,51 +115,41 @@ export function EntriesTable({ entries }: Props) {
             cell: ({ row }) => {
                 const e = row.original
 
+                // Acciones visibles como botones (sin menú desplegable)
                 return (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 p-0 rounded-xl hover:bg-slate-100 text-slate-500">
-                                <MoreHorizontal className="h-4 w-4" />
+                    <div className="flex items-center justify-end gap-1.5">
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 rounded-lg border-[#004f7d]/25 text-xs font-semibold text-[#004f7d] hover:bg-[#004f7d] hover:text-white"
+                            onClick={() => router.get(`/entries/${e.id}`)}
+                        >
+                            <Eye className="mr-1.5 h-3.5 w-3.5" />
+                            Ver detalle
+                        </Button>
+                        {e.status === 'draft' && (
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 rounded-lg border-emerald-200 text-xs font-semibold text-emerald-700 hover:bg-emerald-600 hover:text-white"
+                                onClick={() => setConfirming(e)}
+                            >
+                                <CheckCircle className="mr-1.5 h-3.5 w-3.5" />
+                                Confirmar
                             </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="rounded-xl shadow-xl border-slate-100 min-w-[150px]">
-                            <DropdownMenuItem className="text-xs font-medium cursor-pointer" onClick={() => router.get(`/entries/${e.id}`)}>
-                                <Eye className="h-3.5 w-3.5 mr-2 text-slate-400" />
-                                Ver detalle
-                            </DropdownMenuItem>
-                            {e.status === 'draft' && (
-                                <>
-                                    <DropdownMenuSeparator className="border-slate-50" />
-                                    <DropdownMenuItem
-                                        onClick={() => setConfirming(e)}
-                                        className="text-xs font-semibold text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50/50 cursor-pointer"
-                                    >
-                                        <CheckCircle className="h-3.5 w-3.5 mr-2" />
-                                        Confirmar ingreso
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        onClick={() => setCancelling(e)}
-                                        className="text-xs font-semibold text-rose-600 focus:text-rose-700 focus:bg-rose-50/50 cursor-pointer"
-                                    >
-                                        <XCircle className="h-3.5 w-3.5 mr-2" />
-                                        Anular ingreso
-                                    </DropdownMenuItem>
-                                </>
-                            )}
-                            {e.status === 'confirmed' && (
-                                <>
-                                    <DropdownMenuSeparator className="border-slate-50" />
-                                    <DropdownMenuItem
-                                        onClick={() => setCancelling(e)}
-                                        className="text-xs font-semibold text-rose-600 focus:text-rose-700 focus:bg-rose-50/50 cursor-pointer"
-                                    >
-                                        <XCircle className="h-3.5 w-3.5 mr-2" />
-                                        Anular ingreso
-                                    </DropdownMenuItem>
-                                </>
-                            )}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                        )}
+                        {(e.status === 'draft' || e.status === 'confirmed') && (
+                            <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-8 w-8 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700"
+                                onClick={() => setCancelling(e)}
+                                title="Anular ingreso"
+                            >
+                                <XCircle className="h-4 w-4" />
+                            </Button>
+                        )}
+                    </div>
                 )
             },
         },
@@ -181,7 +167,7 @@ export function EntriesTable({ entries }: Props) {
             <ConfirmDialog
                 open={!!confirming}
                 onOpenChange={(open) => !open && setConfirming(null)}
-                title="¿Aprobar e ingresar lote de medicamentos?"
+                title="¿Aprobar e ingresar los productos?"
                 description={`El ingreso con código de control ${confirming?.entry_number} procesará la carga masiva e incrementará el stock actual en el Kardex central.`}
                 confirmLabel={processing ? 'Confirmando...' : 'Confirmar Ingreso'}
                 variant="default"

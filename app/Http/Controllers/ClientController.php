@@ -15,19 +15,14 @@ class ClientController extends Controller
     {
         $this->authorize('clients.view');
 
+        // Lista completa (sin páginas); la búsqueda se hace al instante en el navegador.
         $clients = Client::query()
-            ->when($request->search, fn ($query, $search) => $query->where(function ($inner) use ($search) {
-                $inner->where('name', 'like', "%{$search}%")
-                    ->orWhere('document', 'like', "%{$search}%")
-                    ->orWhere('province', 'like', "%{$search}%");
-            }))
+            ->select('id', 'name', 'document', 'phone', 'email', 'address', 'province', 'is_active')
             ->orderBy('name')
-            ->paginate(15)
-            ->withQueryString();
+            ->get();
 
         return Inertia::render('Clients/index', [
             'clients' => $clients,
-            'filters' => $request->only('search'),
         ]);
     }
 

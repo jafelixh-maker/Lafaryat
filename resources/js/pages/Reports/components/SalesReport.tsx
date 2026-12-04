@@ -20,7 +20,7 @@ interface Summary {
 }
 
 const TYPE_LABELS: Record<string, string> = {
-    sale: 'Venta', transfer: 'Transferencia', loss: 'Merma', expired: 'Baja',
+    sale: 'Salida', transfer: 'Transferencia', loss: 'Merma', expired: 'Baja',
 }
 
 export function SalesReport() {

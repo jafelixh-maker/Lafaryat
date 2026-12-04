@@ -58,7 +58,7 @@ class KardexExport implements
     {
         $typeLabels = [
             'entry'      => 'Ingreso',
-            'exit'       => 'Venta',
+            'exit'       => 'Salida',
             'transfer'   => 'Transferencia',
             'loss'       => 'Merma',
             'expired'    => 'Baja por vencimiento',

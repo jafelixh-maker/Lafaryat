@@ -63,7 +63,7 @@ export function DepartureMetaCards({ departure }: Props) {
                     <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
                         <FileText className="h-4 w-4" />
                     </div>
-                    <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Justificación</CardTitle>
+                    <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Observaciones</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-xs font-medium text-slate-600 line-clamp-2 leading-relaxed">

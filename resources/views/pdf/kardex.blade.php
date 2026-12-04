@@ -17,7 +17,7 @@
         }
 
         .header {
-            background: #1e40af;
+            background: #004f7d;
             color: white;
             padding: 16px 20px;
             margin-bottom: 16px;
@@ -50,7 +50,7 @@
         }
 
         thead tr {
-            background: #1e40af;
+            background: #004f7d;
             color: white;
         }
 
@@ -140,7 +140,7 @@
                     @php
                         $typeLabels = [
                             'entry' => 'Ingreso',
-                            'exit' => 'Venta',
+                            'exit' => 'Salida',
                             'transfer' => 'Transferencia',
                             'loss' => 'Merma',
                             'expired' => 'Baja venc.',
