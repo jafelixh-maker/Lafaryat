@@ -52,8 +52,9 @@ return new class extends Migration
             $role = Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
 
             // Si el super admin ya lo ajustó, no se pisan sus cambios
+            // En una base nueva (pruebas) los permisos aún no existen: los asigna el seeder después
             if ($role->wasRecentlyCreated) {
-                $role->syncPermissions($permissions);
+                $role->syncPermissions(array_values(array_intersect($permissions, $all)));
             }
         }
 
