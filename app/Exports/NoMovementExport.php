@@ -46,7 +46,7 @@ class NoMovementExport implements FromCollection, WithHeadings, WithMapping, Wit
             $product->laboratory?->name ?? '—',
             $product->current_stock,
             number_format($product->sale_price, 2),
-            number_format($product->current_stock * $product->purchase_price, 2),
+            number_format($product->current_stock * $product->sale_price, 2),
             $lastMovement ? Carbon::parse($lastMovement)->format('d/m/Y') : 'Sin movimientos',
         ];
     }

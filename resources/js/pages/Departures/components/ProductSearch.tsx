@@ -74,7 +74,7 @@ export function ProductSearch({ categories, onBatchSelect }: Props) {
 
     return (
         <Card className="border-slate-100 shadow-sm bg-white overflow-visible">
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-50 pb-2">
                     <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Selección de Medicamento</Label>
                 </div>

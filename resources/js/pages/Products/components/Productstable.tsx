@@ -40,19 +40,16 @@ export function ProductsTable({ products, onEdit }: Props) {
     const columns: ColumnDef<Product>[] = [
         {
             accessorKey: 'name',
-            header: 'Medicamento / Fármaco',
+            header: 'Producto',
             cell: ({ row }) => {
                 const p = row.original
                 const isLow = p.min_stock > 0 && p.current_stock <= p.min_stock
 
                 return (
                     <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-xl shrink-0 ${isLow ? 'bg-amber-50 text-amber-500' : 'bg-primary/5 text-primary'}`}>
-                            <Pill className="h-4 w-4" />
-                        </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                                <span className="font-bold text-slate-900 text-sm truncate">{p.name}</span>
+                                <span className="font-semibold text-slate-900 text-sm">{p.name}</span>
                                 {isLow && (
                                     <TooltipProvider delayDuration={100}>
                                         <Tooltip>
@@ -66,7 +63,7 @@ export function ProductsTable({ products, onEdit }: Props) {
                                     </TooltipProvider>
                                 )}
                             </div>
-                            {p.sku && <p className="text-[10px] font-mono font-bold text-slate-400 mt-0.5">SKU: {p.sku}</p>}
+                            {p.sku && <p className="text-xs font-mono text-slate-500">Cód. {p.sku}</p>}
                             {p.active_ingredient && (
                                 <p className="text-[11px] text-slate-400 font-medium italic truncate max-w-[200px]">{p.active_ingredient}</p>
                             )}
@@ -79,7 +76,7 @@ export function ProductsTable({ products, onEdit }: Props) {
             accessorKey: 'laboratory.name',
             header: 'Laboratorio',
             cell: ({ row }) => (
-                <span className="text-xs font-semibold text-slate-700">{row.original.laboratory?.name ?? '—'}</span>
+                <span className="text-sm text-slate-700">{row.original.laboratory?.name ?? '—'}</span>
             ),
         },
         {
@@ -104,7 +101,6 @@ export function ProductsTable({ products, onEdit }: Props) {
                         <span className={`font-bold font-mono text-sm tracking-tight ${isOut ? 'text-rose-600' : isLow ? 'text-amber-600' : 'text-slate-900'}`}>
                             {p.current_stock}
                         </span>
-                        <span className="text-slate-400 font-medium">/ mín {p.min_stock}</span>
                     </div>
                 )
             },

@@ -88,20 +88,11 @@ export function EntriesTable({ entries }: Props) {
         },
         {
             accessorKey: 'details_count',
-            header: 'Ítems',
+            header: 'Productos',
             cell: ({ row }) => (
                 <Badge variant="secondary" className="font-mono font-bold text-xs rounded-md px-2 py-0">
                     {row.original.details_count ?? 0}
                 </Badge>
-            ),
-        },
-        {
-            accessorKey: 'total_amount',
-            header: 'Costo Total',
-            cell: ({ row }) => (
-                <span className="font-bold text-slate-900 tracking-tight">
-                    S/ {parseFloat(row.original.total_amount).toFixed(2)}
-                </span>
             ),
         },
         {

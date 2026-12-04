@@ -40,10 +40,7 @@ export default function ProductsIndex({ products, filters, categories, laborator
 
             <div className="lafaryat-page">
                 <div className="lafaryat-page-header">
-                    <div className="flex items-center gap-4">
-                        <span className="lafaryat-page-icon">
-                            <Package className="h-6 w-6 stroke-[2.5]" />
-                        </span>
+                    <div className="flex items-center gap-4">
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900">Productos</h1>
                             <p className="text-sm text-gray-500 mt-1">

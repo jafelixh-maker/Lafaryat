@@ -1,5 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react'
-import { Building2, Edit3, Plus, Search, Trash2, UsersRound } from 'lucide-react'
+import { Edit3, Plus, Search, Trash2 } from 'lucide-react'
 import { FormEvent, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -81,65 +81,60 @@ export default function ClientsIndex({ clients }: Props) {
             <Head title="Clientes" />
             <div className="lafaryat-page">
                 <div className="lafaryat-page-header">
-                    <div className="flex items-center gap-4">
-                        <span className="lafaryat-page-icon"><UsersRound className="size-6" /></span>
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight">Clientes</h1>
-                            <p className="mt-0.5 text-xs text-slate-500">Hospitales, clínicas, boticas y farmacias atendidos por la distribuidora</p>
-                        </div>
+                    <div>
+                        <h1>Clientes</h1>
+                        <p>Hospitales, clínicas, boticas y farmacias atendidos por la distribuidora</p>
                     </div>
-                    <Button onClick={() => showForm()} className="h-9 rounded-xl text-xs font-bold">
-                        <Plus className="mr-1.5 size-4" /> Nuevo cliente
-                    </Button>
+                    <div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto">
+                        <div className="relative w-full sm:w-80">
+                            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                            <Input value={search} onChange={(event) => setSearch(event.target.value)} className="h-9 bg-white pl-9" placeholder="Buscar por nombre, RUC, provincia o dirección..." />
+                        </div>
+                        <Button onClick={() => showForm()} className="h-9 text-xs font-semibold">
+                            <Plus className="mr-1 size-4" /> Nuevo cliente
+                        </Button>
+                    </div>
                 </div>
 
-                <div className="rounded-xl border border-[#004f7d]/10 bg-white p-5 shadow-[0_1px_2px_rgb(0_63_99/0.06)]">
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <h2 className="text-sm font-bold text-[#003a5c]">Directorio comercial</h2>
-                            <p className="text-[11px] text-slate-500">
-                                {search ? `${visible.length} de ${clients.length} clientes` : `${clients.length} clientes registrados`}
-                            </p>
-                        </div>
-                        <div className="relative w-full max-w-sm">
-                            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                            <Input value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" placeholder="Buscar por nombre, RUC, provincia o dirección..." />
-                        </div>
-                    </div>
+                <p className="-mt-1 text-xs text-slate-500">
+                    {search ? `${visible.length} de ${clients.length} clientes` : `${clients.length} clientes registrados`}
+                </p>
 
-                    {/* Lista completa con cabecera fija al desplazarse */}
-                    <div className="max-h-[calc(100svh-17rem)] overflow-auto rounded-lg border border-[#004f7d]/10">
-                        <table className="w-full text-left text-sm">
-                            <thead className="sticky top-0 z-10 bg-[#f1f6fa] text-[11px] uppercase tracking-wide text-[#35546d] shadow-[0_1px_0_rgb(0_79_125/0.1)]">
-                                <tr>
-                                    <th className="px-4 py-3">Cliente</th>
-                                    <th className="px-4 py-3">Provincia</th>
-                                    <th className="px-4 py-3">Documento</th>
-                                    <th className="px-4 py-3">Contacto</th>
-                                    <th className="px-4 py-3">Estado</th>
-                                    <th className="px-4 py-3 text-right">Acciones</th>
+                {/* Lista completa con cabecera fija al desplazarse */}
+                <div className="max-h-[calc(100svh-12.5rem)] overflow-auto rounded-lg border border-[#004f7d]/10 bg-white dark:border-[#24384a] dark:bg-[#13222f]">
+                    <table className="w-full text-left text-sm">
+                        <thead className="sticky top-0 z-10 bg-[#f1f6fa] text-[11px] uppercase tracking-wide text-[#35546d] shadow-[0_1px_0_rgb(0_79_125/0.12)] dark:bg-[#172a3a] dark:text-[#93a6b8]">
+                            <tr>
+                                <th className="px-4 py-2.5">Cliente</th>
+                                <th className="px-4 py-2.5">RUC / DNI</th>
+                                <th className="px-4 py-2.5">Provincia</th>
+                                <th className="px-4 py-2.5">Teléfono / correo</th>
+                                <th className="px-4 py-2.5">Estado</th>
+                                <th className="px-4 py-2.5 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                            {visible.map((client) => (
+                                <tr key={client.id} className="hover:bg-[#7cc242]/10">
+                                    <td className="px-4 py-2">
+                                        <p className="font-semibold text-slate-900">{client.name}</p>
+                                        <p className="text-[13px] text-slate-500">{client.address || 'Sin dirección registrada'}</p>
+                                    </td>
+                                    <td className="whitespace-nowrap px-4 py-2 font-mono text-[13px] text-slate-700">{client.document || '—'}</td>
+                                    <td className="px-4 py-2 text-slate-700">{client.province || '—'}</td>
+                                    <td className="px-4 py-2 text-[13px] text-slate-600">{client.phone || client.email || '—'}</td>
+                                    <td className="px-4 py-2"><span className={client.is_active ? 'rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700' : 'rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700'}>{client.is_active ? 'Activo' : 'Inactivo'}</span></td>
+                                    <td className="px-4 py-2">
+                                        <div className="flex justify-end gap-1">
+                                            <Button variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={() => showForm(client)}><Edit3 className="mr-1 size-3.5" /> Editar</Button>
+                                            <Button variant="ghost" size="icon" onClick={() => remove(client)} className="size-7 text-rose-500" title="Eliminar cliente"><Trash2 className="size-3.5" /></Button>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {visible.map((client) => (
-                                    <tr key={client.id} className="hover:bg-[#7cc242]/8">
-                                        <td className="px-4 py-3">
-                                            <div className="flex items-center gap-2.5">
-                                                <span className="rounded-lg bg-sky-50 p-2 text-[#004f7d]"><Building2 className="size-4" /></span>
-                                                <div><p className="font-semibold text-slate-800">{client.name}</p><p className="text-xs text-slate-400">{client.address || 'Sin dirección registrada'}</p></div>
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3 text-slate-600">{client.province || '—'}</td>
-                                        <td className="px-4 py-3 text-slate-600">{client.document || '—'}</td>
-                                        <td className="px-4 py-3 text-xs text-slate-500">{client.email || client.phone || '—'}</td>
-                                        <td className="px-4 py-3"><span className={client.is_active ? 'rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700' : 'rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700'}>{client.is_active ? 'Activo' : 'Inactivo'}</span></td>
-                                        <td className="px-4 py-3"><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" onClick={() => showForm(client)}><Edit3 className="size-4" /></Button><Button variant="ghost" size="icon" onClick={() => remove(client)} className="text-rose-500"><Trash2 className="size-4" /></Button></div></td>
-                                    </tr>
-                                ))}
-                                {visible.length === 0 && <tr><td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-400">No se encontraron clientes.</td></tr>}
-                            </tbody>
-                        </table>
-                    </div>
+                            ))}
+                            {visible.length === 0 && <tr><td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-400">No se encontraron clientes.</td></tr>}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 

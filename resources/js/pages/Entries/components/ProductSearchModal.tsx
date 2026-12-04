@@ -112,7 +112,7 @@ export function ProductSearch({ categories, onProductSelect }: Props) {
                                         </div>
                                         <div className="min-w-0">
                                             <span className="font-bold text-slate-800 block truncate">{p.name}</span>
-                                            {p.sku && <span className="text-[10px] font-mono text-slate-400">SKU: {p.sku}</span>}
+                                            {p.sku && <span className="text-[10px] font-mono text-slate-400">Cód. {p.sku}</span>}
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">

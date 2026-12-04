@@ -21,6 +21,8 @@ class StoreUserRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:100', 'unique:users,email'],
             'password' => ['required', Password::min(8)->letters()->numbers()],
             'role' => ['required', Rule::in($this->getAllowedRoles())],
+            'is_active' => ['boolean'],
+            'access_expires_at' => ['nullable', 'date'],
         ];
     }
 
@@ -29,6 +31,7 @@ class StoreUserRequest extends FormRequest
         $this->merge([
             'username' => mb_strtolower(trim((string) $this->input('username'))),
             'email' => $this->filled('email') ? trim((string) $this->input('email')) : null,
+            'access_expires_at' => $this->filled('access_expires_at') ? $this->input('access_expires_at') : null,
         ]);
     }
 
@@ -53,10 +56,12 @@ class StoreUserRequest extends FormRequest
      */
     private function getAllowedRoles(): array
     {
-        if ($this->user()->isSuperAdmin()) {
-            return ['super_admin', 'admin', 'employee'];
+        $query = \Spatie\Permission\Models\Role::query();
+
+        if (! $this->user()->isSuperAdmin()) {
+            $query->where('name', '!=', 'super_admin');
         }
 
-        return ['admin', 'employee'];
+        return $query->pluck('name')->all();
     }
 }

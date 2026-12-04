@@ -35,8 +35,8 @@ class EntryService
                     'product_id' => $detail['product_id'],
                     'batch_id'   => $batch->id,
                     'quantity'   => $detail['quantity'],
-                    'unit_price' => $detail['unit_price'],
-                    'subtotal'   => $detail['quantity'] * $detail['unit_price'],
+                    'unit_price' => $detail['unit_price'] ?? 0,
+                    'subtotal'   => $detail['quantity'] * ($detail['unit_price'] ?? 0),
                 ]);
             }
 

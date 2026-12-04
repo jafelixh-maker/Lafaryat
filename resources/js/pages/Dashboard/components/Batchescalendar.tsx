@@ -154,12 +154,11 @@ export function BatchesCalendar({ data }: Props) {
     }
 
     return (
-        <Card className="border-slate-100 shadow-sm bg-white min-h-[420px] flex flex-col justify-between rounded-xl overflow-hidden gap-2 py-2">
+        <Card className="border-slate-100 shadow-sm bg-white h-[360px] flex flex-col justify-between rounded-xl overflow-hidden gap-2 py-2">
             {/* Header del Calendario */}
             <CardHeader className="border-b border-slate-50 flex items-center! p-2! px-6! justify-between">
                 <div className="flex items-center justify-between w-full">
-                    <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                        <CalendarX className="h-4 w-4 text-rose-500" />
+                    <CardTitle className="text-sm font-semibold text-[#003a5c] flex items-center gap-2">
                         Monitoreo de Vencimientos
                     </CardTitle>
                     <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md font-mono">
@@ -169,7 +168,7 @@ export function BatchesCalendar({ data }: Props) {
             </CardHeader>
 
             {/* Selector de Meses e Interfaz de Grilla */}
-            <CardContent className="flex-1 flex flex-col gap-4 justify-start">
+            <CardContent className="flex-1 flex flex-col gap-2 justify-start">
                 <div className="flex items-center w-full justify-between bg-slate-50 p-1.5 rounded-lg border border-slate-100">
                     <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md text-slate-500 hover:bg-white hover:shadow-sm" onClick={prevMonth}>
                         <ChevronLeft className="h-4 w-4" />
@@ -193,14 +192,14 @@ export function BatchesCalendar({ data }: Props) {
                     </div>
 
                     {/* Grilla de Celdas de Días Sincronizadas */}
-                    <div className="grid grid-cols-7 w-full place-items-center gap-y-2 gap-x-0">
+                    <div className="grid grid-cols-7 w-full place-items-center gap-y-1 gap-x-0">
                         {cells}
                     </div>
                 </div>
             </CardContent>
 
             {/* Footer con Leyenda Comercial */}
-            <CardFooter className="pb-4 pt-3 border-t border-slate-50 bg-slate-50/30">
+            <CardFooter className="pb-2 pt-2 border-t border-slate-50">
                 <div className="flex flex-wrap items-center justify-between text-[10px] gap-2 font-bold text-slate-400 w-full">
                     <span className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded bg-rose-500" />

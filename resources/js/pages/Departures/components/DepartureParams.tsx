@@ -48,7 +48,7 @@ export function DepartureParams({ form, setForm, errors, clients }: Props) {
                 <CardTitle className="text-xs font-bold uppercase tracking-wider text-[#004f7d]">Datos de la salida</CardTitle>
             </CardHeader>
 
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3">
                 <div className="space-y-1.5">
                     <Label className="flex items-center gap-1 text-xs font-semibold text-slate-600">
                         <Calendar className="h-3.5 w-3.5" /> Fecha
@@ -100,7 +100,7 @@ export function DepartureParams({ form, setForm, errors, clients }: Props) {
                                     className="h-10 rounded-none border-0 pl-9 text-xs shadow-none focus-visible:ring-0"
                                 />
                             </div>
-                            <ul className="max-h-60 overflow-y-auto py-1">
+                            <ul className="max-h-44 overflow-y-auto py-1">
                                 {matches.length === 0 && (
                                     <li className="px-3 py-4 text-center text-xs text-slate-400">
                                         No hay clientes con ese dato. Regístralo primero en Clientes.

@@ -60,7 +60,7 @@ export function NoMovementReport() {
             {data.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-1 animate-in fade-in duration-300">
                     <div className="rounded-xl border border-rose-200/60 border-l-4 border-l-rose-500 bg-rose-50/40 p-4 shadow-xs">
-                        <p className="text-[10px] uppercase tracking-wider font-semibold text-rose-900/80">Capital Inmovilizado Restante</p>
+                        <p className="text-[10px] uppercase tracking-wider font-semibold text-rose-900/80">Valor del stock sin movimiento (precio de venta)</p>
                         <p className="text-2xl font-bold mt-1 text-rose-950 tracking-tight">S/ {totalValue.toFixed(2)}</p>
                     </div>
                 </div>

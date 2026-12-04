@@ -55,9 +55,6 @@ export function BatchesTable({ batches }: Props) {
             header: 'Nº Lote',
             cell: ({ row }) => (
                 <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-primary/5 text-primary shrink-0">
-                        <Layers className="h-3.5 w-3.5" />
-                    </div>
                     <span className="font-mono font-bold text-slate-900 tracking-tight text-sm">
                         {row.original.batch_number}
                     </span>

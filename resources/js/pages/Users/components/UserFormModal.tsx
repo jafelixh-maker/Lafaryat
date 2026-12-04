@@ -10,6 +10,8 @@ import { Label } from '@/components/ui/label'
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
+import { roleLabel } from '@/hooks/use-can'
 import type { User } from '@/types'
 
 interface Props {
@@ -19,11 +21,6 @@ interface Props {
     roles: { id: number; name: string }[]
 }
 
-const ROLE_LABELS: Record<string, string> = {
-    super_admin: 'Super Admin',
-    admin: 'Administrador',
-    employee: 'Empleado',
-}
 
 function ModalContent({
     onOpenChange,
@@ -39,6 +36,8 @@ function ModalContent({
         email: user?.email ?? '',
         password: '',
         role: user?.role ?? '',
+        is_active: user?.is_active ?? true,
+        access_expires_at: user?.access_expires_at ? String(user.access_expires_at).slice(0, 10) : '',
     })
 
     function handleSubmit(e: React.FormEvent) {
@@ -142,24 +141,45 @@ function ModalContent({
             {/* Rol */}
             <div className="space-y-1.5">
                 <Label>
-                    Rol <span className="text-red-500">*</span>
+                    Perfil <span className="text-red-500">*</span>
                 </Label>
                 <Select
                     value={data.role}
                     onValueChange={(v) => setData('role', v)}
                 >
                     <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar rol" />
+                        <SelectValue placeholder="Seleccionar perfil" />
                     </SelectTrigger>
                     <SelectContent>
                         {roles.map((r) => (
                             <SelectItem key={r.id} value={r.name}>
-                                {ROLE_LABELS[r.name] ?? r.name}
+                                {roleLabel(r.name)}
                             </SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
                 {errors.role && <p className="text-sm text-red-600">{errors.role}</p>}
+            </div>
+
+            {/* Acceso: activo y fecha de vencimiento */}
+            <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                    <Label htmlFor="user-expires">Acceso hasta <span className="text-xs font-normal text-gray-400">(opcional)</span></Label>
+                    <Input
+                        id="user-expires"
+                        type="date"
+                        value={data.access_expires_at}
+                        onChange={(e) => setData('access_expires_at', e.target.value)}
+                    />
+                    {errors.access_expires_at && <p className="text-sm text-red-600">{errors.access_expires_at}</p>}
+                </div>
+                <div className="flex items-center justify-between rounded-lg border px-3">
+                    <div>
+                        <p className="text-sm font-medium">Usuario activo</p>
+                        <p className="text-xs text-gray-500">Si lo apagas, no podrá entrar</p>
+                    </div>
+                    <Switch checked={data.is_active} onCheckedChange={(v) => setData('is_active', v)} />
+                </div>
             </div>
 
             <DialogFooter>

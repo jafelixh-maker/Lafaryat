@@ -90,7 +90,6 @@
                     <th>Contacto</th>
                     <th>Productos</th>
                     <th>Ingresos en período</th>
-                    <th>Total comprado (S/)</th>
                 </tr>
             </thead>
             <tbody>
@@ -109,7 +108,6 @@
                         <td>{{ $lab->contact_name ?? '—' }}</td>
                         <td>{{ $lab->products_count ?? 0 }}</td>
                         <td>{{ $entries->count() }}</td>
-                        <td><strong>S/ {{ number_format($entries->sum('total_amount'), 2) }}</strong></td>
                     </tr>
                 @endforeach
             </tbody>

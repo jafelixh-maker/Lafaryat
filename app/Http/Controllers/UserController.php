@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Role;
@@ -56,22 +58,26 @@ class UserController extends Controller
         return back()->with('success', 'Usuario actualizado correctamente.');
     }
 
-    public function destroy(User $user): RedirectResponse
-    {
-        $this->authorize('users.delete');
-
-        $this->service->delete($user);
-
-        return back()->with('success', 'Usuario eliminado correctamente.');
-    }
-
-    public function resetPassword(User $user): RedirectResponse
+    /**
+     * El administrador asigna una contraseña nueva al usuario.
+     */
+    public function setPassword(Request $request, User $user): RedirectResponse
     {
         $this->authorize('users.edit');
 
-        $tempPassword = $this->service->resetPassword($user);
+        // Solo el super admin puede cambiar la contraseña de otro super admin
+        abort_if($user->isSuperAdmin() && ! $request->user()->isSuperAdmin(), 403);
 
-        return back()->with('success', "Contraseña reseteada. Nueva contraseña temporal: {$tempPassword}");
+        $data = $request->validate([
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+        ], [
+            'password.required' => 'Escribe la nueva contraseña.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
+        ]);
+
+        $user->update(['password' => Hash::make($data['password'])]);
+
+        return back()->with('success', "Contraseña de {$user->name} actualizada.");
     }
 
     private function getAssignableRoles(): \Illuminate\Support\Collection
@@ -80,9 +86,9 @@ class UserController extends Controller
         $user = auth()->user();
 
         if ($user->isSuperAdmin()) {
-            return Role::all(['id', 'name']);
+            return Role::orderBy('id')->get(['id', 'name']);
         }
 
-        return Role::whereIn('name', ['admin', 'employee'])->get(['id', 'name']);
+        return Role::where('name', '!=', 'super_admin')->orderBy('id')->get(['id', 'name']);
     }
 }

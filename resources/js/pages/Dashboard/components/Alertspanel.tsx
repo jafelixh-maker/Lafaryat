@@ -31,21 +31,20 @@ export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements
     }
 
     return (
-        <Card className="border-slate-100 shadow-sm bg-white h-[440px] gap-2 flex flex-col rounded-xl overflow-hidden">
+        <Card className="border-slate-100 shadow-sm bg-white h-[360px] gap-2 flex flex-col rounded-xl overflow-hidden">
             {/* Cabecera del Panel Fija */}
             <CardHeader className="border-b border-slate-50 shrink-0 pb-0!">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 p-0! m-0! flex items-center gap-2">
+                <CardTitle className="text-sm font-semibold text-[#003a5c] p-0! m-0! flex items-center gap-2">
                     Centro de Actividad y Alertas
                 </CardTitle>
             </CardHeader>
 
             {/* Contenedor con Flex-1 para ocupar el espacio restante de la Card */}
             <CardContent className="flex-1 flex flex-col min-h-0 ">
-                <Tabs defaultValue="stock" className="flex-1 flex flex-col min-h-0">
+                <Tabs defaultValue="activity" className="flex-1 flex flex-col min-h-0">
                     {/* Barra de Navegación de Pestañas Fija */}
                     <TabsList className="grid w-full grid-cols-3 h-10 bg-slate-100/80 p-1 rounded-xl shrink-0">
                         <TabsTrigger value="stock" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
-                            <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
                             Stock
                             {lowStockProducts.length > 0 && (
                                 <span className="ml-0.5 px-1.5 py-0.5 text-[9px] font-black bg-amber-500 text-white rounded-md font-mono">
@@ -54,7 +53,6 @@ export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements
                             )}
                         </TabsTrigger>
                         <TabsTrigger value="expiring" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
-                            <CalendarX className="h-3.5 w-3.5 text-rose-500" />
                             Vence
                             {expiringBatches.length > 0 && (
                                 <span className="ml-0.5 px-1.5 py-0.5 text-[9px] font-black bg-rose-500 text-white rounded-md font-mono">
@@ -63,7 +61,6 @@ export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements
                             )}
                         </TabsTrigger>
                         <TabsTrigger value="activity" className="text-xs font-bold rounded-lg data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm gap-1.5 transition-all cursor-pointer">
-                            <Clock className="h-3.5 w-3.5 text-primary" />
                             Kardex
                         </TabsTrigger>
                     </TabsList>

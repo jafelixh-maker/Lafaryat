@@ -47,7 +47,7 @@ export default function DepartureShow({ departure }: Props) {
         <>
             <Head title={`Salida ${departure.departure_number}`} />
 
-            <div className="flex flex-col gap-6 p-8 bg-slate-50/50">
+            <div className="lafaryat-page">
 
                 {/* ── Cabecera Ejecutiva de Auditoría ──────────────── */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">

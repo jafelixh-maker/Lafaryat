@@ -21,8 +21,9 @@ interface LabRow {
 }
 
 export function LaboratoryReport({ laboratories }: Props) {
-    const today = new Date().toISOString().split('T')[0]
-    const firstDay = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]
+    const now = new Date()
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const firstDay = today
 
     const [filters, setFilters] = useState({ laboratory_id: '', date_from: firstDay, date_to: today })
     const [data, setData] = useState<LabRow[]>([])
@@ -91,7 +92,6 @@ export function LaboratoryReport({ laboratories }: Props) {
                     <TableHead className="font-semibold text-xs py-3 text-slate-700">Identificación RUC</TableHead>
                     <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Productos Suministrados</TableHead>
                     <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Órdenes Ejecutadas</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-right text-slate-700">Inversión Adquisición</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -101,9 +101,6 @@ export function LaboratoryReport({ laboratories }: Props) {
                         <TableCell className="font-mono text-slate-400 text-[11px] py-3">{row.ruc}</TableCell>
                         <TableCell className="text-center text-slate-600 py-3">{row.products}</TableCell>
                         <TableCell className="text-center text-slate-600 py-3">{row.total_entries}</TableCell>
-                        <TableCell className="text-right font-bold text-slate-950 py-3">
-                            S/ {row.total_purchased.toFixed(2)}
-                        </TableCell>
                     </TableRow>
                 ))}
             </TableBody>

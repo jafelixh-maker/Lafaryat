@@ -165,9 +165,8 @@
                     <th>Producto</th>
                     <th>Categoría</th>
                     <th>Laboratorio</th>
-                    <th>SKU</th>
+                    <th>Código</th>
                     <th>Stock actual</th>
-                    <th>Stock mín.</th>
                     <th>Estado</th>
                     <th>P. Venta</th>
                 </tr>
@@ -190,7 +189,6 @@
                         <td>{{ $product['laboratory'] }}</td>
                         <td>{{ $product['sku'] }}</td>
                         <td><strong>{{ $product['current_stock'] }}</strong></td>
-                        <td>{{ $product['min_stock'] }}</td>
                         <td><span class="badge {{ $status['class'] }}">{{ $status['label'] }}</span></td>
                         <td>S/ {{ $product['sale_price'] }}</td>
                     </tr>

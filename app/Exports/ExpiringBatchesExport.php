@@ -65,7 +65,7 @@ class ExpiringBatchesExport implements
                 'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
                 'fill' => [
                     'fillType'   => Fill::FILL_SOLID,
-                    'startColor' => ['rgb' => '1e40af'],
+                    'startColor' => ['rgb' => '004f7d'],
                 ],
             ],
         ];

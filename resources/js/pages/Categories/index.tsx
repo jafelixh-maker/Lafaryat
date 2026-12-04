@@ -49,9 +49,6 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                 {/* ── Encabezado Principal ──────────────── */}
                 <div className="lafaryat-page-header">
                     <div className="flex items-center gap-4">
-                        <span className="lafaryat-page-icon">
-                            <Tag className="h-6 w-6 stroke-[2.5]" />
-                        </span>
                         <div>
                             <h1 className="text-2xl font-bold tracking-tight text-slate-950">Categorías de Productos</h1>
                             <p className="text-xs text-slate-400 mt-0.5">
@@ -69,13 +66,13 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                 </div>
 
                 {/* ── Grid de Alta Separación Visual ──────────────── */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-2 h-full">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
                     {/* 📦 SECCIÓN A: CATÁLOGO DE TABLA MODERNA (Ocupa la columna ancha izquierda) */}
-                    <div className="lg:col-span-8 xl:col-span-9 bg-white h-full p-6 rounded-2xl border border-slate-200/60 shadow-sm">
+                    <div className="lg:col-span-8 xl:col-span-9 bg-white p-4 rounded-lg border border-[#004f7d]/10 shadow-sm">
                         <div>
-                            <h2 className="text-sm font-bold text-slate-800 tracking-tight">Familias y Subclases</h2>
-                            <p className="text-[11px] font-medium text-slate-400">Organización lógica para el control del Kardex</p>
+                            <h2 className="text-base font-semibold text-[#003a5c]">Categorías y subcategorías</h2>
+                            <p className="text-xs text-slate-500">Ordenadas por familia</p>
                         </div>
 
                         <CategoriesTable
@@ -89,7 +86,7 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                     </div>
 
                     {/* 📊 SECCIÓN B: PANEL ANALÍTICO DE JERARQUÍAS (Ocupa la columna lateral derecha) */}
-                    <div className="lg:col-span-4 xl:col-span-3 space-y-4 lg:sticky lg:top-6">
+                    <div className="lg:col-span-4 xl:col-span-3 space-y-4 lg:sticky lg:top-0">
 
                         {/* Tarjeta Ejecutiva del Resumen */}
                         <Card className="border-slate-200/80 shadow-md bg-white overflow-hidden rounded-2xl transition-all">
@@ -107,9 +104,6 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                                 {/* Categorías Raíz */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                                            <Tag className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Categorías Raíz</span>
                                     </div>
                                     <span className="text-sm font-bold text-slate-900 font-mono">{stats.roots}</span>
@@ -118,9 +112,6 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                                 {/* Subcategorías Dependientes */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-slate-100 text-slate-500">
-                                            <GitCommit className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Subcategorías</span>
                                     </div>
                                     <span className="text-sm font-bold text-slate-900 font-mono">{stats.subcategories}</span>
@@ -129,9 +120,6 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                                 {/* Categorías Activas */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-                                            <ShieldCheck className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Clases Activas</span>
                                     </div>
                                     <span className="text-sm font-bold text-emerald-600 font-mono">{stats.active}</span>
@@ -140,9 +128,6 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                                 {/* Categorías Inactivas (Color Ámbar Corporativo) */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
-                                            <ShieldAlert className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Clases Inactivas</span>
                                     </div>
                                     <span className="text-sm font-bold text-amber-600 font-mono">{stats.inactive}</span>
@@ -151,9 +136,6 @@ export default function CategoriesIndex({ categories, parentOptions }: Props) {
                                 {/* Stock Global Mapeado */}
                                 <div className="flex items-center justify-between pt-1">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600">
-                                            <Layers className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Ítems Catalogados</span>
                                     </div>
                                     <span className="text-sm font-bold text-slate-900 font-mono">

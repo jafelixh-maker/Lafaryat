@@ -106,39 +106,41 @@
     --sidebar-ring: #7cc242;
 }
 
+/* Tema oscuro con los azules de la marca */
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: #0d1822;
+    --foreground: #e3eaf1;
+    --card: #13222f;
+    --card-foreground: #e3eaf1;
+    --popover: #13222f;
+    --popover-foreground: #e3eaf1;
+    --primary: #1f78ad;
+    --primary-foreground: #ffffff;
+    --secondary: #1b2d3d;
+    --secondary-foreground: #e3eaf1;
+    --muted: #1b2d3d;
+    --muted-foreground: #93a6b8;
+    --accent: #1b2d3d;
+    --accent-foreground: #e3eaf1;
     --destructive: oklch(0.396 0.141 25.723);
     --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --border: #24384a;
+    --input: #2a4256;
+    --ring: #4aa3d8;
+    --chart-1: #4aa3d8;
+    --chart-2: #7cc242;
+    --chart-3: #f2b134;
+    --chart-4: #b48ae0;
+    --chart-5: #ef6f6c;
+    --app-bg: #0d1822;
+    --sidebar: #0a1520;
+    --sidebar-foreground: rgb(255 255 255 / 0.82);
+    --sidebar-primary: #7cc242;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgb(255 255 255 / 0.08);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgb(255 255 255 / 0.08);
+    --sidebar-ring: #7cc242;
 }
 
 @layer base {
@@ -147,7 +149,7 @@
     }
 
     body {
-        @apply bg-[#eef3f7] text-foreground antialiased;
+        @apply bg-[var(--app-bg)] text-foreground antialiased;
     }
 
     ::selection {
@@ -171,27 +173,14 @@
         box-shadow: 0 0 0 1000px #ffffff inset;
     }
 
-    /* Página: fondo suave de la marca; las tarjetas y tablas resaltan en blanco */
+    /* Página: menos relleno para aprovechar el espacio */
     .lafaryat-page {
-        @apply flex min-h-full flex-col gap-6 bg-transparent p-5 md:p-7;
+        @apply flex min-h-full flex-col gap-4 bg-transparent p-4 md:p-5;
     }
 
+    /* Encabezado simple: título y acciones en una línea, sin tarjeta */
     .lafaryat-page-header {
-        @apply relative flex flex-col gap-4 overflow-hidden rounded-xl border border-[#004f7d]/10 bg-white px-5 py-4 shadow-[0_1px_2px_rgb(0_63_99/0.06)] md:flex-row md:items-center md:justify-between;
-    }
-
-    /* Franja con los colores del logo en el borde izquierdo del encabezado */
-    .lafaryat-page-header::before {
-        content: '';
-        @apply absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#004f7d] to-[#7cc242];
-    }
-
-    .lafaryat-page-icon {
-        @apply flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#004f7d] to-[#0a6aa1] text-white shadow-sm;
-    }
-
-    .lafaryat-page-header h1 {
-        @apply text-[#003a5c];
+        @apply flex flex-col gap-3 border-b border-[#004f7d]/12 pb-3 md:flex-row md:items-end md:justify-between;
     }
 
     /* Tarjetas y tablas: borde suave y sombra ligera sobre el fondo azulado */
@@ -200,10 +189,45 @@
     }
 
     [data-slot='table-header'] [data-slot='table-row'] {
-        @apply bg-[#f3f7fa];
+        @apply bg-[#f3f7fa] dark:bg-[#172a3a];
     }
 
     [data-slot='table-head'] {
-        @apply text-[11px] font-semibold uppercase tracking-wide text-[#3d5a73];
+        @apply text-[11px] font-semibold uppercase tracking-wide text-[#3d5a73] dark:text-[#93a6b8];
     }
 }
+
+/* Título de cada página (fuera de capas para ganar a las clases de tamaño) */
+.lafaryat-page-header h1 {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #003a5c;
+}
+
+.lafaryat-page-header h1 + p {
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #5b7083;
+}
+
+/* ── Tema oscuro: adapta los colores fijos usados en las pantallas ── */
+.dark .lafaryat-page-header h1 { color: #e3eaf1; }
+.dark .lafaryat-page-header h1 + p { color: #93a6b8; }
+.dark .lafaryat-page-header { border-color: #24384a; }
+
+.dark :is(.bg-white, .bg-white\/80, .bg-white\/90, .bg-white\/95, .bg-\[\#fafcfd\], .bg-\[\#f8fafc\]) { background-color: var(--card); }
+.dark :is(.bg-slate-50, .bg-slate-50\/30, .bg-slate-50\/40, .bg-slate-50\/50, .bg-slate-50\/60, .bg-slate-50\/70, .bg-slate-50\/80, .bg-gray-50, .bg-sky-50, .bg-\[\#f1f6fa\], .bg-\[\#f3f7fa\], .bg-slate-100, .bg-slate-100\/60, .bg-slate-100\/80, .bg-slate-200\/50) { background-color: #172a3a; }
+.dark :is(.bg-\[\#eef3f7\], .bg-slate-50\/60) { background-color: var(--app-bg); }
+.dark :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-gray-900, .text-gray-800, .text-\[\#003a5c\], .text-\[\#0f172a\]) { color: #e3eaf1; }
+.dark :is(.text-slate-700, .text-slate-600, .text-gray-700, .text-gray-600, .text-\[\#35546d\], .text-\[\#3d5a73\]) { color: #b9c7d4; }
+.dark :is(.text-slate-500, .text-slate-400, .text-gray-500, .text-gray-400) { color: #8ea2b4; }
+.dark :is(.text-\[\#004f7d\], .text-primary) { color: #6cb8e6; }
+.dark :is(.border-slate-50, .border-slate-100, .border-slate-100\/70, .border-slate-100\/80, .border-slate-200, .border-slate-200\/60, .border-slate-200\/70, .border-slate-200\/80, .border-\[\#004f7d\]\/10, .border-\[\#004f7d\]\/12, .border-\[\#004f7d\]\/15) { border-color: #24384a; }
+.dark :is(.divide-slate-100, .divide-slate-50) > :not(:last-child) { border-color: #24384a; }
+.dark :is(.bg-emerald-50, .bg-emerald-50\/60) { background-color: rgb(16 185 129 / 0.12); }
+.dark :is(.bg-amber-50, .bg-amber-50\/60) { background-color: rgb(245 158 11 / 0.12); }
+.dark :is(.bg-rose-50, .bg-rose-50\/60) { background-color: rgb(244 63 94 / 0.12); }
+.dark input[type='date'] { color-scheme: dark; }

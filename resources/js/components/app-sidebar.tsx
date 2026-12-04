@@ -1,18 +1,18 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
-    ClipboardList,
-    LayoutGrid,
-    Package,
-    ScanBarcode,
-    Tag,
-    Archive,
-    UserCog,
-    Settings,
-    BarChart3,
-    PackagePlus,
-    PackageMinus,
-    FlaskConical,
-    UsersRound,
+    ArrowDownToLine,
+    ArrowUpFromLine,
+    Boxes,
+    Building2,
+    FileBarChart,
+    History,
+    Home,
+    Layers,
+    Pill,
+    Send,
+    ShieldCheck,
+    Tags,
+    Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -26,56 +26,49 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useCan } from '@/hooks/use-can';
 import { dashboard } from '@/routes';
 import type { NavItem, User } from '@/types';
 
+type Item = NavItem & { permission?: string };
+
+// Cada opción se muestra solo si el perfil del usuario tiene ese módulo
+const OPERATIONS: Item[] = [
+    { title: 'Inicio', href: '/', icon: Home },
+    { title: 'Nueva salida', href: '/departures/create', icon: Send, permission: 'departures.create' },
+    { title: 'Salidas', href: '/departures', icon: ArrowUpFromLine, permission: 'departures.view' },
+    { title: 'Ingresos', href: '/entries', icon: ArrowDownToLine, permission: 'entries.view' },
+    { title: 'Movimientos', href: '/stock-movements', icon: History, permission: 'stock_movements.view' },
+];
+
+const INVENTORY: Item[] = [
+    { title: 'Clientes', href: '/clients', icon: Building2, permission: 'clients.view' },
+    { title: 'Productos', href: '/products', icon: Pill, permission: 'products.view' },
+    { title: 'Lotes', href: '/batches', icon: Boxes, permission: 'batches.view' },
+    { title: 'Categorías', href: '/categories', icon: Tags, permission: 'categories.view' },
+    { title: 'Laboratorios', href: '/laboratories', icon: Layers, permission: 'laboratories.view' },
+];
+
+const ADMINISTRATION: Item[] = [
+    { title: 'Reportes', href: '/reports', icon: FileBarChart, permission: 'reports.view' },
+    { title: 'Usuarios', href: '/users', icon: Users, permission: 'users.view' },
+];
 
 export function AppSidebar() {
+    const { auth } = usePage().props as { auth: { user: User | null } };
+    const can = useCan();
+    const isSuperAdmin = auth?.user?.role === 'super_admin';
 
-    const { auth } = usePage().props as {
-        auth: { user: User | null }
-    }
-    const role = auth?.user?.role
+    const visible = (items: Item[]) => items.filter((item) => !item.permission || can(item.permission));
 
-    const isSuperAdmin = role === 'super_admin'
-    const isAdmin = role === 'admin' || isSuperAdmin
-    const isEmployee = role === 'employee' || isAdmin  // employee ve menos que admin
-
-    const operationsItems: NavItem[] = [
-        { title: 'Dashboard', href: '/', icon: LayoutGrid },
-
-        ...(isEmployee ? [
-            { title: 'Nueva salida', href: '/departures/create', icon: ScanBarcode },
-            { title: 'Ingresos', href: '/entries', icon: PackagePlus },
-            { title: 'Salidas', href: '/departures', icon: PackageMinus },
-            { title: 'Movimientos', href: '/stock-movements', icon: ClipboardList },
-        ] : []),
-    ];
-
-    const inventoryItems: NavItem[] = [
-        ...(isAdmin ? [
-            { title: 'Laboratorios', href: '/laboratories', icon: FlaskConical },
-            { title: 'Clientes', href: '/clients', icon: UsersRound },
-            { title: 'Categorías', href: '/categories', icon: Tag },
-            { title: 'Productos', href: '/products', icon: Package },
-            { title: 'Lotes', href: '/batches', icon: Archive },
-        ] : []),
-    ];
-
-    const administrationItems: NavItem[] = [
-        ...(isAdmin ? [
-            { title: 'Reportes', href: '/reports', icon: BarChart3 },
-            { title: 'Usuarios', href: '/users', icon: UserCog },
-        ] : []),
-
-        ...(isSuperAdmin ? [
-            { title: 'Configuración', href: '/settings', icon: Settings },
-        ] : []),
+    const administration = [
+        ...visible(ADMINISTRATION),
+        ...(isSuperAdmin ? [{ title: 'Perfiles', href: '/roles', icon: ShieldCheck }] : []),
     ];
 
     return (
-        <Sidebar collapsible="icon" variant="sidebar" className="border-r-0 [&>[data-sidebar=sidebar]]:bg-gradient-to-b [&>[data-sidebar=sidebar]]:from-[#004f7d] [&>[data-sidebar=sidebar]]:to-[#00304d]">
-            <SidebarHeader className="border-b border-white/10 px-3 py-4">
+        <Sidebar collapsible="icon" variant="sidebar" className="border-r-0 [&>[data-sidebar=sidebar]]:bg-gradient-to-b [&>[data-sidebar=sidebar]]:from-[#004f7d] [&>[data-sidebar=sidebar]]:to-[#00304d] dark:[&>[data-sidebar=sidebar]]:from-[#0b1d2b] dark:[&>[data-sidebar=sidebar]]:to-[#07131c]">
+            <SidebarHeader className="border-b border-white/10 px-3 py-3">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild className="h-12 hover:bg-white/10 hover:text-white">
@@ -88,9 +81,9 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={operationsItems} label="Operaciones" />
-                <NavMain items={inventoryItems} label="Inventario" />
-                <NavMain items={administrationItems} label="Administración" />
+                <NavMain items={visible(OPERATIONS)} label="Operaciones" />
+                <NavMain items={visible(INVENTORY)} label="Inventario" />
+                <NavMain items={administration} label="Administración" />
             </SidebarContent>
 
             <SidebarFooter>

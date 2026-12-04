@@ -26,7 +26,7 @@ class StoreEntryRequest extends FormRequest
             'details.*.expiration_date'        => ['required_without:details.*.batch_id', 'nullable', 'date'],
             'details.*.manufacturing_date'     => ['nullable', 'date'],
             'details.*.quantity'               => ['required', 'integer', 'min:1'],
-            'details.*.unit_price'             => ['required', 'numeric', 'min:0'],
+            'details.*.unit_price'             => ['nullable', 'numeric', 'min:0'],
         ];
     }
 

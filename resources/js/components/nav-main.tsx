@@ -31,11 +31,11 @@ export function NavMain({ items = [], label }: NavMainProps) {
                             asChild
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: item.title }}
-                            className="h-9 rounded-lg px-3 text-white/75 transition-colors hover:bg-white/10 hover:text-white data-[active=true]:bg-white data-[active=true]:font-semibold data-[active=true]:text-[#004f7d] data-[active=true]:shadow-md [&[data-active=true]>svg]:text-[#4f9a1f]"
+                            className="h-9 rounded-md px-3 text-white/80 transition-colors hover:bg-white/10 hover:text-white data-[active=true]:bg-white/15 data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-[inset_3px_0_0_#7cc242] [&>svg]:stroke-[1.75]"
                         >
                             <Link href={item.href} prefetch>
                                 {item.icon && <item.icon />}
-                                <span className="text-xs">{item.title}</span>
+                                <span className="text-[13px]">{item.title}</span>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

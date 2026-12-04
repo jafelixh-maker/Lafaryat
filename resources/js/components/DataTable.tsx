@@ -31,11 +31,11 @@ export function DataTable<TData, TValue>({
     })
 
     return (
-        <div className="overflow-hidden rounded-xl border border-[#004f7d]/10 bg-white">
+        <div className="overflow-hidden rounded-lg border border-[#004f7d]/10 bg-white dark:border-[#24384a] dark:bg-transparent">
             <Table>
                 <TableHeader>
                     {table.getHeaderGroups().map((headerGroup) => (
-                        <TableRow key={headerGroup.id} className="border-b border-[#004f7d]/10 bg-[#f1f6fa] hover:bg-[#f1f6fa]">
+                        <TableRow key={headerGroup.id} className="border-b border-[#004f7d]/10 bg-[#f1f6fa] hover:bg-[#f1f6fa] dark:border-[#24384a] dark:bg-[#172a3a]">
                             {headerGroup.headers.map((header) => (
                                 <TableHead key={header.id} className="h-11 px-4 text-[11px] font-bold uppercase tracking-wide text-[#35546d]">
                                     {header.isPlaceholder
@@ -49,9 +49,9 @@ export function DataTable<TData, TValue>({
                 <TableBody>
                     {table.getRowModel().rows?.length ? (
                         table.getRowModel().rows.map((row) => (
-                            <TableRow key={row.id} className="transition-colors odd:bg-white even:bg-[#fafcfd] hover:bg-[#7cc242]/8">
+                            <TableRow key={row.id} className="transition-colors odd:bg-white even:bg-[#f7fafc] hover:bg-[#7cc242]/10 dark:odd:bg-transparent dark:even:bg-white/[0.03] dark:border-[#24384a]">
                                 {row.getVisibleCells().map((cell) => (
-                                    <TableCell key={cell.id} className="px-4 py-3">
+                                    <TableCell key={cell.id} className="px-4 py-2.5 text-sm">
                                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                     </TableCell>
                                 ))}

@@ -46,7 +46,7 @@ export default function EntryShow({ entry }: Props) {
         <>
             <Head title={`Ingreso ${entry.entry_number}`} />
 
-            <div className="flex flex-col gap-6 p-8 bg-slate-50/60 h-full ">
+            <div className="lafaryat-page">
                 {/* ── Encabezado Principal ── */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
                     <div className="flex items-center gap-3">
@@ -133,9 +133,6 @@ export default function EntryShow({ entry }: Props) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
                     <Card className="border-slate-100 shadow-sm bg-white rounded-xl">
                         <CardHeader className=" flex flex-row items-center gap-2 space-y-0">
-                            <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                                <Building2 className="h-4 w-4" />
-                            </div>
                             <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Variedad de Fármacos</CardTitle>
                         </CardHeader>
                         <CardContent>
@@ -145,9 +142,6 @@ export default function EntryShow({ entry }: Props) {
 
                     <Card className="border-slate-100 shadow-sm bg-white rounded-xl">
                         <CardHeader className=" flex flex-row items-center gap-2 space-y-0">
-                            <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                                <Printer className="h-4 w-4" />
-                            </div>
                             <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Volumen Físico Total</CardTitle>
                         </CardHeader>
                         <CardContent>
@@ -157,13 +151,10 @@ export default function EntryShow({ entry }: Props) {
 
                     <Card className="border-slate-100 shadow-sm bg-white rounded-xl">
                         <CardHeader className=" flex flex-row items-center gap-2 space-y-0">
-                            <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-                                <FileText className="h-4 w-4" />
-                            </div>
-                            <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Valor Neto Inversión</CardTitle>
+                            <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Unidades ingresadas</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="font-black text-emerald-600 text-sm font-mono">S/ {parseFloat(entry.total_amount).toFixed(2)}</p>
+                            <p className="font-black text-emerald-600 text-sm font-mono">{(entry.details ?? []).reduce((sum, d) => sum + Number(d.quantity), 0)}</p>
                         </CardContent>
                     </Card>
                 </div>
@@ -232,8 +223,6 @@ export default function EntryShow({ entry }: Props) {
                                     <TableHead>Lote Asignado</TableHead>
                                     <TableHead>Vencimiento</TableHead>
                                     <TableHead className="text-center w-24">Cantidad</TableHead>
-                                    <TableHead className="text-right w-32">Costo U.</TableHead>
-                                    <TableHead className="text-right w-32">Subtotal</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody className="text-xs font-semibold text-slate-700">
@@ -260,26 +249,10 @@ export default function EntryShow({ entry }: Props) {
                                         <TableCell className="text-center font-mono font-bold text-slate-900">
                                             {detail.quantity}
                                         </TableCell>
-                                        <TableCell className="text-right font-mono text-slate-600">
-                                            S/ {parseFloat(detail.unit_price).toFixed(2)}
-                                        </TableCell>
-                                        <TableCell className="text-right font-mono font-bold text-slate-900">
-                                            S/ {parseFloat(detail.subtotal).toFixed(2)}
-                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
                         </Table>
-
-                        {/* Bloque de Cierre de Totales Líquidos */}
-                        <div className="flex justify-end p-4 pb-0 border-t border-slate-100 bg-slate-50/20">
-                            <div className="text-right space-y-0.5">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Neto Documento</p>
-                                <p className="text-2xl font-black text-slate-950 font-mono tracking-tight">
-                                    S/ {parseFloat(entry.total_amount).toFixed(2)}
-                                </p>
-                            </div>
-                        </div>
                     </CardContent>
                 </Card>
             </div>

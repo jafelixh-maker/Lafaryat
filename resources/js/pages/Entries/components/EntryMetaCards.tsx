@@ -14,9 +14,6 @@ export function EntryMetaCards({ totalItems, totalQuantity, totalAmount }: Props
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
             <Card className="border-slate-100 py-4 shadow-sm bg-white rounded-xl">
                 <CardHeader className="flex flex-row items-center gap-2 space-y-0">
-                    <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                        <Layers className="h-4 w-4" />
-                    </div>
                     <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Variedad de Fármacos</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -26,9 +23,6 @@ export function EntryMetaCards({ totalItems, totalQuantity, totalAmount }: Props
 
             <Card className="border-slate-100 py-4 shadow-sm bg-white rounded-xl">
                 <CardHeader className="flex flex-row items-center gap-2 space-y-0">
-                    <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                        <ShoppingBag className="h-4 w-4" />
-                    </div>
                     <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Volumen Unidades</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -38,9 +32,6 @@ export function EntryMetaCards({ totalItems, totalQuantity, totalAmount }: Props
 
             <Card className="border-slate-100 py-4 shadow-sm bg-white rounded-xl">
                 <CardHeader className="flex flex-row items-center gap-2 space-y-0">
-                    <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-                        <Landmark className="h-4 w-4" />
-                    </div>
                     <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Costo Total Guía</CardTitle>
                 </CardHeader>
                 <CardContent>

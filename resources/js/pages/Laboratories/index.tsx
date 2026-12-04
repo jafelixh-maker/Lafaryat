@@ -46,9 +46,6 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
                 {/* ── Encabezado Principal ──────────────── */}
                 <div className="lafaryat-page-header">
                     <div className="flex items-center gap-4">
-                        <span className="lafaryat-page-icon">
-                            <FlaskConical className="h-6 w-6 stroke-[2.5]" />
-                        </span>
                         <div>
                             <h1 className="text-2xl font-bold tracking-tight text-slate-950">Laboratorios / Proveedores</h1>
                             <p className="text-xs  text-slate-400 mt-0.5">
@@ -66,7 +63,7 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
                 </div>
 
                 {/* ── Grid Asimétrico con alta separación visual ──────────────── */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start h-full mt-2">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
                     {/* 📦 SECCIÓN A: CATÁLOGO DE TARJETAS (Ocupa 8 columnas en LG, 9 en XL) */}
                     <div className="lg:col-span-8 xl:col-span-9 space-y-6 bg-white h-full p-6 rounded-2xl border border-slate-200/60 shadow-sm">
@@ -104,9 +101,6 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
                                 {/* Total Registrados */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-slate-50 text-slate-500">
-                                            <Building2 className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Total Proveedores</span>
                                     </div>
                                     <span className="text-sm font-bold text-slate-900 font-mono">{stats.total}</span>
@@ -115,9 +109,6 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
                                 {/* Activos */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-                                            <ShieldCheck className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Activo</span>
                                     </div>
                                     <span className="text-sm font-bold text-emerald-600 font-mono">{stats.active}</span>
@@ -126,9 +117,6 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
                                 {/* Inactivos */}
                                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
-                                            <ShieldAlert className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Inactivo</span>
                                     </div>
                                     <span className="text-sm font-bold text-amber-600 font-mono">{stats.inactive}</span>
@@ -137,9 +125,6 @@ export default function LaboratoriesIndex({ laboratories }: Props) {
                                 {/* Productos Vinculados */}
                                 <div className="flex items-center justify-between pt-1">
                                     <div className="flex items-center gap-2.5 text-xs font-bold text-slate-600">
-                                        <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                                            <Layers className="h-3.5 w-3.5" />
-                                        </div>
                                         <span>Fármacos Vinculados</span>
                                     </div>
                                     <span className="text-sm font-bold text-slate-900 font-mono">{stats.totalProducts} <span className="text-[10px] text-slate-400">uds.</span></span>

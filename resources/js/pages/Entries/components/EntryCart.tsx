@@ -28,7 +28,7 @@ export function EntryCart({ details, updateDetailField, removeDetail, errors }: 
         <Card className="border-slate-100 shadow-sm h-full bg-white rounded-xl">
             <CardHeader className="py-3 border-b flex items-center border-slate-50">
                 <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Detalle de Medicamentos Cargados
+                    Productos del ingreso
                 </CardTitle>
             </CardHeader>
             <CardContent className="px-4 py-0 h-full">
@@ -53,8 +53,6 @@ export function EntryCart({ details, updateDetailField, removeDetail, errors }: 
                                     <TableHead className="w-28">Nº Lote</TableHead>
                                     <TableHead className="w-36">Vencimiento</TableHead>
                                     <TableHead className="text-center w-20">Cant.</TableHead>
-                                    <TableHead className="text-right w-24">Costo U.</TableHead>
-                                    <TableHead className="text-right w-24">Subtotal</TableHead>
                                     <TableHead className="w-10" />
                                 </TableRow>
                             </TableHeader>
@@ -89,18 +87,6 @@ export function EntryCart({ details, updateDetailField, removeDetail, errors }: 
                                                 value={item.quantity}
                                                 onChange={(e) => updateDetailField(i, 'quantity', e.target.value)}
                                             />
-                                        </TableCell>
-                                        <TableCell>
-                                            <Input
-                                                type="number"
-                                                step="0.01"
-                                                className="h-7 w-20 text-right font-bold font-mono rounded-md border-slate-200 ml-auto"
-                                                value={item.unit_price === 0 ? '' : item.unit_price}
-                                                onChange={(e) => updateDetailField(i, 'unit_price', e.target.value)}
-                                            />
-                                        </TableCell>
-                                        <TableCell className="text-right font-bold text-slate-800 font-mono">
-                                            S/ {(item.quantity * item.unit_price).toFixed(2)}
                                         </TableCell>
                                         <TableCell>
                                             <Button variant="ghost" size="icon" className="h-7 w-7 text-slate-400 hover:text-rose-500 rounded-lg" onClick={() => removeDetail(i)}>

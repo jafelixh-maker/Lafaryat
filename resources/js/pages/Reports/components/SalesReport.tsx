@@ -24,8 +24,9 @@ const TYPE_LABELS: Record<string, string> = {
 }
 
 export function SalesReport() {
-    const today = new Date().toISOString().split('T')[0]
-    const firstDay = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]
+    const now = new Date()
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const firstDay = today
 
     const [filters, setFilters] = useState({ date_from: firstDay, date_to: today })
     const [data, setData] = useState<SaleRow[]>([])
@@ -63,22 +64,21 @@ export function SalesReport() {
         <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">Rango de Apertura</Label>
+                    <Label className="text-xs font-semibold text-slate-700">Desde</Label>
                     <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-9 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
                 </div>
                 <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-slate-700">Rango de Cierre</Label>
+                    <Label className="text-xs font-semibold text-slate-700">Hasta</Label>
                     <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-9 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
                 </div>
             </div>
 
             {summary && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-1 animate-in fade-in duration-300">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 animate-in fade-in duration-300">
                     {[
-                        { label: 'Ingresos Facturados (Ventas)', value: `S/ ${summary.total_sales.toFixed(2)}`, color: 'border-l-[#004f7d] bg-sky-50/20 text-slate-900' },
-                        { label: 'Unidades Despachadas', value: summary.total_departures, color: 'border-l-slate-400 bg-slate-50 text-slate-900' },
-                        { label: 'Carga de Inventario (Entradas)', value: summary.total_entries, color: 'border-l-emerald-500 bg-emerald-50/20 text-emerald-950' },
-                        { label: 'Inversión en Adquisiciones', value: `S/ ${summary.total_purchased.toFixed(2)}`, color: 'border-l-amber-500 bg-amber-50/20 text-amber-950' },
+                        { label: 'Total de salidas (S/)', value: `S/ ${summary.total_sales.toFixed(2)}`, color: 'border-l-[#004f7d] bg-sky-50/20 text-slate-900' },
+                        { label: 'Salidas registradas', value: summary.total_departures, color: 'border-l-slate-400 bg-slate-50 text-slate-900' },
+                        { label: 'Ingresos registrados', value: summary.total_entries, color: 'border-l-emerald-500 bg-emerald-50/20 text-emerald-950' },
                     ].map((s) => (
                         <div key={s.label} className={`rounded-xl border border-slate-200/70 border-l-4 p-4 shadow-xs ${s.color}`}>
                             <p className="text-[10px] uppercase tracking-wider font-semibold opacity-75">{s.label}</p>

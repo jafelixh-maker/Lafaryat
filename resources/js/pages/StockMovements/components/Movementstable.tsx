@@ -45,10 +45,10 @@ export function MovementsTable({ movements }: Props) {
             header: 'Fecha / Hora',
             cell: ({ row }) => (
                 <div className="space-y-0.5">
-                    <p className="text-xs font-bold text-slate-800">
+                    <p className="text-sm font-semibold text-slate-800">
                         {new Date(row.original.moved_at).toLocaleDateString('es-PE')}
                     </p>
-                    <p className="text-[10px] font-medium text-slate-400">
+                    <p className="text-xs text-slate-500">
                         {new Date(row.original.moved_at).toLocaleTimeString('es-PE', {
                             hour: '2-digit', minute: '2-digit',
                         })}
@@ -76,8 +76,8 @@ export function MovementsTable({ movements }: Props) {
             accessorKey: 'product.name',
             header: 'Producto',
             cell: ({ row }) => (
-                <div className="max-w-[240px]">
-                    <p className="font-bold text-slate-800 text-sm truncate">
+                <div className="min-w-[220px]">
+                    <p className="font-semibold text-slate-800 text-sm leading-snug">
                         {row.original.product?.name ?? '—'}
                     </p>
                     <p className="text-[11px] text-slate-400 font-medium">
@@ -103,46 +103,38 @@ export function MovementsTable({ movements }: Props) {
                 const isPositive = qty > 0
 
                 return (
-                    <span className={`font-bold text-sm tracking-tight ${isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    <span className={`font-mono text-base font-bold ${isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
                         {isPositive ? '+' : ''}{qty}
                     </span>
                 )
             },
         },
         {
-            id: 'stock',
-            header: 'Evolución Lote',
+            id: 'stock_before',
+            header: 'Stock antes',
             cell: ({ row }) => (
-                <div className="text-xs text-slate-400 font-medium flex items-center gap-1.5">
-                    <span className="font-mono">{row.original.stock_before}</span>
-                    <span className="text-slate-300">→</span>
-                    <span className="font-mono font-bold text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded">
-                        {row.original.stock_after}
-                    </span>
-                </div>
+                <span className="font-mono text-sm font-semibold text-slate-600">{row.original.stock_before}</span>
+            ),
+        },
+        {
+            id: 'stock_after',
+            header: 'Stock después',
+            cell: ({ row }) => (
+                <span className="font-mono text-sm font-bold text-slate-900">{row.original.stock_after}</span>
             ),
         },
         {
             accessorKey: 'user.name',
             header: 'Usuario',
             cell: ({ row }) => (
-                <span className="text-xs font-semibold text-slate-600">{row.original.user?.name ?? '—'}</span>
-            ),
-        },
-        {
-            accessorKey: 'notes',
-            header: 'Notas / Glosa',
-            cell: ({ row }) => (
-                <span className="text-xs font-medium text-slate-500 max-w-xs truncate block" title={row.original.notes ?? ''}>
-                    {row.original.notes ?? '—'}
-                </span>
+                <span className="text-sm text-slate-600">{row.original.user?.name ?? '—'}</span>
             ),
         },
     ]
 
     return (
-        <Card className="border-slate-100 shadow-sm bg-white rounded-xl overflow-hidden">
-            <CardContent className="px-6">
+        <Card className="border-slate-100 shadow-sm bg-white rounded-xl overflow-hidden py-3">
+            <CardContent className="px-3">
                 <DataTable
                     columns={columns}
                     data={movements}

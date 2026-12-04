@@ -104,8 +104,8 @@ export default function DepartureCreate({ categories, clients }: Props) {
                 </div>
 
                 {/* Grid Bifocal Modular */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 h-full gap-6 items-start">
-                    <div className="lg:col-span-7 flex flex-col gap-6 h-full">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <div className="lg:col-span-7 flex flex-col gap-4">
                         <ProductSearch categories={categories} onBatchSelect={handleBatchSelect} />
                         <DepartureCart
                             cart={cart}
@@ -116,12 +116,12 @@ export default function DepartureCreate({ categories, clients }: Props) {
                         />
                     </div>
 
-                    <div className="lg:col-span-5 flex flex-col gap-2 lg:sticky lg:top-6 h-full">
+                    <div className="lg:col-span-5 flex flex-col gap-3 lg:sticky lg:top-0">
                         <DepartureParams form={form} setForm={setForm} errors={errors} clients={clients} />
 
                         {/* Caja de Totales */}
-                        <Card className="border-0 shadow-md bg-gradient-to-br from-[#004f7d] to-[#003a5c] text-white overflow-hidden h-full">
-                            <CardContent className="p-6 space-y-4 h-full flex flex-col justify-between">
+                        <Card className="border-0 shadow-md bg-gradient-to-br from-[#004f7d] to-[#003a5c] text-white overflow-hidden py-0">
+                            <CardContent className="p-4 space-y-3">
                                 <div className="flex items-center justify-between border-b border-white/15 pb-3">
                                     <div className="space-y-0.5">
                                         <p className="text-[10px] font-bold uppercase tracking-wider text-[#a9dc7a]">Resumen de la salida</p>

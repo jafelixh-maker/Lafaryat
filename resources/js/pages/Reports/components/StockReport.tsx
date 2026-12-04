@@ -129,9 +129,8 @@ export function StockReport({ categories, laboratories }: Props) {
                     <TableHead className="font-semibold text-xs py-3">Producto</TableHead>
                     <TableHead className="font-semibold text-xs py-3">Categoría</TableHead>
                     <TableHead className="font-semibold text-xs py-3">Laboratorio</TableHead>
-                    <TableHead className="font-semibold text-xs py-3">SKU / Cód</TableHead>
+                    <TableHead className="font-semibold text-xs py-3">Código</TableHead>
                     <TableHead className="font-semibold text-xs py-3 text-center">Stock actual</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-center">Stock Mín.</TableHead>
                     <TableHead className="font-semibold text-xs py-3 text-right">Precio Venta</TableHead>
                     <TableHead className="font-semibold text-xs py-3">Estado</TableHead>
                 </TableRow>
@@ -144,7 +143,6 @@ export function StockReport({ categories, laboratories }: Props) {
                         <TableCell className="text-slate-500 py-3">{row.laboratory}</TableCell>
                         <TableCell className="font-mono text-xs text-slate-400 py-3">{row.sku}</TableCell>
                         <TableCell className="text-center font-bold text-slate-900 py-3">{row.current_stock}</TableCell>
-                        <TableCell className="text-center text-slate-400 py-3">{row.min_stock}</TableCell>
                         <TableCell className="text-right font-medium text-slate-900 py-3">S/ {parseFloat(row.sale_price).toFixed(2)}</TableCell>
                         <TableCell className="py-3">
                             <Badge variant="outline" className={`text-[10px] px-2 py-0.5 rounded-md ${STATUS_CLASS[row.status] ?? ''}`}>

@@ -52,11 +52,10 @@ export function CriticalStockChart({ data }: Props) {
     const limitData = data.slice(0, 5)
 
     return (
-        <Card className="flex flex-col border-slate-100 shadow-sm bg-white h-[360px] p-6 justify-between rounded-xl overflow-hidden">
+        <Card className="flex flex-col border-slate-100 shadow-sm bg-white h-[320px] p-5 justify-between rounded-xl overflow-hidden">
             {/* Encabezado */}
             <div className="space-y-1">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-amber-500" />
+                <CardTitle className="text-sm font-semibold text-[#003a5c] flex items-center gap-2">
                     Monitoreo de Stock Crítico
                 </CardTitle>
                 <CardDescription className="text-xs text-slate-500">

@@ -22,9 +22,6 @@ export function DepartureMetaCards({ departure }: Props) {
             {/* Tarjeta de Cliente o Destino */}
             <Card className="border-slate-100 shadow-sm bg-white">
                 <CardHeader className="pb-2 flex flex-row items-center gap-2 space-y-0">
-                    <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                        <Landmark className="h-4 w-4" />
-                    </div>
                     <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Cliente / Destino</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -46,9 +43,6 @@ export function DepartureMetaCards({ departure }: Props) {
             {/* Tarjeta de Responsable */}
             <Card className="border-slate-100 shadow-sm bg-white">
                 <CardHeader className="pb-2 flex flex-row items-center gap-2 space-y-0">
-                    <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                        <User className="h-4 w-4" />
-                    </div>
                     <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Registrado Por</CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -60,9 +54,6 @@ export function DepartureMetaCards({ departure }: Props) {
             {/* Tarjeta de Observaciones */}
             <Card className="border-slate-100 shadow-sm bg-white">
                 <CardHeader className="pb-2 flex flex-row items-center gap-2 space-y-0">
-                    <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                        <FileText className="h-4 w-4" />
-                    </div>
                     <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400">Observaciones</CardTitle>
                 </CardHeader>
                 <CardContent>

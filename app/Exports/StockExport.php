@@ -30,7 +30,7 @@ class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
     public function headings(): array
     {
-        return ['Producto', 'Categoría', 'Laboratorio', 'SKU', 'Stock actual', 'Stock mínimo', 'Estado', 'P. Compra (S/)', 'P. Venta (S/)'];
+        return ['Producto', 'Categoría', 'Laboratorio', 'Código', 'Stock actual', 'Estado', 'P. Venta (S/)'];
     }
 
     public function map($product): array
@@ -45,9 +45,7 @@ class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyl
             $product->laboratory?->name ?? '—',
             $product->sku ?? '—',
             $product->current_stock,
-            $product->min_stock,
             $status,
-            number_format($product->purchase_price, 2),
             number_format($product->sale_price, 2),
         ];
     }
@@ -57,7 +55,7 @@ class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyl
         return [
             1 => [
                 'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1e40af']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '004f7d']],
             ],
         ];
     }

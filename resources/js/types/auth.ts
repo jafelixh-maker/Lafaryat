@@ -1,4 +1,5 @@
-export type Role = 'super_admin' | 'admin' | 'employee';
+// Perfiles base; el super admin puede crear otros
+export type Role = 'super_admin' | 'admin' | 'employee' | (string & {});
 
 export type User = {
     id: number;
@@ -7,6 +8,9 @@ export type User = {
     email: string | null;
     avatar?: string;
     role: Role | null;
+    permissions?: string[];
+    is_active?: boolean;
+    access_expires_at?: string | null;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;

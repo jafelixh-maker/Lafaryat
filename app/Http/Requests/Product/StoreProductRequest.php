@@ -19,9 +19,9 @@ class StoreProductRequest extends FormRequest
             'name'           => ['required', 'string', 'max:200'],
             'sku'            => ['nullable', 'string', 'max:50', 'unique:products,sku'],
             'barcode'        => ['nullable', 'string', 'max:50', 'unique:products,barcode'],
-            'purchase_price' => ['required', 'numeric', 'min:0'],
+            'purchase_price' => ['nullable', 'numeric', 'min:0'],
             'sale_price'     => ['required', 'numeric', 'min:0'],
-            'min_stock'      => ['required', 'integer', 'min:0'],
+            'min_stock'      => ['nullable', 'integer', 'min:0'],
             'description'    => ['nullable', 'string'],
             'is_active'      => ['boolean'],
         ];

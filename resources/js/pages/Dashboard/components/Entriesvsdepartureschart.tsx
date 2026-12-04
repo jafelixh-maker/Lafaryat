@@ -54,8 +54,7 @@ export function EntriesVsDeparturesChart({ data }: Props) {
         <Card className="border-slate-100 shadow-sm bg-white rounded-xl overflow-hidden">
             {/* Cabecera Analítica */}
             <CardHeader className="pb-4">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-primary" />
+                <CardTitle className="text-sm font-semibold text-[#003a5c] flex items-center gap-2">
                     Balance de Movimientos por Mes
                 </CardTitle>
             </CardHeader>
@@ -66,7 +65,7 @@ export function EntriesVsDeparturesChart({ data }: Props) {
                         <span>Sin datos en el período seleccionado</span>
                     </div>
                 ) : (
-                    <ResponsiveContainer width="100%" height={230}>
+                    <ResponsiveContainer width="100%" height={210}>
                         <LineChart data={data} margin={{ top: 10, right: 15, left: -20, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" stroke="#F8FAFC" vertical={false} />
 
@@ -109,10 +108,10 @@ export function EntriesVsDeparturesChart({ data }: Props) {
                                 type="monotone"
                                 dataKey="salidas"
                                 name="Salidas"
-                                stroke="#0f172a"
+                                stroke="#5aa62b"
                                 strokeWidth={3}
                                 dot={{ r: 0 }}
-                                activeDot={{ r: 5, strokeWidth: 0, fill: '#0f172a' }}
+                                activeDot={{ r: 5, strokeWidth: 0, fill: "#5aa62b" }}
                             />
                         </LineChart>
                     </ResponsiveContainer>

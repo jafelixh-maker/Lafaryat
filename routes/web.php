@@ -119,11 +119,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // ── Usuarios (admin y super_admin) ────────────────────────────
     Route::middleware('permission:users.view')->group(function () {
+        // Los usuarios no se eliminan: se desactivan o se les pone fecha de vencimiento
         Route::resource('users', UserController::class)
-            ->only(['index', 'store', 'update', 'destroy']);
+            ->only(['index', 'store', 'update']);
 
-        Route::patch('users/{user}/reset-password', [UserController::class, 'resetPassword'])
-            ->name('users.reset-password');
+        Route::patch('users/{user}/password', [UserController::class, 'setPassword'])
+            ->name('users.set-password');
+    });
+
+    // ── Perfiles: módulos visibles y reglas de sesión (solo super admin) ──
+    Route::middleware('role:super_admin')->group(function () {
+        Route::resource('roles', \App\Http\Controllers\RoleController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
     });
 
     // ── Reportes (admin y super_admin) ────────────────────────────

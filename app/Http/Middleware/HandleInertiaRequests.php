@@ -45,6 +45,10 @@ class HandleInertiaRequests extends Middleware
                     'username' => $request->user()->username,
                     'email' => $request->user()->email,
                     'role' => $request->user()->roles->first()?->name,
+                    // Módulos que puede ver (el super admin ve todo)
+                    'permissions' => $request->user()->isSuperAdmin()
+                        ? ['*']
+                        : $request->user()->getAllPermissions()->pluck('name')->values(),
                 ] : null,
             ],
             'flash' => [

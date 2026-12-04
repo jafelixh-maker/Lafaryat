@@ -60,7 +60,7 @@ export default function EntryCreate({ laboratories, categories }: Props) {
                 batch_number: '',
                 expiration_date: '',
                 quantity: 1,
-                unit_price: parseFloat(product.purchase_price) || 0,
+                unit_price: 0,
             },
         ])
         setErrors({})
@@ -68,7 +68,6 @@ export default function EntryCreate({ laboratories, categories }: Props) {
 
     const totalItems = details.length
     const totalQuantity = details.reduce((sum, d) => sum + d.quantity, 0)
-    const totalAmount = details.reduce((sum, d) => sum + d.quantity * d.unit_price, 0)
 
     function handleSubmit() {
         if (details.length === 0) {
@@ -114,24 +113,24 @@ export default function EntryCreate({ laboratories, categories }: Props) {
         <>
             <Head title="Registrar Ingreso de Lote" />
 
-            <div className="flex flex-col justify-start gap-2 p-8 h-full bg-slate-50/60">
+            <div className="lafaryat-page">
                 {/* Header */}
-                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="lafaryat-page-header">
                     <div className="flex items-center gap-3">
                         <Button variant="ghost" size="icon" className="rounded-xl hover:bg-white border border-transparent hover:border-slate-100 shadow-sm" onClick={() => router.get('/entries')}>
                             <ArrowLeft className="h-4 w-4 text-slate-600" />
                         </Button>
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Registrar Ingreso</h1>
-                            <p className="text-xs font-medium text-slate-400 mt-0.5">Operación de carga y alta masiva de lotes en el almacén</p>
+                            <h1>Registrar ingreso</h1>
+                            <p>Entrada de productos y lotes al almacén</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Grid Bifocal Asimétrico Sincronizado */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 h-full gap-6 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                     {/* Bloque Izquierdo: Buscador Estático y Carrito (7/12) */}
-                    <div className="lg:col-span-7 flex flex-col gap-6 h-full">
+                    <div className="lg:col-span-7 flex flex-col gap-4">
                         <ProductSearch categories={categories} onProductSelect={handleProductSelect} />
 
                         <EntryCart
@@ -152,20 +151,16 @@ export default function EntryCreate({ laboratories, categories }: Props) {
                     </div>
 
                     {/* Bloque Derecho: Parámetros Operativos y Tarjeta de Totales Oscura (5/12) */}
-                    <div className="lg:col-span-5 flex flex-col gap-2 lg:sticky lg:top-6 h-full">
+                    <div className="lg:col-span-5 flex flex-col gap-3 lg:sticky lg:top-0">
                         <EntryParams form={form} setForm={setForm} laboratories={laboratories} errors={errors} />
 
                         {/* Caja de Totales Oscura */}
-                        <Card className="border-slate-100 shadow-sm bg-slate-900 text-white overflow-hidden h-full">
-                            <CardContent className="p-6 space-y-4 h-full flex flex-col justify-between">
-                                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <Card className="border-0 shadow-md bg-gradient-to-br from-[#004f7d] to-[#003a5c] text-white overflow-hidden py-0">
+                            <CardContent className="p-4 space-y-3">
+                                <div className="flex items-center justify-between border-b border-white/15 pb-3">
                                     <div className="space-y-0.5">
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Resumen del Lote</p>
+                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Resumen del ingreso</p>
                                         <p className="text-xs text-slate-300 font-medium">{totalItems} productos · {totalQuantity} unidades</p>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Inversión</p>
-                                        <p className="text-2xl font-extrabold tracking-tight text-white">S/ {totalAmount.toFixed(2)}</p>
                                     </div>
                                 </div>
 
@@ -176,16 +171,16 @@ export default function EntryCreate({ laboratories, categories }: Props) {
                                         checked={autoConfirm}
                                         onCheckedChange={(val) => setAutoConfirm(val as boolean)}
                                     />
-                                    <label htmlFor="auto-confirm" className="text-[11px] font-medium leading-tight text-slate-400 cursor-pointer select-none">
-                                        Aprobar e inyectar stock inmediatamente al guardar (evita bandeja de borrador).
+                                    <label htmlFor="auto-confirm" className="text-[11px] font-medium leading-tight text-white/75 cursor-pointer select-none">
+                                        Confirmar el ingreso al guardar (suma el stock de inmediato).
                                     </label>
                                 </div>
 
                                 <div className="grid grid-cols-3 gap-2 pt-1">
-                                    <Button variant="ghost" className="col-span-1 text-slate-400 border border-slate-800 hover:text-white hover:bg-slate-800 text-xs font-semibold rounded-xl h-10" onClick={() => router.get('/entries')}>
+                                    <Button variant="ghost" className="col-span-1 text-white/80 border border-white/20 hover:text-white hover:bg-white/10 text-xs font-semibold rounded-xl h-10" onClick={() => router.get('/entries')}>
                                         Cancelar
                                     </Button>
-                                    <Button onClick={handleSubmit} disabled={processing || details.length === 0} className="col-span-2 bg-primary hover:bg-primary/80 text-white text-xs font-bold tracking-wide rounded-xl h-10 shadow-md">
+                                    <Button onClick={handleSubmit} disabled={processing || details.length === 0} className="col-span-2 bg-[#7cc242] hover:bg-[#6aae35] text-[#0b2b17] text-xs font-bold tracking-wide rounded-xl h-10 shadow-md">
                                         {processing ? 'Procesando...' : 'Confirmar Ingreso'}
                                     </Button>
                                 </div>

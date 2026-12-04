@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class UserService
 {
@@ -15,6 +14,8 @@ class UserService
             'username' => $data['username'],
             'email' => $data['email'] ?? null,
             'password' => Hash::make($data['password']),
+            'is_active' => $data['is_active'] ?? true,
+            'access_expires_at' => $data['access_expires_at'] ?? null,
         ]);
 
         // Los usuarios los crea un administrador: se consideran verificados,
@@ -32,6 +33,9 @@ class UserService
             'name' => $data['name'],
             'username' => $data['username'],
             'email' => $data['email'] ?? null,
+            // Nadie puede desactivarse a sí mismo
+            'is_active' => $user->id === auth()->id() ? true : ($data['is_active'] ?? $user->is_active),
+            'access_expires_at' => $data['access_expires_at'] ?? null,
         ]);
 
         // Actualiza contraseña solo si se envió
@@ -45,33 +49,5 @@ class UserService
         }
 
         return $user->fresh('roles');
-    }
-
-    public function delete(User $user): void
-    {
-        // No se puede eliminar al propio usuario autenticado
-        if ($user->id === auth()->id) {
-            throw new \Exception('No puedes eliminar tu propia cuenta.');
-        }
-
-        // No se puede eliminar al super_admin
-        if ($user->isSuperAdmin()) {
-            throw new \Exception('No se puede eliminar al Super Admin.');
-        }
-
-        $user->delete();
-    }
-
-    /**
-     * Genera una contraseña temporal y la asigna al usuario.
-     * Retorna la contraseña en texto plano para mostrarla al admin.
-     */
-    public function resetPassword(User $user): string
-    {
-        $tempPassword = Str::random(10);
-
-        $user->update(['password' => Hash::make($tempPassword)]);
-
-        return $tempPassword;
     }
 }

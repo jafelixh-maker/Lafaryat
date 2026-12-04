@@ -31,8 +31,9 @@ const TYPE_CONFIG: Record<string, { label: string; color: string }> = {
 }
 
 export function KardexReport({ products }: Props) {
-    const today = new Date().toISOString().split('T')[0]
-    const firstDay = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]
+    const now = new Date()
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const firstDay = today
 
     const [filters, setFilters] = useState({ product_id: '', type: '', date_from: firstDay, date_to: today })
     const [data, setData] = useState<KardexRow[]>([])

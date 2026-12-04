@@ -28,11 +28,8 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
         category_id: '',
         laboratory_id: '',
         name: '',
-        sku: '',
         barcode: '',
-        purchase_price: '',
         sale_price: '',
-        min_stock: '0',
         description: '',
         is_active: true,
     })
@@ -43,11 +40,8 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                 category_id: product.category_id.toString(),
                 laboratory_id: product.laboratory_id.toString(),
                 name: product.name,
-                sku: product.sku ?? '',
                 barcode: product.barcode ?? '',
-                purchase_price: product.purchase_price,
                 sale_price: product.sale_price,
-                min_stock: product.min_stock.toString(),
                 description: product.description ?? '',
                 is_active: product.is_active,
             })
@@ -136,50 +130,11 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                         </div>
                     </div>
 
-                    {/* SKU y Código de barras */}
+                    {/* Precio de venta y código de barras (el código interno se genera solo) */}
                     <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1.5">
-                            <Label htmlFor="prod-sku">SKU</Label>
-                            <Input
-                                id="prod-sku"
-                                value={data.sku}
-                                onChange={(e) => setData('sku', e.target.value)}
-                                placeholder="Código interno"
-                            />
-                            {errors.sku && <p className="text-sm text-red-600">{errors.sku}</p>}
-                        </div>
-                        <div className="space-y-1.5">
-                            <Label htmlFor="prod-barcode">Código de barras</Label>
-                            <Input
-                                id="prod-barcode"
-                                value={data.barcode}
-                                onChange={(e) => setData('barcode', e.target.value)}
-                                placeholder="7501234567890"
-                            />
-                            {errors.barcode && <p className="text-sm text-red-600">{errors.barcode}</p>}
-                        </div>
-                    </div>
-
-                    {/* Precios */}
-                    <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1.5">
-                            <Label htmlFor="prod-purchase">
-                                Precio compra (S/) <span className="text-red-500">*</span>
-                            </Label>
-                            <Input
-                                id="prod-purchase"
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                value={data.purchase_price}
-                                onChange={(e) => setData('purchase_price', e.target.value)}
-                                placeholder="0.00"
-                            />
-                            {errors.purchase_price && <p className="text-sm text-red-600">{errors.purchase_price}</p>}
-                        </div>
                         <div className="space-y-1.5">
                             <Label htmlFor="prod-sale">
-                                Precio venta (S/) <span className="text-red-500">*</span>
+                                Precio de venta (S/) <span className="text-red-500">*</span>
                             </Label>
                             <Input
                                 id="prod-sale"
@@ -192,26 +147,23 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                             />
                             {errors.sale_price && <p className="text-sm text-red-600">{errors.sale_price}</p>}
                         </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="prod-barcode">Código de barras <span className="text-xs font-normal text-slate-400">(opcional)</span></Label>
+                            <Input
+                                id="prod-barcode"
+                                value={data.barcode}
+                                onChange={(e) => setData('barcode', e.target.value)}
+                                placeholder="Escanéalo o déjalo vacío"
+                            />
+                            {errors.barcode && <p className="text-sm text-red-600">{errors.barcode}</p>}
+                        </div>
                     </div>
 
-                    {/* Stock mínimo */}
-                    <div className="space-y-1.5">
-                        <Label htmlFor="prod-min-stock">
-                            Stock mínimo <span className="text-red-500">*</span>
-                        </Label>
-                        <Input
-                            id="prod-min-stock"
-                            type="number"
-                            min="0"
-                            value={data.min_stock}
-                            onChange={(e) => setData('min_stock', e.target.value)}
-                            placeholder="0"
-                        />
-                        <p className="text-xs text-gray-500">
-                            Se mostrará una alerta cuando el stock llegue a esta cantidad
-                        </p>
-                        {errors.min_stock && <p className="text-sm text-red-600">{errors.min_stock}</p>}
-                    </div>
+                    <p className="text-xs text-slate-500">
+                        {isEditing && product?.sku
+                            ? <>Código del producto: <span className="font-mono font-semibold text-slate-700">{product.sku}</span></>
+                            : 'El código del producto se asigna automáticamente al guardarlo.'}
+                    </p>
 
                     {/* Descripción */}
                     <div className="space-y-1.5">
@@ -221,7 +173,7 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                             value={data.description}
                             onChange={(e) => setData('description', e.target.value)}
                             placeholder="Descripción opcional del producto..."
-                            rows={3}
+                            rows={2}
                         />
                     </div>
 

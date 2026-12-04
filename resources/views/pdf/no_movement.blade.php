@@ -41,7 +41,7 @@
                         <td>{{ $p->laboratory?->name ?? '—' }}</td>
                         <td>{{ $p->current_stock }}</td>
                         <td>S/ {{ number_format($p->sale_price,2) }}</td>
-                        <td>S/ {{ number_format($p->current_stock * $p->purchase_price, 2) }}</td>
+                        <td>S/ {{ number_format($p->current_stock * $p->sale_price, 2) }}</td>
                         <td>{{ $lastMov ? \Carbon\Carbon::parse($lastMov)->format('d/m/Y') : 'Sin movimientos' }}</td>
                     </tr>
                 @endforeach

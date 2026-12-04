@@ -62,8 +62,7 @@ export function SalesByWeekdayChart({ data }: Props) {
     return (
         <Card className="border-slate-100 shadow-sm bg-white h-full rounded-xl overflow-hidden">
             <CardHeader className="pb-4">
-                <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-primary" />
+                <CardTitle className="text-sm font-semibold text-[#003a5c] flex items-center gap-2">
                     Frecuencia Semanal de Ventas
                 </CardTitle>
             </CardHeader>
@@ -74,7 +73,7 @@ export function SalesByWeekdayChart({ data }: Props) {
                         <span>Sin registros de ventas en el período</span>
                     </div>
                 ) : (
-                    <ResponsiveContainer width="100%" height={230}>
+                    <ResponsiveContainer width="100%" height={210}>
                         <BarChart data={data} margin={{ top: 10, right: 5, left: -25, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" stroke="#F8FAFC" vertical={false} />
 

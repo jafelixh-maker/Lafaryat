@@ -195,7 +195,7 @@ class ReportController extends Controller
                 'laboratory'    => $p->laboratory?->name ?? '—',
                 'current_stock' => $p->current_stock,
                 'sale_price'    => (float) $p->sale_price,
-                'stock_value'   => (float) ($p->current_stock * $p->purchase_price),
+                'stock_value'   => (float) ($p->current_stock * $p->sale_price),
                 'last_movement' => StockMovement::where('product_id', $p->id)
                     ->latest('moved_at')
                     ->value('moved_at')
