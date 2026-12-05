@@ -5,6 +5,8 @@ import type { Batch, Product, StockMovement } from '@/types'
 
 interface Props {
     lowStockProducts: Product[]
+    /** Total de productos bajo mínimo (la lista trae solo los primeros) */
+    lowStockTotal: number
     expiringBatches: Batch[]
     recentMovements: StockMovement[]
 }
@@ -38,14 +40,14 @@ function dateTime(iso: string | null | undefined) {
 }
 
 /** Panel del inicio: últimos movimientos del kardex, lotes vencidos o por vencer y stock bajo */
-export function AlertsPanel({ lowStockProducts, expiringBatches, recentMovements }: Props) {
+export function AlertsPanel({ lowStockProducts, lowStockTotal, expiringBatches, recentMovements }: Props) {
     const [tab, setTab] = useState<Tab>('activity')
     const expiredCount = expiringBatches.filter((b) => b.expiration_date && daysUntil(b.expiration_date) < 0).length
 
     const tabs: { key: Tab; label: string; count?: number; tone?: string }[] = [
         { key: 'activity', label: 'Kardex' },
         { key: 'expiring', label: 'Vencimientos', count: expiringBatches.length, tone: expiredCount ? 'bg-rose-600' : 'bg-amber-500' },
-        { key: 'stock', label: 'Stock bajo', count: lowStockProducts.length, tone: 'bg-amber-500' },
+        { key: 'stock', label: 'Stock bajo', count: lowStockTotal, tone: 'bg-amber-500' },
     ]
 
     const link = {

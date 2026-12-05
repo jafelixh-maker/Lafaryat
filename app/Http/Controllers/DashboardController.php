@@ -10,15 +10,16 @@ use App\Models\Product;
 use App\Models\StockMovement;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request): Response|\Illuminate\Http\RedirectResponse
+    public function index(Request $request): Response|RedirectResponse
     {
         $user = $request->user();
 
@@ -27,16 +28,17 @@ class DashboardController extends Controller
         }
 
         // ── Período seleccionado ───────────────────────────────────
-        $period    = $request->get('period', '1month');
+        $period = $request->get('period', '1month');
         $dateRange = $this->getDateRange($period);
-        $dateFrom  = $dateRange['from'];
-        $dateTo    = $dateRange['to'];
+        $dateFrom = $dateRange['from'];
+        $dateTo = $dateRange['to'];
 
         // ── KPIs ──────────────────────────────────────────────────
-        $totalProducts   = Product::active()->count();
-        $lowStockCount   = Product::active()->lowStock()->count();
+        $totalProducts = Product::active()->count();
+        // Bajo mínimo pero con unidades; los agotados se cuentan aparte
+        $lowStockCount = Product::active()->lowStock()->where('current_stock', '>', 0)->count();
         $outOfStockCount = Product::active()->where('current_stock', '<=', 0)->count();
-        $expiringCount   = Batch::active()->expiringWithin(30)->count();
+        $expiringCount = Batch::active()->expiringWithin(30)->count();
 
         $entriesInPeriod = Entry::confirmed()
             ->whereBetween('entry_date', [$dateFrom, $dateTo])
@@ -70,8 +72,9 @@ class DashboardController extends Controller
         $lowStockProducts = Product::with('laboratory')
             ->active()
             ->lowStock()
-            ->orderBy('current_stock')
-            ->limit(15)
+            ->orderByRaw('current_stock / min_stock')
+            ->orderByDesc('min_stock')
+            ->limit(40)
             ->get(['id', 'name', 'current_stock', 'min_stock', 'laboratory_id']);
 
         // Vencidos que aún tienen unidades (hay que retirarlos) y los que vencen en 30 días
@@ -79,7 +82,7 @@ class DashboardController extends Controller
             ->whereIn('status', ['active', 'expired'])
             ->where('current_quantity', '>', 0)
             ->whereNotNull('expiration_date')
-            ->whereDate('expiration_date', '<=', \Carbon\Carbon::today()->addDays(30))
+            ->whereDate('expiration_date', '<=', Carbon::today()->addDays(30))
             ->orderBy('expiration_date')
             ->limit(15)
             ->get(['id', 'product_id', 'batch_number', 'expiration_date', 'current_quantity', 'status']);
@@ -92,34 +95,34 @@ class DashboardController extends Controller
 
         // ── Stats de lotes ─────────────────────────────────────────
         $batchStats = [
-            'active'   => Batch::where('status', 'active')->count(),
+            'active' => Batch::where('status', 'active')->count(),
             'expiring' => Batch::active()->expiringWithin(30)->count(),
-            'expired'  => Batch::where('status', 'expired')->count() + Batch::expiredButActive()->count(),
+            'expired' => Batch::where('status', 'expired')->count() + Batch::expiredButActive()->count(),
             'depleted' => Batch::where('status', 'depleted')->count(),
         ];
 
         return Inertia::render('Dashboard/index', [
-            'period'                => $period,
-            'kpis'                  => [
-                'total_products'        => $totalProducts,
-                'low_stock_count'       => $lowStockCount,
-                'out_of_stock_count'    => $outOfStockCount,
-                'expiring_count'        => $expiringCount,
-                'entries_in_period'     => $entriesInPeriod,
-                'departures_in_period'  => $departuresInPeriod,
-                'sales_in_period'       => (float) $salesInPeriod,
+            'period' => $period,
+            'kpis' => [
+                'total_products' => $totalProducts,
+                'low_stock_count' => $lowStockCount,
+                'out_of_stock_count' => $outOfStockCount,
+                'expiring_count' => $expiringCount,
+                'entries_in_period' => $entriesInPeriod,
+                'departures_in_period' => $departuresInPeriod,
+                'sales_in_period' => (float) $salesInPeriod,
             ],
-            'charts'                => [
+            'charts' => [
                 'entries_vs_departures' => $entriesVsDepartures,
-                'sales_by_weekday'      => $salesByWeekday,
-                'top_products'          => $topProducts,
-                'critical_stock'        => $criticalStock,
+                'sales_by_weekday' => $salesByWeekday,
+                'top_products' => $topProducts,
+                'critical_stock' => $criticalStock,
             ],
-            'batchStats'            => $batchStats,
-            'expiringCalendar'      => $expiringCalendar,
-            'lowStockProducts'      => $lowStockProducts,
-            'expiringBatches'       => $expiringBatches,
-            'recentMovements'       => $recentMovements,
+            'batchStats' => $batchStats,
+            'expiringCalendar' => $expiringCalendar,
+            'lowStockProducts' => $lowStockProducts,
+            'expiringBatches' => $expiringBatches,
+            'recentMovements' => $recentMovements,
         ]);
     }
 
@@ -128,11 +131,11 @@ class DashboardController extends Controller
     private function getDateRange(string $period): array
     {
         return match ($period) {
-            '1month'  => ['from' => Carbon::now()->subMonth()->startOfDay(),   'to' => Carbon::now()->endOfDay()],
+            '1month' => ['from' => Carbon::now()->subMonth()->startOfDay(),   'to' => Carbon::now()->endOfDay()],
             '3months' => ['from' => Carbon::now()->subMonths(3)->startOfDay(), 'to' => Carbon::now()->endOfDay()],
             '6months' => ['from' => Carbon::now()->subMonths(6)->startOfDay(), 'to' => Carbon::now()->endOfDay()],
-            'year'    => ['from' => Carbon::now()->startOfYear(),              'to' => Carbon::now()->endOfDay()],
-            default   => ['from' => Carbon::now()->subMonth()->startOfDay(),   'to' => Carbon::now()->endOfDay()],
+            'year' => ['from' => Carbon::now()->startOfYear(),              'to' => Carbon::now()->endOfDay()],
+            default => ['from' => Carbon::now()->subMonth()->startOfDay(),   'to' => Carbon::now()->endOfDay()],
         };
     }
 
@@ -140,7 +143,7 @@ class DashboardController extends Controller
     {
         $entries = Entry::confirmed()
             ->whereBetween('entry_date', [$from, $to])
-            ->selectRaw($this->yearMonthExpression('entry_date') . " as month, COUNT(*) as count, SUM(total_amount) as total")
+            ->selectRaw($this->yearMonthExpression('entry_date').' as month, COUNT(*) as count, SUM(total_amount) as total')
             ->groupBy('month')
             ->orderBy('month')
             ->get()
@@ -148,25 +151,25 @@ class DashboardController extends Controller
 
         $departures = Departure::confirmed()
             ->whereBetween('departure_date', [$from, $to])
-            ->selectRaw($this->yearMonthExpression('departure_date') . " as month, COUNT(*) as count, SUM(total_amount) as total")
+            ->selectRaw($this->yearMonthExpression('departure_date').' as month, COUNT(*) as count, SUM(total_amount) as total')
             ->groupBy('month')
             ->orderBy('month')
             ->get()
             ->keyBy('month');
 
         // Generar todos los meses del rango
-        $period  = CarbonPeriod::create($from->copy()->startOfMonth(), '1 month', $to->copy()->startOfMonth());
-        $result  = [];
+        $period = CarbonPeriod::create($from->copy()->startOfMonth(), '1 month', $to->copy()->startOfMonth());
+        $result = [];
 
         foreach ($period as $date) {
             $month = $date->format('Y-m');
             $label = $date->locale('es')->isoFormat('MMM YYYY');
             $result[] = [
-                'month'            => $label,
-                'ingresos'         => (int)   ($entries[$month]->count  ?? 0),
-                'salidas'          => (int)   ($departures[$month]->count ?? 0),
-                'total_ingresos'   => (float) ($entries[$month]->total   ?? 0),
-                'total_salidas'    => (float) ($departures[$month]->total ?? 0),
+                'month' => $label,
+                'ingresos' => (int) ($entries[$month]->count ?? 0),
+                'salidas' => (int) ($departures[$month]->count ?? 0),
+                'total_ingresos' => (float) ($entries[$month]->total ?? 0),
+                'total_salidas' => (float) ($departures[$month]->total ?? 0),
             ];
         }
 
@@ -180,9 +183,9 @@ class DashboardController extends Controller
     {
         return match (DB::connection()->getDriverName()) {
             'mysql', 'mariadb' => "DATE_FORMAT({$column}, '%Y-%m')",
-            'pgsql'            => "TO_CHAR({$column}, 'YYYY-MM')",
-            'sqlsrv'           => "FORMAT({$column}, 'yyyy-MM')",
-            default            => "strftime('%Y-%m', {$column})",
+            'pgsql' => "TO_CHAR({$column}, 'YYYY-MM')",
+            'sqlsrv' => "FORMAT({$column}, 'yyyy-MM')",
+            default => "strftime('%Y-%m', {$column})",
         };
     }
 
@@ -193,9 +196,9 @@ class DashboardController extends Controller
     {
         return match (DB::connection()->getDriverName()) {
             'mysql', 'mariadb' => "(DAYOFWEEK({$column}) - 1)",
-            'pgsql'            => "CAST(EXTRACT(DOW FROM {$column}) AS INTEGER)",
-            'sqlsrv'           => "((DATEPART(WEEKDAY, {$column}) + @@DATEFIRST - 1) % 7)",
-            default            => "CAST(strftime('%w', {$column}) AS INTEGER)",
+            'pgsql' => "CAST(EXTRACT(DOW FROM {$column}) AS INTEGER)",
+            'sqlsrv' => "((DATEPART(WEEKDAY, {$column}) + @@DATEFIRST - 1) % 7)",
+            default => "CAST(strftime('%w', {$column}) AS INTEGER)",
         };
     }
 
@@ -206,7 +209,7 @@ class DashboardController extends Controller
         $data = Departure::confirmed()
             ->sales()
             ->whereBetween('departure_date', [$from, $to])
-            ->selectRaw($this->weekdayExpression('departure_date') . " as weekday, COUNT(*) as count, SUM(total_amount) as total")
+            ->selectRaw($this->weekdayExpression('departure_date').' as weekday, COUNT(*) as count, SUM(total_amount) as total')
             ->groupBy('weekday')
             ->get()
             ->keyBy('weekday');
@@ -216,8 +219,8 @@ class DashboardController extends Controller
         $order = [1, 2, 3, 4, 5, 6, 0];
         foreach ($order as $i => $sqlDay) {
             $result[] = [
-                'day'   => $days[$i],
-                'count' => (int)   ($data[$sqlDay]->count ?? 0),
+                'day' => $days[$i],
+                'count' => (int) ($data[$sqlDay]->count ?? 0),
                 'total' => (float) ($data[$sqlDay]->total ?? 0),
             ];
         }
@@ -236,38 +239,52 @@ class DashboardController extends Controller
             ->orderByDesc('total_qty')
             ->limit(10)
             ->get()
-            ->map(fn($item) => [
-                'name'   => strlen($item->name) > 25 ? substr($item->name, 0, 25) . '...' : $item->name,
-                'qty'    => (int)   $item->total_qty,
+            ->map(fn ($item) => [
+                'name' => strlen($item->name) > 25 ? substr($item->name, 0, 25).'...' : $item->name,
+                'qty' => (int) $item->total_qty,
                 'amount' => (float) $item->total_amount,
             ])
             ->toArray();
     }
 
+    /**
+     * Productos bajo su stock mínimo para el gráfico: los que más rotan entre los
+     * agotados y los que tienen menos stock respecto a su mínimo.
+     */
     private function getCriticalStock(): array
     {
-        return Product::active()
-            ->where('min_stock', '>', 0)
-            ->whereColumn('current_stock', '<=', DB::raw('min_stock * 1.5'))
-            ->orderBy('current_stock')
-            ->limit(8)
-            ->get(['name', 'current_stock', 'min_stock'])
-            ->map(fn($p) => [
-                'name'    => strlen($p->name) > 22 ? substr($p->name, 0, 22) . '...' : $p->name,
-                'stock'   => $p->current_stock,
-                'min'     => $p->min_stock,
+        $columns = ['id', 'name', 'current_stock', 'min_stock'];
+
+        $out = Product::active()->lowStock()
+            ->where('current_stock', '<=', 0)
+            ->orderByDesc('min_stock')
+            ->limit(2)
+            ->get($columns);
+
+        $low = Product::active()->lowStock()
+            ->where('current_stock', '>', 0)
+            ->orderByRaw('current_stock / min_stock')
+            ->limit(6 - $out->count())
+            ->get($columns);
+
+        return $out->concat($low)
+            ->map(fn ($p) => [
+                'name' => $p->name,
+                'stock' => (int) $p->current_stock,
+                'min' => (int) $p->min_stock,
             ])
-            ->toArray();
+            ->values()
+            ->all();
     }
 
     private function getExpiringBatchesCalendar(): array
     {
-        $today = \Carbon\Carbon::today();
-        $limit = \Carbon\Carbon::today()->addDays(92);
+        $today = Carbon::today();
+        $limit = Carbon::today()->addDays(92);
 
         // Traer TODOS los lotes activos y filtrar en PHP
         // Esto evita problemas de formato de fecha en SQLite
-        $batches = \App\Models\Batch::with('product:id,name')
+        $batches = Batch::with('product:id,name')
             ->where('status', 'active')
             ->get(['id', 'product_id', 'batch_number', 'expiration_date', 'current_quantity'])
             ->filter(function ($batch) use ($today, $limit) {
@@ -275,17 +292,18 @@ class DashboardController extends Controller
                     return false;
                 }
 
-                $expDate = \Carbon\Carbon::parse($batch->expiration_date)->startOfDay();
+                $expDate = Carbon::parse($batch->expiration_date)->startOfDay();
+
                 return $expDate->greaterThanOrEqualTo($today)
                     && $expDate->lessThanOrEqualTo($limit);
             });
 
         Log::info('Calendar after PHP filter', [
             'count' => $batches->count(),
-            'items' => $batches->map(fn($b) => [
-                'batch'    => $b->batch_number,
+            'items' => $batches->map(fn ($b) => [
+                'batch' => $b->batch_number,
                 'raw_date' => $b->expiration_date,
-                'parsed'   => \Carbon\Carbon::parse($b->expiration_date)->format('Y-m-d'),
+                'parsed' => Carbon::parse($b->expiration_date)->format('Y-m-d'),
             ])->values()->toArray(),
         ]);
 
@@ -294,15 +312,15 @@ class DashboardController extends Controller
         }
 
         return $batches
-            ->groupBy(fn($b) => \Carbon\Carbon::parse($b->expiration_date)->format('Y-m-d'))
-            ->map(fn($group, $date) => [
-                'date'    => $date,
-                'count'   => $group->count(),
-                'batches' => $group->map(fn($b) => [
-                    'id'           => $b->id,
+            ->groupBy(fn ($b) => Carbon::parse($b->expiration_date)->format('Y-m-d'))
+            ->map(fn ($group, $date) => [
+                'date' => $date,
+                'count' => $group->count(),
+                'batches' => $group->map(fn ($b) => [
+                    'id' => $b->id,
                     'batch_number' => $b->batch_number,
                     'product_name' => $b->product->name ?? '—',
-                    'quantity'     => $b->current_quantity,
+                    'quantity' => $b->current_quantity,
                 ])->values()->toArray(),
             ])
             ->values()

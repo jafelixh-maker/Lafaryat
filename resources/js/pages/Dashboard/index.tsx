@@ -144,6 +144,7 @@ export default function Dashboard({
                     <div className="lg:col-span-2">
                         <AlertsPanel
                             lowStockProducts={lowStockProducts}
+                            lowStockTotal={kpis.low_stock_count + kpis.out_of_stock_count}
                             expiringBatches={expiringBatches}
                             recentMovements={recentMovements}
                         />
@@ -153,7 +154,7 @@ export default function Dashboard({
                 {/* Gráficos del período */}
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <TopProductsChart data={charts.top_products} />
-                    <CriticalStockChart data={charts.critical_stock} />
+                    <CriticalStockChart data={charts.critical_stock} outOfStock={kpis.out_of_stock_count} lowStock={kpis.low_stock_count} />
                 </div>
             </div>
         </>
