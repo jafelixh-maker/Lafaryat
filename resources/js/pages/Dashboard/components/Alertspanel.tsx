@@ -52,7 +52,7 @@ export function AlertsPanel({ lowStockProducts, lowStockTotal, expiringBatches, 
 
     const link = {
         activity: { href: '/stock-movements', label: 'Ver kardex completo' },
-        expiring: { href: '/batches?expiring_within=30', label: 'Ver lotes' },
+        expiring: { href: '/batches?expiring_within=90', label: 'Ver lotes' },
         stock: { href: '/products?status=low_stock', label: 'Ver productos' },
     }[tab]
 
@@ -107,7 +107,7 @@ export function AlertsPanel({ lowStockProducts, lowStockTotal, expiringBatches, 
                 )}
 
                 {tab === 'expiring' && (
-                    expiringBatches.length === 0 ? <Empty text="No hay lotes vencidos ni por vencer en los próximos 30 días." /> : (
+                    expiringBatches.length === 0 ? <Empty text="No hay lotes vencidos ni por vencer en los próximos 90 días." /> : (
                         <table className="w-full text-xs">
                             <thead>
                                 <tr>

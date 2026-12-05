@@ -56,7 +56,7 @@ export function ProductsFilters({ filters, categories, laboratories }: Props) {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input
                         className="pl-9 h-9 border-slate-200 rounded-lg text-xs"
-                        placeholder="Nombre, SKU, principio activo..."
+                        placeholder="Buscar producto"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         onKeyDown={handleSearchKeyDown}

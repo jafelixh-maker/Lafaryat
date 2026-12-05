@@ -107,7 +107,7 @@ export default function ClientsIndex({ clients }: Props) {
                     <div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto">
                         <div className="relative w-full sm:w-80">
                             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-                            <Input value={search} onChange={(event) => setSearch(event.target.value)} className="h-9 bg-white pl-9" placeholder="Buscar por nombre, RUC, provincia o dirección..." />
+                            <Input value={search} onChange={(event) => setSearch(event.target.value)} className="h-9 bg-white pl-9" placeholder="Buscar cliente o RUC" />
                         </div>
                         <Button onClick={() => showForm()} className="h-9 text-xs font-semibold">
                             <Plus className="mr-1 size-4" /> Nuevo cliente

@@ -81,7 +81,6 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                             id="prod-name"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
-                            placeholder="Ej: Amoxicilina 500mg Cápsulas x 12"
                             autoFocus
                         />
                         {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
@@ -153,7 +152,7 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                                 id="prod-barcode"
                                 value={data.barcode}
                                 onChange={(e) => setData('barcode', e.target.value)}
-                                placeholder="Escanéalo o déjalo vacío"
+                                placeholder="Opcional"
                             />
                             {errors.barcode && <p className="text-sm text-red-600">{errors.barcode}</p>}
                         </div>
@@ -172,7 +171,7 @@ export function ProductFormModal({ open, onOpenChange, product, categories, labo
                             id="prod-desc"
                             value={data.description}
                             onChange={(e) => setData('description', e.target.value)}
-                            placeholder="Descripción opcional del producto..."
+                            placeholder="Opcional"
                             rows={2}
                         />
                     </div>

@@ -21,13 +21,19 @@ class BatchController extends Controller
         $this->authorize('batches.view');
 
         $batches = Batch::with(['product.laboratory', 'product.category'])
-            ->when($request->search, fn ($q) => $q
+            ->when($request->search, fn ($q) => $q->where(fn ($q) => $q
                 ->where('batch_number', 'like', "%{$request->search}%")
-                ->orWhereHas('product', fn ($q) => $q->where('name', 'like', "%{$request->search}%")))
+                ->orWhereHas('product', fn ($q) => $q->where('name', 'like', "%{$request->search}%"))))
             ->when($request->product_id, fn ($q) => $q->where('product_id', $request->product_id))
-            ->when($request->status, fn ($q) => $q->where('status', $request->status))
+            // Sin filtro de estado se listan solo los lotes con unidades; los agotados, con el filtro "Agotado"
+            ->when(
+                $request->status,
+                fn ($q) => $q->where('status', $request->status),
+                fn ($q) => $q->where('status', '!=', 'depleted')->where('current_quantity', '>', 0),
+            )
             ->when($request->expiring_within, fn ($q) => $q->expiringWithin((int) $request->expiring_within))
-            ->latest()
+            ->orderByRaw('expiration_date IS NULL, expiration_date')
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 

@@ -1,5 +1,3 @@
-"use client"
-
 import { useForm } from '@inertiajs/react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Ban } from 'lucide-react'
@@ -52,7 +50,7 @@ export function BatchesTable({ batches }: Props) {
     const columns: ColumnDef<Batch>[] = [
         {
             accessorKey: 'batch_number',
-            header: 'Nº Lote',
+            header: 'N° lote',
             cell: ({ row }) => (
                 <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-slate-900 tracking-tight text-sm">
@@ -63,7 +61,7 @@ export function BatchesTable({ batches }: Props) {
         },
         {
             accessorKey: 'product.name',
-            header: 'Fármaco / Medicamento',
+            header: 'Producto',
             cell: ({ row }) => (
                 <div className="min-w-[260px] whitespace-normal">
                     <p className="font-semibold text-slate-800 text-sm leading-snug">{row.original.product?.name ?? '—'}</p>
@@ -73,10 +71,10 @@ export function BatchesTable({ batches }: Props) {
         },
         {
             accessorKey: 'expiration_date',
-            header: 'Vencimiento Operativo',
+            header: 'Vencimiento',
             cell: ({ row }) => {
                 if (!row.original.expiration_date) {
-                    return <span className="text-xs font-semibold text-slate-500">Sin fecha registrada</span>
+                    return <span className="text-xs text-slate-400">—</span>
                 }
 
                 const { label, color } = getDaysInfo(row.original.expiration_date)
@@ -95,36 +93,16 @@ export function BatchesTable({ batches }: Props) {
         },
         {
             accessorKey: 'current_quantity',
-            header: 'Nivel de Existencias',
-            cell: ({ row }) => {
-                const b = row.original
-                const pct = b.initial_quantity > 0
-                    ? Math.round((b.current_quantity / b.initial_quantity) * 100)
-                    : 0
-
-                return (
-                    <div className="space-y-1.5 min-w-[100px]">
-                        <div className="flex items-baseline text-xs font-medium">
-                            <span className={`font-bold font-mono text-sm ${b.current_quantity === 0 ? 'text-rose-600' : 'text-slate-900'}`}>
-                                {b.current_quantity}
-                            </span>
-                            <span className="text-slate-400 font-medium ml-1">/ {b.initial_quantity} u.</span>
-                        </div>
-                        {/* Barra de progreso fluida estilo Shadcn UI */}
-                        <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/40">
-                            <div
-                                className={`h-full rounded-full transition-all duration-500 ${pct > 50 ? 'bg-emerald-500' : pct > 20 ? 'bg-amber-500' : 'bg-rose-500'
-                                    }`}
-                                style={{ width: `${Math.min(pct, 100)}%` }}
-                            />
-                        </div>
-                    </div>
-                )
-            },
+            header: 'Stock',
+            cell: ({ row }) => (
+                <span className={`font-mono text-sm font-semibold ${row.original.current_quantity === 0 ? 'text-slate-400' : 'text-slate-900'}`}>
+                    {row.original.current_quantity} u.
+                </span>
+            ),
         },
         {
             accessorKey: 'status',
-            header: 'Estado Guía',
+            header: 'Estado',
             cell: ({ row }) => <StatusBadge className='w-20' status={row.original.status} />,
         },
         {
@@ -132,13 +110,7 @@ export function BatchesTable({ batches }: Props) {
             header: '',
             cell: ({ row }) => {
                 if (row.original.status !== 'active') {
-                    return (
-                        <div className="flex w-full justify-center items-center gap-2">
-                            <span className="text-xs font-medium text-slate-400 italic">
-                                Sin acciones disp.
-                            </span>
-                        </div>
-                    )
+                    return null
                 }
 
                 return (
@@ -150,7 +122,7 @@ export function BatchesTable({ batches }: Props) {
                             onClick={() => setRecalling(row.original)}
                         >
                             <Ban className="h-3.5 w-3.5" />
-                            Retirar Lote
+                            Retirar lote
                         </Button>
                     </div>
                 )
@@ -165,7 +137,7 @@ export function BatchesTable({ batches }: Props) {
                     <DataTable
                         columns={columns}
                         data={batches}
-                        emptyMessage="No hay lotes registrados. Se crean automáticamente al confirmar ingresos."
+                        emptyMessage="No hay lotes con estos filtros."
                     />
                 </CardContent>
             </Card>
@@ -173,9 +145,9 @@ export function BatchesTable({ batches }: Props) {
             <ConfirmDialog
                 open={!!recalling}
                 onOpenChange={(open) => !open && setRecalling(null)}
-                title="¿Decretar retiro de lote del mercado?"
-                description={`El lote clínico "${recalling?.batch_number}" será marcado bajo estado de cuarentena/retiro. Esta acción de auditoría congelará las existencias e impedirá su despacho en cualquier tipo de salida.`}
-                confirmLabel={processing ? 'Inmovilizando...' : 'Retirar de Circulación'}
+                title="¿Retirar este lote?"
+                description={`El lote ${recalling?.batch_number} quedará como retirado y no se podrá despachar.`}
+                confirmLabel={processing ? 'Retirando...' : 'Retirar lote'}
                 variant="destructive"
                 onConfirm={handleRecall}
             />

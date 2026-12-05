@@ -55,7 +55,7 @@ export function BatchesFilters({ filters, products }: Props) {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input
                         className="pl-9 h-9 border-slate-200 focus-visible:ring-primary focus-visible:border-primary rounded-lg text-xs font-medium"
-                        placeholder="Buscar por nº lote o producto..."
+                        placeholder="Buscar lote o producto"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         onKeyDown={handleSearchKeyDown}

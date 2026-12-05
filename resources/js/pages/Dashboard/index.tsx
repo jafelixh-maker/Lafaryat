@@ -122,7 +122,7 @@ export default function Dashboard({
                         tone={kpis.expiring_count > 0 ? 'red' : 'green'}
                         title="Lotes por vencer"
                         value={kpis.expiring_count}
-                        subtitle="Próximos 30 días"
+                        subtitle="Próximos 90 días"
                     />
                 </div>
 

@@ -168,7 +168,7 @@ export default function DepartureCreate({ clients, pendingOrders, canConfirm }: 
                             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={fieldClass} />
                         </Field>
                         <Field label="Observaciones" className="md:col-span-2">
-                            <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Guía de remisión, transportista… (opcional)" className={fieldClass} />
+                            <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Opcional" className={fieldClass} />
                         </Field>
                     </div>
                 </Panel>

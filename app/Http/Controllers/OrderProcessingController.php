@@ -15,9 +15,7 @@ use Inertia\Response;
  */
 class OrderProcessingController extends Controller
 {
-    public function __construct(private OrderService $service)
-    {
-    }
+    public function __construct(private OrderService $service) {}
 
     public function index(Request $request): Response
     {
@@ -81,7 +79,7 @@ class OrderProcessingController extends Controller
 
         $message = match ($order->status) {
             'confirmed' => "Pedido {$order->order_number} confirmado completo. Se registró la salida.",
-            'partial' => "Pedido {$order->order_number} confirmado en parte. Se registró la salida de lo que había.",
+            'partial' => "Pedido {$order->order_number} con despacho incompleto: salió solo lo que había en almacén.",
             default => "Pedido {$order->order_number} sin stock: quedó rechazado.",
         };
 

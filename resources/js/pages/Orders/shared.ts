@@ -36,13 +36,27 @@ export interface OrderRow {
     items: OrderItemRow[]
 }
 
-export const STATUS: Record<OrderStatus, { label: string; className: string }> = {
-    pending: { label: 'Pendiente', className: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200' },
-    taken: { label: 'En preparación', className: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-200' },
-    confirmed: { label: 'Confirmado', className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200' },
-    partial: { label: 'Confirmado en parte', className: 'bg-lime-100 text-lime-800 dark:bg-lime-500/20 dark:text-lime-200' },
-    rejected: { label: 'Rechazado', className: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200' },
-    cancelled: { label: 'Anulado', className: 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-300' },
+/** label y badge; accent = borde izquierdo de la fila; bar = color de la barra de avance */
+export const STATUS: Record<OrderStatus, { label: string; className: string; accent: string; bar: string }> = {
+    pending: { label: 'Pendiente', className: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200', accent: 'border-l-amber-400', bar: 'bg-amber-400' },
+    taken: { label: 'En preparación', className: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-200', accent: 'border-l-sky-500', bar: 'bg-sky-500' },
+    confirmed: { label: 'Despachado completo', className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200', accent: 'border-l-emerald-500', bar: 'bg-emerald-500' },
+    partial: { label: 'Despacho incompleto', className: 'bg-orange-100 text-orange-800 dark:bg-orange-500/20 dark:text-orange-200', accent: 'border-l-orange-500', bar: 'bg-orange-500' },
+    rejected: { label: 'Rechazado', className: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-200', accent: 'border-l-rose-500', bar: 'bg-rose-500' },
+    cancelled: { label: 'Anulado', className: 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-300', accent: 'border-l-slate-300', bar: 'bg-slate-300' },
+}
+
+/** Color del "disponible" de un producto según lo que se pide */
+export function stockTone(available: number, qty = 0): string {
+    if (available <= 0 || qty > available) {
+        return 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-200'
+    }
+
+    if (available - qty < 5) {
+        return 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200'
+    }
+
+    return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
 }
 
 /** Resumen listo para pegar en WhatsApp: qué se pidió y qué se despachó */

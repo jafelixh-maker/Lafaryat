@@ -38,7 +38,7 @@ class DashboardController extends Controller
         // Bajo mínimo pero con unidades; los agotados se cuentan aparte
         $lowStockCount = Product::active()->lowStock()->where('current_stock', '>', 0)->count();
         $outOfStockCount = Product::active()->where('current_stock', '<=', 0)->count();
-        $expiringCount = Batch::active()->expiringWithin(30)->count();
+        $expiringCount = Batch::expiringWithin(90)->where('current_quantity', '>', 0)->count();
 
         $entriesInPeriod = Entry::confirmed()
             ->whereBetween('entry_date', [$dateFrom, $dateTo])
@@ -82,7 +82,7 @@ class DashboardController extends Controller
             ->whereIn('status', ['active', 'expired'])
             ->where('current_quantity', '>', 0)
             ->whereNotNull('expiration_date')
-            ->whereDate('expiration_date', '<=', Carbon::today()->addDays(30))
+            ->whereDate('expiration_date', '<=', Carbon::today()->addDays(90))
             ->orderBy('expiration_date')
             ->limit(15)
             ->get(['id', 'product_id', 'batch_number', 'expiration_date', 'current_quantity', 'status']);
@@ -96,7 +96,7 @@ class DashboardController extends Controller
         // ── Stats de lotes ─────────────────────────────────────────
         $batchStats = [
             'active' => Batch::where('status', 'active')->count(),
-            'expiring' => Batch::active()->expiringWithin(30)->count(),
+            'expiring' => Batch::expiringWithin(90)->where('current_quantity', '>', 0)->count(),
             'expired' => Batch::where('status', 'expired')->count() + Batch::expiredButActive()->count(),
             'depleted' => Batch::where('status', 'depleted')->count(),
         ];

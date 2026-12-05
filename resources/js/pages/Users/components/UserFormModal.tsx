@@ -80,7 +80,6 @@ function ModalContent({
                     data-form-type="other"
                     value={data.username}
                     onChange={(e) => setData('username', e.target.value.toLowerCase().replace(/\s+/g, ''))}
-                    placeholder="ej. jperez o fyañez"
                     autoComplete="off"
                     autoCapitalize="none"
                     spellCheck={false}

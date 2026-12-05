@@ -58,7 +58,7 @@ function PasswordDialog({ user, onClose }: { user: UserType; onClose: () => void
                         type={show ? 'text' : 'password'}
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
-                        placeholder="Mínimo 8 caracteres, letras y números"
+                        placeholder="Mínimo 8 caracteres"
                         autoComplete="new-password"
                         className="pr-10"
                         autoFocus

@@ -107,7 +107,6 @@ export function BatchFormModal({ open, onOpenChange, batch, products }: Props) {
                             id="batch-number"
                             value={data.batch_number}
                             onChange={(e) => setData('batch_number', e.target.value)}
-                            placeholder="Ej: BX-2024-001"
                             autoFocus
                         />
                         {errors.batch_number && <p className="text-sm text-red-600">{errors.batch_number}</p>}

@@ -84,7 +84,7 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
                             onChange={(e) => setText(e.target.value)}
                             rows={12}
                             autoFocus
-                            placeholder="Pega aquí el mensaje del cliente"
+                            placeholder="Pega el mensaje"
                             className="w-full resize-none rounded-md border border-slate-300 bg-white p-3 text-sm leading-relaxed outline-none focus:border-[#004f7d] focus:ring-1 focus:ring-[#004f7d] dark:border-white/15 dark:bg-[#0f1d29]"
                         />
                     </div>

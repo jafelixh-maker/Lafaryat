@@ -5,7 +5,7 @@ import { Notice, Panel, cellInputClass, expiryTone, fieldClass, fmtDate, tdClass
 import { Button } from '@/components/ui/button'
 import { useCan } from '@/hooks/use-can'
 import type { PageProps } from '@/types'
-import { money, orderSummaryText, STATUS, when } from '../Orders/shared'
+import { money, orderSummaryText, STATUS, stockTone, when } from '../Orders/shared'
 import type { OrderItemRow, OrderRow } from '../Orders/shared'
 import { DeparturesTabs } from './components/DeparturesTabs'
 
@@ -160,23 +160,23 @@ export default function DepartureOrders({ open, done }: Props) {
                 <div className="lafaryat-page-header">
                     <div>
                         <h1>Salidas</h1>
-                        <p>Pedidos enviados por los representantes. Despacha el pedido completo o lo que haya en almacén; la salida se registra al confirmar.</p>
+                        <p>Pedidos de los representantes.</p>
                     </div>
                 </div>
 
                 <DeparturesTabs active="orders" openOrders={open.length} />
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
-                    <span><b className="tabular-nums">{pending}</b> por atender</span>
-                    <span><b className="tabular-nums">{open.length - pending}</b> en preparación</span>
-                    <span><b className="tabular-nums">{doneToday}</b> atendidos hoy</span>
+                    <Counter value={pending} label="por atender" tone="bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200" />
+                    <Counter value={open.length - pending} label="en preparación" tone="bg-sky-100 text-sky-900 dark:bg-sky-500/15 dark:text-sky-200" />
+                    <Counter value={doneToday} label="atendidos hoy" tone="bg-emerald-100 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-200" />
                     <button type="button" onClick={() => router.reload({ only: ['open', 'done'], onSuccess: onRefresh })} className="ml-auto inline-flex items-center gap-1 text-xs text-slate-500 hover:text-[#004f7d]">
                         <RefreshCw className="size-3.5" /> Actualizado {syncedMin === 0 ? 'hace un momento' : `hace ${syncedMin} min`}
                     </button>
                 </div>
 
                 {open.length === 0 ? (
-                    <Notice tone="info">No hay pedidos por atender. Esta lista se actualiza sola cuando llegue uno.</Notice>
+                    <Notice tone="info">No hay pedidos por atender.</Notice>
                 ) : (
                     <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
                         <Panel title="Pedidos recibidos" className="lg:sticky lg:top-4">
@@ -198,12 +198,12 @@ export default function DepartureOrders({ open, done }: Props) {
                                                         return n
                                                     })
                                                 }}
-                                                className={`block w-full border-b border-l-4 border-b-slate-100 px-3 py-2.5 text-left dark:border-b-white/5 ${active ? 'border-l-[#004f7d] bg-slate-100 dark:bg-white/8' : 'border-l-transparent hover:bg-slate-50 dark:hover:bg-white/5'}`}
+                                                className={`block w-full border-b border-l-4 border-b-slate-100 px-3 py-2.5 text-left dark:border-b-white/5 ${STATUS[o.status].accent} ${active ? 'bg-[#004f7d]/8 dark:bg-white/8' : 'hover:bg-slate-50 dark:hover:bg-white/5'}`}
                                             >
                                                 <span className="flex items-baseline justify-between gap-2 text-xs">
                                                     <span className="font-semibold text-slate-700 dark:text-slate-200">
                                                         {o.number}
-                                                        {fresh.has(o.id) && <span className="ml-1.5 rounded bg-[#004f7d] px-1 py-px text-[10px] font-semibold text-white">NUEVO</span>}
+                                                        {fresh.has(o.id) && <span className="ml-1.5 rounded bg-[#7cc242] px-1 py-px text-[10px] font-semibold text-white">NUEVO</span>}
                                                     </span>
                                                     <span className={wait.late ? 'font-semibold text-rose-600' : 'text-slate-500'}>{wait.label}</span>
                                                 </span>
@@ -212,7 +212,7 @@ export default function DepartureOrders({ open, done }: Props) {
                                                     {o.seller} · {o.items.length} productos · {units(o)} u.
                                                 </span>
                                                 {o.status === 'taken' && (
-                                                    <span className="block text-xs text-sky-700 dark:text-sky-300">
+                                                    <span className="mt-1 inline-block rounded bg-sky-100 px-1.5 py-px text-xs text-sky-800 dark:bg-sky-500/15 dark:text-sky-200">
                                                         {o.taken_by === me ? 'En preparación (tú)' : `En preparación: ${o.taker}`}
                                                     </span>
                                                 )}
@@ -381,7 +381,7 @@ function OrderPanel({ order, me, canProcess, state, setState, onFinished }: {
                             <Printer className="size-4" /> Imprimir
                         </Button>
                         {canProcess && order.status === 'pending' && (
-                            <Button size="sm" disabled={busy} onClick={() => send(`/orders/${order.id}/take`)} className="bg-[#004f7d] hover:bg-[#003d61]">
+                            <Button size="sm" disabled={busy} onClick={() => send(`/orders/${order.id}/take`)} className="bg-[#7cc242] font-semibold text-[#0b2a12] hover:bg-[#8fd156]">
                                 Tomar pedido
                             </Button>
                         )}
@@ -398,7 +398,6 @@ function OrderPanel({ order, me, canProcess, state, setState, onFinished }: {
                         {order.number} · {order.client_province && `${order.client_province} · `}Representante: <b>{order.seller}</b> · {when(order.created_at)}
                     </p>
                     {order.notes && <Notice tone="warn">Nota del representante: {order.notes}</Notice>}
-                    {order.status === 'pending' && canProcess && <p className="text-slate-500">Toma el pedido para empezar a prepararlo.</p>}
                     {order.status === 'taken' && !mine && <Notice tone="info">Lo está preparando {order.taker}. Solo esa persona puede confirmarlo.</Notice>}
                 </div>
 
@@ -406,15 +405,15 @@ function OrderPanel({ order, me, canProcess, state, setState, onFinished }: {
                     <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 px-4 py-2.5 dark:border-white/10">
                         <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Despachar:</span>
                         <Button
-                            variant="outline"
                             size="sm"
+                            className="bg-emerald-600 text-white hover:bg-emerald-700"
                             disabled={!canFull}
                             onClick={() => fill('full')}
                             title={canFull ? 'Todas las cantidades pedidas' : 'No alcanza el stock para el pedido completo'}
                         >
                             Pedido completo
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => fill('available')} title="Lo que alcanza el stock de cada producto">
+                        <Button variant="outline" size="sm" onClick={() => fill('available')} title="Lo que alcanza el stock de cada producto" className="border-orange-300 text-orange-700 hover:bg-orange-50 hover:text-orange-800">
                             Lo disponible
                         </Button>
                         <span className="ml-auto flex min-w-64 flex-1 items-center gap-2 sm:flex-none">
@@ -429,7 +428,7 @@ function OrderPanel({ order, me, canProcess, state, setState, onFinished }: {
                                         onScan()
                                     }
                                 }}
-                                placeholder="Verificar con lector (opcional)"
+                                placeholder="Código de barras"
                                 className={`${fieldClass} h-8`}
                             />
                         </span>
@@ -475,7 +474,9 @@ function OrderPanel({ order, me, canProcess, state, setState, onFinished }: {
                                             </span>
                                         </td>
                                         <td className={`${tdClass} text-right tabular-nums`}>{item.quantity}</td>
-                                        <td className={`${tdClass} text-right tabular-nums ${!gone && stock < item.quantity ? 'font-semibold text-rose-600' : ''}`}>{stock}</td>
+                                        <td className={`${tdClass} text-right`}>
+                                            {gone ? <span className="tabular-nums">{stock}</span> : <span className={`inline-block min-w-10 rounded-full px-2 py-0.5 text-center text-xs font-semibold tabular-nums ${stockTone(stock, item.quantity)}`}>{stock}</span>}
+                                        </td>
                                         <td className={`${tdClass} text-right`}>
                                             {gone ? (
                                                 <span className="text-xs">Quitado</span>
@@ -558,7 +559,7 @@ function OrderPanel({ order, me, canProcess, state, setState, onFinished }: {
                         <input
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
-                            placeholder={rejecting ? 'Motivo del rechazo (obligatorio)' : 'Nota para el representante (opcional)'}
+                            placeholder={rejecting ? 'Motivo del rechazo' : 'Opcional'}
                             maxLength={500}
                             className={fieldClass}
                         />
@@ -571,7 +572,7 @@ function OrderPanel({ order, me, canProcess, state, setState, onFinished }: {
                             ) : (
                                 <>
                                     <Button variant="outline" onClick={() => setRejecting(true)} className="text-rose-700">Rechazar</Button>
-                                    <Button disabled={busy} onClick={confirm} className="bg-[#004f7d] px-6 hover:bg-[#003d61]">
+                                    <Button disabled={busy} onClick={confirm} className="bg-[#004f7d] px-6 font-semibold hover:bg-[#003d61]">
                                         Confirmar despacho ({target} u.)
                                     </Button>
                                 </>
@@ -692,5 +693,13 @@ function DoneList({ done }: { done: OrderRow[] }) {
                 </table>
             </div>
         </Panel>
+    )
+}
+
+function Counter({ value, label, tone }: { value: number; label: string; tone: string }) {
+    return (
+        <span className={`inline-flex items-baseline gap-1.5 rounded-md px-2.5 py-1 ${tone}`}>
+            <b className="text-base tabular-nums">{value}</b> {label}
+        </span>
     )
 }

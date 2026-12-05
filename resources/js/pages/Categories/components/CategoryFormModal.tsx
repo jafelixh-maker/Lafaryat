@@ -113,7 +113,6 @@ export function CategoryFormModal({ open, onOpenChange, category, parentOptions 
                             id="name"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
-                            placeholder="Ej: Antibióticos"
                             autoFocus
                         />
                         {errors.name && (
@@ -128,7 +127,7 @@ export function CategoryFormModal({ open, onOpenChange, category, parentOptions 
                             id="description"
                             value={data.description}
                             onChange={(e) => setData('description', e.target.value)}
-                            placeholder="Descripción opcional..."
+                            placeholder="Opcional"
                             rows={3}
                         />
                     </div>

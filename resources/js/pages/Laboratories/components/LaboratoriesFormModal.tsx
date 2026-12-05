@@ -73,7 +73,6 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                             id="lab-name"
                             value={data.name}
                             onChange={(e) => setData('name', e.target.value)}
-                            placeholder="Ej: Laboratorio Bayer S.A."
                             autoFocus
                         />
                         {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
@@ -86,7 +85,7 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                             id="lab-ruc"
                             value={data.ruc}
                             onChange={(e) => setData('ruc', e.target.value.replace(/D/g, ''))}
-                            placeholder="20123456789"
+                            placeholder="Opcional"
                             maxLength={11}
                         />
                         {errors.ruc && <p className="text-sm text-red-600">{errors.ruc}</p>}
@@ -100,7 +99,7 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                                 id="lab-phone"
                                 value={data.phone}
                                 onChange={(e) => setData('phone', e.target.value)}
-                                placeholder="01-234-5678"
+                                placeholder="Opcional"
                             />
                             {errors.phone && <p className="text-sm text-red-600">{errors.phone}</p>}
                         </div>
@@ -111,7 +110,7 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                                 type="email"
                                 value={data.email}
                                 onChange={(e) => setData('email', e.target.value)}
-                                placeholder="contacto@lab.com"
+                                placeholder="Opcional"
                             />
                             {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
                         </div>
@@ -124,7 +123,7 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                             id="lab-address"
                             value={data.address}
                             onChange={(e) => setData('address', e.target.value)}
-                            placeholder="Av. Industrial 123, Lima"
+                            placeholder="Opcional"
                         />
                     </div>
 
