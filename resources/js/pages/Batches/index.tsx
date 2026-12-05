@@ -26,8 +26,7 @@ export default function BatchesIndex({ batches, filters, products }: Props) {
                         <div>
                             <h1 className="text-2xl font-bold text-gray-900">Lotes</h1>
                             <p className="text-sm text-gray-500 mt-1">
-                                Consulta y seguimiento de lotes y fechas de vencimiento.
-                                Los lotes se crean automáticamente al registrar ingresos.
+                                Lotes con stock y su vencimiento.
                             </p>
                         </div>
                     </div>

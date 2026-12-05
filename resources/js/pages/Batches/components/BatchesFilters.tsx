@@ -1,7 +1,7 @@
 "use client"
 
 import { router } from '@inertiajs/react'
-import { Search, X, Package, Layers, CalendarClock } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -50,7 +50,7 @@ export function BatchesFilters({ filters, products }: Props) {
 
             {/* ── Búsqueda por Código o Nombre ── */}
             <div className="flex flex-col gap-1.5 flex-1 min-w-[240px]">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Identificador del Lote</span>
+                <span className="text-xs font-medium text-slate-500">Buscar</span>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                     <Input
@@ -66,8 +66,8 @@ export function BatchesFilters({ filters, products }: Props) {
 
             {/* ── Filtro por Medicamento ── */}
             <div className="flex flex-col gap-1.5 min-w-[180px]">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                    <Package className="h-3 w-3" /> Producto
+                <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                    Producto
                 </span>
                 <Select
                     value={filters.product_id ?? 'all'}
@@ -89,8 +89,8 @@ export function BatchesFilters({ filters, products }: Props) {
 
             {/* ── Filtro por Estado Operativo ── */}
             <div className="flex flex-col gap-1.5 min-w-[140px]">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                    <Layers className="h-3 w-3" /> Est. Del Lote
+                <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                    Estado
                 </span>
                 <Select
                     value={filters.status ?? 'all'}
@@ -111,8 +111,8 @@ export function BatchesFilters({ filters, products }: Props) {
 
             {/* ── Alerta Temprana de Vencimiento ── */}
             <div className="flex flex-col gap-1.5 min-w-[160px]">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                    <CalendarClock className="h-3 w-3 text-slate-400" /> Ventana de Venc.
+                <span className="text-xs font-medium text-slate-500 flex items-center gap-1">
+                    Vencimiento
                 </span>
                 <Select
                     value={filters.expiring_within ?? 'all'}
