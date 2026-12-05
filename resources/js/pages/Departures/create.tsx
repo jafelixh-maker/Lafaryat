@@ -26,9 +26,12 @@ interface Line {
 }
 
 
+/** Lotes con stock y sin vencer, primero el que vence antes (FEFO) */
 function sortFefo(lots: Batch[]): Batch[] {
+    const today = todayLocal()
+
     return [...lots]
-        .filter((b) => b.current_quantity > 0)
+        .filter((b) => b.current_quantity > 0 && (!b.expiration_date || b.expiration_date.slice(0, 10) >= today))
         .sort((a, b) => (a.expiration_date ?? '9999').localeCompare(b.expiration_date ?? '9999'))
 }
 

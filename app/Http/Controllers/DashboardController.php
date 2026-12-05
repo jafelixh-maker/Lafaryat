@@ -71,27 +71,30 @@ class DashboardController extends Controller
             ->active()
             ->lowStock()
             ->orderBy('current_stock')
-            ->limit(8)
+            ->limit(15)
             ->get(['id', 'name', 'current_stock', 'min_stock', 'laboratory_id']);
 
+        // Vencidos que aún tienen unidades (hay que retirarlos) y los que vencen en 30 días
         $expiringBatches = Batch::with('product.laboratory')
-            ->active()
-            ->expiringWithin(30)
+            ->whereIn('status', ['active', 'expired'])
+            ->where('current_quantity', '>', 0)
+            ->whereNotNull('expiration_date')
+            ->whereDate('expiration_date', '<=', \Carbon\Carbon::today()->addDays(30))
             ->orderBy('expiration_date')
-            ->limit(6)
-            ->get(['id', 'product_id', 'batch_number', 'expiration_date', 'current_quantity']);
+            ->limit(15)
+            ->get(['id', 'product_id', 'batch_number', 'expiration_date', 'current_quantity', 'status']);
 
         // ── Últimos movimientos ────────────────────────────────────
         $recentMovements = StockMovement::with(['product', 'user'])
             ->orderBy('moved_at', 'desc')
-            ->limit(6)
+            ->limit(15)
             ->get(['id', 'product_id', 'type', 'quantity', 'reference', 'user_id', 'moved_at']);
 
         // ── Stats de lotes ─────────────────────────────────────────
         $batchStats = [
             'active'   => Batch::where('status', 'active')->count(),
             'expiring' => Batch::active()->expiringWithin(30)->count(),
-            'expired'  => Batch::where('status', 'expired')->count(),
+            'expired'  => Batch::where('status', 'expired')->count() + Batch::expiredButActive()->count(),
             'depleted' => Batch::where('status', 'depleted')->count(),
         ];
 

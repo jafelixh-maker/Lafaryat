@@ -21,9 +21,7 @@ use Illuminate\Support\Facades\DB;
  */
 class OrderService
 {
-    public function __construct(private DepartureService $departures)
-    {
-    }
+    public function __construct(private DepartureService $departures) {}
 
     /**
      * Unidades separadas en pedidos abiertos, por producto.
@@ -159,10 +157,11 @@ class OrderService
             foreach ($order->items as $item) {
                 $wanted = max(0, min((int) ($quantities[$item->id] ?? 0), $item->quantity));
 
-                // Reparte la cantidad entre los lotes activos, primero el que vence antes
+                // Reparte la cantidad entre los lotes activos y no vencidos, primero el que vence antes
                 $batches = Batch::where('product_id', $item->product_id)
                     ->where('status', 'active')
                     ->where('current_quantity', '>', 0)
+                    ->where(fn ($q) => $q->whereNull('expiration_date')->orWhereDate('expiration_date', '>=', now()->toDateString()))
                     ->orderByRaw('expiration_date IS NULL, expiration_date')
                     ->lockForUpdate()
                     ->get();

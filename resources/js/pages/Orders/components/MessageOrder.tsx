@@ -1,4 +1,4 @@
-import { ArrowLeft, ClipboardPaste, MessageSquareText, UserRound } from 'lucide-react'
+import { ArrowLeft, UserRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { QtyStepper } from '@/components/qty-stepper'
 import { Button } from '@/components/ui/button'
@@ -21,12 +21,6 @@ const BADGE: Record<Confidence, { label: string; className: string }> = {
     revisar: { label: 'Revisa', className: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300' },
     ninguna: { label: 'No encontrado', className: 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300' },
 }
-
-const EXAMPLE = `Hola, pedido para Botica San Juan:
-3 dexametasona 4mg
-2 cajas cloruro de sodio 1000ml
-omeprazol 20 x 5
-kealivia 10mg - 2`
 
 /**
  * Pedido por mensaje: el representante pega lo que le escribió el cliente por WhatsApp
@@ -61,14 +55,6 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
         setClient(result.client)
     }
 
-    async function pasteFromClipboard() {
-        try {
-            setText(await navigator.clipboard.readText())
-        } catch {
-            // Sin permiso para leer el portapapeles: el usuario pega con Ctrl+V
-        }
-    }
-
     function close(value: boolean) {
         onOpenChange(value)
 
@@ -87,12 +73,8 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
         <Dialog open={open} onOpenChange={close}>
             <DialogContent className="flex max-h-[92svh] flex-col gap-0 p-0 sm:max-w-2xl">
                 <DialogHeader className="border-b px-5 py-4">
-                    <DialogTitle className="flex items-center gap-2">
-                        <MessageSquareText className="size-5 text-slate-500" /> Pedido por mensaje
-                    </DialogTitle>
-                    <DialogDescription>
-                        Pega el mensaje del cliente tal como llegó (WhatsApp, correo, nota). Reconocemos cada producto y su cantidad.
-                    </DialogDescription>
+                    <DialogTitle className="text-base">Pedido por WhatsApp</DialogTitle>
+                    <DialogDescription className="sr-only">Pega el mensaje del cliente</DialogDescription>
                 </DialogHeader>
 
                 {rows === null ? (
@@ -100,16 +82,11 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
                         <textarea
                             value={text}
                             onChange={(e) => setText(e.target.value)}
-                            rows={10}
+                            rows={12}
                             autoFocus
-                            placeholder={EXAMPLE}
-                            className="w-full resize-none rounded-md border border-slate-300 bg-white p-3 font-mono text-sm leading-relaxed outline-none focus:border-[#004f7d] focus:ring-1 focus:ring-[#004f7d] dark:border-white/15 dark:bg-[#0f1d29]"
+                            placeholder="Pega aquí el mensaje del cliente"
+                            className="w-full resize-none rounded-md border border-slate-300 bg-white p-3 text-sm leading-relaxed outline-none focus:border-[#004f7d] focus:ring-1 focus:ring-[#004f7d] dark:border-white/15 dark:bg-[#0f1d29]"
                         />
-                        <ul className="space-y-0.5 text-xs text-slate-500">
-                            <li>• Una línea por producto. La cantidad puede ir al inicio (<b>3 amoxicilina</b>) o al final (<b>amoxicilina x 3</b>, <b>- 3</b>, <b>(3)</b>).</li>
-                            <li>• Se entienden abreviaturas (tab, cap, jbe, susp, amp, fco) y errores de tipeo pequeños.</li>
-                            <li>• Si el mensaje menciona al cliente, lo elegimos por ti.</li>
-                        </ul>
                     </div>
                 ) : (
                     <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
@@ -173,16 +150,16 @@ export function MessageOrder<P extends CatalogItem, C extends NamedItem>({ open,
                 <div className="flex gap-2 border-t p-3">
                     {rows === null ? (
                         <>
-                            <Button type="button" variant="outline" onClick={pasteFromClipboard} className="h-12 gap-2">
-                                <ClipboardPaste className="size-4" /> Pegar
+                            <Button type="button" variant="outline" onClick={() => close(false)} className="ml-auto">
+                                Cancelar
                             </Button>
-                            <Button type="button" disabled={!text.trim()} onClick={read} className="flex-1 bg-[#004f7d] hover:bg-[#003d61]">
-                                Leer mensaje
+                            <Button type="button" disabled={!text.trim()} onClick={read} className="bg-[#004f7d] px-6 hover:bg-[#003d61]">
+                                Procesar
                             </Button>
                         </>
                     ) : (
                         <>
-                            <Button type="button" variant="outline" onClick={() => setRows(null)} className="h-12 gap-2">
+                            <Button type="button" variant="outline" onClick={() => setRows(null)} className="gap-2">
                                 <ArrowLeft className="size-4" /> Editar
                             </Button>
                             <Button
