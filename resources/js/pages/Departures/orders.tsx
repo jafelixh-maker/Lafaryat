@@ -1,11 +1,11 @@
 import { Head, Link, router, usePage, usePoll } from '@inertiajs/react'
-import { Check, Copy, Printer, RefreshCw, RotateCcw, ScanBarcode, X } from 'lucide-react'
+import { Check, Printer, RefreshCw, RotateCcw, ScanBarcode, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Notice, Panel, cellInputClass, expiryTone, fieldClass, fmtDate, tdClass, thClass } from '@/components/doc-form'
 import { Button } from '@/components/ui/button'
 import { useCan } from '@/hooks/use-can'
 import type { PageProps } from '@/types'
-import { money, orderSummaryText, STATUS, stockTone, when } from '../Orders/shared'
+import { money, STATUS, stockTone, when } from '../Orders/shared'
 import type { OrderItemRow, OrderRow } from '../Orders/shared'
 import { DeparturesTabs } from './components/DeparturesTabs'
 
@@ -632,20 +632,8 @@ function PickingSheet({ order, qtyOf }: { order: OrderRow; qtyOf: (i: OrderItemR
 }
 
 function DoneList({ done }: { done: OrderRow[] }) {
-    const [copied, setCopied] = useState<number | null>(null)
-
     if (done.length === 0) {
         return null
-    }
-
-    async function copy(order: OrderRow) {
-        try {
-            await navigator.clipboard.writeText(orderSummaryText(order))
-            setCopied(order.id)
-            setTimeout(() => setCopied(null), 2000)
-        } catch {
-            window.prompt('Copia el resumen:', orderSummaryText(order))
-        }
     }
 
     return (
@@ -679,9 +667,6 @@ function DoneList({ done }: { done: OrderRow[] }) {
                                     <td className={`${tdClass} text-right tabular-nums`}>{money(o.total)}</td>
                                     <td className={`${tdClass} text-slate-600`}>{when(o.processed_at)}{o.taker && <span className="block text-xs text-slate-400">{o.taker}</span>}</td>
                                     <td className={`${tdClass} whitespace-nowrap text-right`}>
-                                        <button type="button" onClick={() => copy(o)} className="rounded px-2 py-1 text-xs text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5" title="Copiar resumen para WhatsApp">
-                                            <Copy className="mr-1 inline size-3.5" />{copied === o.id ? 'Copiado' : 'Copiar'}
-                                        </button>
                                         {o.departure_id && (
                                             <Link href={`/departures/${o.departure_id}`} className="rounded px-2 py-1 text-xs text-[#004f7d] hover:bg-slate-100 dark:text-sky-300">Ver salida</Link>
                                         )}

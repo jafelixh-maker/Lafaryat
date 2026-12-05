@@ -33,7 +33,7 @@ class SalesReportExport implements FromQuery, WithHeadings, WithMapping, WithSty
 
     public function headings(): array
     {
-        return ['Nº Salida', 'Fecha', 'Tipo', 'Cliente', 'Documento', 'Ítems', 'Total (S/)', 'Usuario'];
+        return ['N° movimiento', 'Fecha', 'Tipo', 'Cliente', 'RUC / DNI', 'Ítems', 'Total (S/)', 'Realizado por'];
     }
 
     public function map($departure): array

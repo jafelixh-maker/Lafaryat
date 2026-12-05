@@ -4,206 +4,84 @@
 <head>
     <meta charset="UTF-8">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            font-size: 11px;
-            color: #1f2937;
-        }
-
-        .header {
-            background: #004f7d;
-            color: white;
-            padding: 10px 20px;
-            margin-bottom: 12px;
-            border-bottom: 5px solid #7cc242;
-        }
-
-        .header .brand {
-            font-size: 9px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            color: #a9dc7a;
-            text-transform: uppercase;
-            margin-bottom: 3px;
-        }
-
-        .header h1 {
-            font-size: 16px;
-            font-weight: bold;
-        }
-
-        .header p {
-            font-size: 10px;
-            opacity: 0.8;
-            margin-top: 2px;
-        }
-
-        .content {
-            padding: 0 20px;
-        }
-
-        .summary {
-            display: table;
-            width: 100%;
-            border-spacing: 8px 0;
-            margin: 0 -8px 12px;
-        }
-
-        .summary-item {
-            background: #f3f9ee;
-            border-left: 4px solid #7cc242;
-            border-radius: 6px;
-            padding: 6px 12px;
-            display: table-cell;
-            width: 33%;
-        }
-
-        .summary-item .label {
-            font-size: 9px;
-            color: #6b7280;
-            text-transform: uppercase;
-        }
-
-        .summary-item .value {
-            font-size: 16px;
-            font-weight: bold;
-            color: #004f7d;
-            margin-top: 1px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        thead tr {
-            background: #004f7d;
-            color: white;
-        }
-
-        thead th {
-            padding: 8px 10px;
-            text-align: left;
-            font-size: 10px;
-            font-weight: bold;
-        }
-
-        tbody tr:nth-child(even) {
-            background: #f3f9ee;
-        }
-
-        tbody td {
-            padding: 6px 10px;
-            border-bottom: 1px solid #e5e7eb;
-            font-size: 10px;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 9px;
-            font-weight: bold;
-        }
-
-        .badge-ok {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .badge-low {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .badge-out {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .footer {
-            margin-top: 20px;
-            padding: 10px 20px;
-            border-top: 1px solid #e5e7eb;
-            color: #9ca3af;
-            font-size: 9px;
-            text-align: right;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; font-size: 10px; color: #1f2937; }
+        .header { padding: 14px 20px 8px; border-bottom: 2px solid #004f7d; margin-bottom: 10px; }
+        .header .brand { font-size: 9px; font-weight: bold; color: #004f7d; letter-spacing: 1px; }
+        .header h1 { font-size: 15px; margin-top: 2px; }
+        .header p { font-size: 9px; color: #6b7280; margin-top: 2px; }
+        .content { padding: 0 20px; }
+        .totals { margin-bottom: 10px; font-size: 10px; color: #374151; }
+        .totals b { color: #111827; }
+        h2 { font-size: 11px; margin: 12px 0 4px; color: #003a5c; }
+        h2 span { font-weight: normal; color: #6b7280; font-size: 9px; }
+        table { width: 100%; border-collapse: collapse; }
+        thead th { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; font-size: 9px; }
+        tbody td { padding: 4px 6px; border-bottom: 1px solid #e5e7eb; }
+        .num { text-align: right; }
+        .low { color: #b45309; font-weight: bold; }
+        .out { color: #b91c1c; font-weight: bold; }
+        .footer { margin-top: 14px; padding: 8px 20px; color: #9ca3af; font-size: 8px; text-align: right; }
     </style>
 </head>
 
 <body>
     <div class="header">
-        <div class="brand">LAFARYAT · Gestión de almacén</div>
-        <h1>Reporte de Stock Actual</h1>
+        <div class="brand">LAFARYAT</div>
+        <h1>{{ $groups ? 'Stock por laboratorio' : 'Stock de productos' }}</h1>
         <p>Generado el {{ now()->format('d/m/Y H:i') }}</p>
     </div>
 
     <div class="content">
-        <div class="summary">
-            <div class="summary-item">
-                <div class="label">Total productos</div>
-                <div class="value">{{ $totalProducts }}</div>
-            </div>
-            <div class="summary-item">
-                <div class="label">Con stock</div>
-                <div class="value" style="color: #4f9a1f;">{{ $totalProducts - $outOfStock }}</div>
-            </div>
-            <div class="summary-item">
-                <div class="label">Sin stock</div>
-                <div class="value" style="color: #dc2626;">{{ $outOfStock }}</div>
-            </div>
-        </div>
+        <p class="totals">
+            Productos: <b>{{ $totalProducts }}</b> &nbsp;·&nbsp;
+            Unidades: <b>{{ number_format($totalUnits) }}</b> &nbsp;·&nbsp;
+            Stock bajo: <b>{{ $lowStock }}</b> &nbsp;·&nbsp;
+            Sin stock: <b>{{ $outOfStock }}</b>
+        </p>
 
-        @foreach (collect($products)->chunk(120) as $chunk)
-        <table>
-            <thead>
-                <tr>
-                    <th>Producto</th>
-                    <th>Categoría</th>
-                    <th>Laboratorio</th>
-                    <th>Código</th>
-                    <th>Stock actual</th>
-                    <th>Estado</th>
-                    <th>P. Venta</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($chunk as $product)
-                    @php
-                        $isOut = $product['current_stock'] <= 0;
-                        $isLow =
-                            !$isOut && $product['min_stock'] > 0 && $product['current_stock'] <= $product['min_stock'];
-                        $status = $isOut
-                            ? ['label' => 'Sin stock', 'class' => 'badge-out']
-                            : ($isLow
-                                ? ['label' => 'Stock bajo', 'class' => 'badge-low']
-                                : ['label' => 'Normal', 'class' => 'badge-ok']);
-                    @endphp
-                    <tr>
-                        <td>{{ $product['name'] }}</td>
-                        <td>{{ $product['category'] }}</td>
-                        <td>{{ $product['laboratory'] }}</td>
-                        <td>{{ $product['sku'] }}</td>
-                        <td><strong>{{ $product['current_stock'] }}</strong></td>
-                        <td><span class="badge {{ $status['class'] }}">{{ $status['label'] }}</span></td>
-                        <td>S/ {{ $product['sale_price'] }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+        @php
+            $sections = $groups ?? collect(['' => collect($products)]);
+            $statusClass = fn ($s) => $s === 'Sin stock' ? 'out' : ($s === 'Stock bajo' ? 'low' : '');
+        @endphp
+
+        @foreach ($sections as $lab => $rows)
+            @if ($groups)
+                <h2>{{ $lab }} <span>· {{ count($rows) }} productos · {{ number_format(collect($rows)->sum('current_stock')) }} unidades</span></h2>
+            @endif
+
+            @foreach (collect($rows)->chunk(120) as $chunk)
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 60px">Código</th>
+                            <th>Producto</th>
+                            @unless ($groups)<th>Laboratorio</th>@endunless
+                            <th>Categoría</th>
+                            <th class="num" style="width: 50px">Stock</th>
+                            <th class="num" style="width: 50px">Mínimo</th>
+                            <th style="width: 65px">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($chunk as $product)
+                            <tr>
+                                <td>{{ $product['sku'] }}</td>
+                                <td>{{ $product['name'] }}</td>
+                                @unless ($groups)<td>{{ $product['laboratory'] }}</td>@endunless
+                                <td>{{ $product['category'] }}</td>
+                                <td class="num"><b>{{ $product['current_stock'] }}</b></td>
+                                <td class="num">{{ $product['min_stock'] }}</td>
+                                <td class="{{ $statusClass($product['status']) }}">{{ $product['status'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endforeach
         @endforeach
     </div>
 
-    <div class="footer">
-        Total: {{ $totalProducts }} productos · LAFARYAT
-    </div>
+    <div class="footer">LAFARYAT · {{ $totalProducts }} productos</div>
 </body>
 
 </html>

@@ -129,11 +129,11 @@
                     <th>Tipo</th>
                     <th>Producto</th>
                     <th>Lote</th>
-                    <th>Referencia</th>
+                    <th>N° movimiento</th>
                     <th>Cantidad</th>
                     <th>Antes</th>
                     <th>Después</th>
-                    <th>Usuario</th>
+                    <th>Realizado por</th>
                 </tr>
             </thead>
             <tbody>

@@ -45,7 +45,7 @@ export function DeparturesTable({ departures }: Props) {
     const columns: ColumnDef<Departure>[] = [
         {
             accessorKey: 'departure_number',
-            header: 'Nº Salida',
+            header: 'N° movimiento',
             cell: ({ row }) => (
                 <span className="font-mono font-bold text-primary tracking-tight">
                     {row.original.departure_number}
@@ -77,7 +77,7 @@ export function DeparturesTable({ departures }: Props) {
         },
         {
             accessorKey: 'departure_date',
-            header: 'Fecha Emisión',
+            header: 'Fecha',
             cell: ({ row }) => (
                 <span className="text-xs font-semibold text-slate-600">
                     {formatLocalDate(row.original.departure_date)}
@@ -95,7 +95,7 @@ export function DeparturesTable({ departures }: Props) {
         },
         {
             accessorKey: 'total_amount',
-            header: 'Total Operación',
+            header: 'Total',
             cell: ({ row }) => (
                 <span className="font-bold text-slate-900 tracking-tight">
                     S/ {parseFloat(row.original.total_amount).toFixed(2)}

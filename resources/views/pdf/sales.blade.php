@@ -49,8 +49,8 @@
         <table>
             <thead>
                 <tr>
-                    <th>Nº Salida</th><th>Fecha</th><th>Tipo</th>
-                    <th>Cliente</th><th>Documento</th><th>Total</th><th>Usuario</th>
+                    <th>N° movimiento</th><th>Fecha</th><th>Tipo</th>
+                    <th>Cliente</th><th>RUC / DNI</th><th>Total</th><th>Realizado por</th>
                 </tr>
             </thead>
             <tbody>

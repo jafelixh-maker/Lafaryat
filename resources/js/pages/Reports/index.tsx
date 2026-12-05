@@ -15,12 +15,12 @@ interface Props extends PageProps {
 }
 
 const TABS = [
+    { value: 'stock', label: 'Stock' },
     { value: 'sales', label: 'Salidas' },
-    { value: 'stock', label: 'Stock actual' },
     { value: 'kardex', label: 'Kardex' },
     { value: 'expiring', label: 'Por vencer' },
     { value: 'no-movement', label: 'Sin rotación' },
-    { value: 'laboratory', label: 'Laboratorios' },
+    { value: 'laboratory', label: 'Compras por laboratorio' },
 ]
 
 export default function ReportsIndex({ categories, laboratories, products }: Props) {
@@ -35,14 +35,14 @@ export default function ReportsIndex({ categories, laboratories, products }: Pro
                         <div>
                             <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Reportes</h1>
                             <p className="text-xs md:text-sm text-slate-500 mt-1">
-                                Salidas, stock, kardex y vencimientos. Al abrir cada reporte se carga el día de hoy.
+                                Stock, salidas, kardex y vencimientos.
                             </p>
                         </div>
                     </div>
                 </div>
 
                 {/* Contenedor de Navegación de Reportes con Soporte Mobile Touch */}
-                <Tabs defaultValue="sales" className="w-full space-y-3">
+                <Tabs defaultValue="stock" className="w-full space-y-3">
 
                     {/* Contenedor externo encargado del scroll horizontal sin romper el layout */}
                     <div className="w-full overflow-x-auto pb-2 -mb-2 scrollbar-none md:overflow-visible">

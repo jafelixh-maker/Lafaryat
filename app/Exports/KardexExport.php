@@ -45,11 +45,11 @@ class KardexExport implements
             'Tipo',
             'Producto',
             'Lote',
-            'Referencia',
+            'N° movimiento',
             'Cantidad',
             'Stock antes',
             'Stock después',
-            'Usuario',
+            'Realizado por',
             'Notas',
         ];
     }

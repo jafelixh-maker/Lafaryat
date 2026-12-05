@@ -90,7 +90,7 @@ export function ProductsTable({ products, onEdit }: Props) {
         },
         {
             accessorKey: 'current_stock',
-            header: 'Existencias',
+            header: 'Stock',
             cell: ({ row }) => {
                 const p = row.original
                 const isOut = p.current_stock <= 0

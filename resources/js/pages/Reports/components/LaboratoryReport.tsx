@@ -1,14 +1,6 @@
-import { FlaskConical } from 'lucide-react'
 import { useState } from 'react'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-    Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select'
-import {
-    Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from '@/components/ui/table'
 import type { SelectOption } from '@/types'
+import { Field, Filters, controlClass, money, td, th, todayIso } from './report-ui'
 import { ReportWrapper } from './ReportWrapper'
 
 interface Props {
@@ -20,39 +12,20 @@ interface LabRow {
     total_entries: number; total_purchased: number
 }
 
+/** Compras (ingresos confirmados) por laboratorio en un período */
 export function LaboratoryReport({ laboratories }: Props) {
-    const now = new Date()
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-    const firstDay = today
-
-    const [filters, setFilters] = useState({ laboratory_id: '', date_from: firstDay, date_to: today })
+    const today = todayIso()
+    const [filters, setFilters] = useState({ laboratory_id: '', date_from: today, date_to: today })
     const [data, setData] = useState<LabRow[]>([])
     const [loading, setLoading] = useState(false)
 
-    function buildQuery() {
-        const p = new URLSearchParams()
-
-        if (filters.laboratory_id) {
-            p.set('laboratory_id', filters.laboratory_id)
-        }
-
-        if (filters.date_from) {
-            p.set('date_from', filters.date_from)
-        }
-
-        if (filters.date_to) {
-            p.set('date_to', filters.date_to)
-        }
-
-        return p.toString()
-    }
+    const query = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString()
 
     async function handlePreview() {
         setLoading(true)
 
         try {
-            const res = await fetch(`/reports/preview/laboratory?${buildQuery()}`)
-            const json = await res.json()
+            const json = await (await fetch(`/reports/preview/laboratory?${query}`)).json()
             setData(json.data)
         } finally {
             setLoading(false)
@@ -60,63 +33,55 @@ export function LaboratoryReport({ laboratories }: Props) {
     }
 
     const filterEl = (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-            <div className="space-y-1">
-                <Label className="text-[11px] font-medium text-slate-500">Filtro por Proveedor / Laboratorio</Label>
-                <Select value={filters.laboratory_id || 'all'} onValueChange={(v) => setFilters({ ...filters, laboratory_id: v === 'all' ? '' : v })}>
-                    <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]">
-                        <SelectValue placeholder="Todos" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Todos los proveedores contratados</SelectItem>
-                        {laboratories.map((l) => <SelectItem key={l.id} value={l.id.toString()}>{l.name}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-            </div>
-            <div className="space-y-1">
-                <Label className="text-[11px] font-medium text-slate-500">Rango Inicial</Label>
-                <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
-            </div>
-            <div className="space-y-1">
-                <Label className="text-[11px] font-medium text-slate-500">Rango de Cierre</Label>
-                <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
-            </div>
-        </div>
+        <Filters>
+            <Field label="Laboratorio" className="min-w-72">
+                <select value={filters.laboratory_id} onChange={(e) => setFilters({ ...filters, laboratory_id: e.target.value })} className={controlClass}>
+                    <option value="">Todos</option>
+                    {laboratories.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                </select>
+            </Field>
+            <Field label="Desde">
+                <input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className={controlClass} />
+            </Field>
+            <Field label="Hasta">
+                <input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className={controlClass} />
+            </Field>
+        </Filters>
     )
 
     const previewEl = (
-        <Table>
-            <TableHeader>
-                <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 border-b border-slate-200">
-                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Razón Social / Laboratorio</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Identificación RUC</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Productos Suministrados</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Órdenes Ejecutadas</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
+        <table className="w-full min-w-[760px]">
+            <thead>
+                <tr>
+                    <th className={th}>Laboratorio</th>
+                    <th className={th}>RUC</th>
+                    <th className={`${th} text-right`}>Productos</th>
+                    <th className={`${th} text-right`}>Ingresos</th>
+                    <th className={`${th} text-right`}>Total comprado</th>
+                </tr>
+            </thead>
+            <tbody>
                 {data.map((row, i) => (
-                    <TableRow key={i} className="hover:bg-slate-50/60 transition-colors border-b border-slate-100 text-xs">
-                        <TableCell className="font-medium text-slate-900 py-3">{row.name}</TableCell>
-                        <TableCell className="font-mono text-slate-400 text-[11px] py-3">{row.ruc}</TableCell>
-                        <TableCell className="text-center text-slate-600 py-3">{row.products}</TableCell>
-                        <TableCell className="text-center text-slate-600 py-3">{row.total_entries}</TableCell>
-                    </TableRow>
+                    <tr key={i}>
+                        <td className={`${td} text-slate-900`}>{row.name}</td>
+                        <td className={`${td} tabular-nums`}>{row.ruc}</td>
+                        <td className={`${td} text-right tabular-nums`}>{row.products}</td>
+                        <td className={`${td} text-right tabular-nums`}>{row.total_entries}</td>
+                        <td className={`${td} text-right tabular-nums`}>{money(row.total_purchased)}</td>
+                    </tr>
                 ))}
-            </TableBody>
-        </Table>
+            </tbody>
+        </table>
     )
 
     return (
         <ReportWrapper
-            title="Consolidado de Compras por Laboratorio"
-            description="Balance comercial agregado de volúmenes de adquisición física e inyección de gasto por marcas"
-            icon={<FlaskConical className="h-5 w-5" />}
+            title="Compras por laboratorio"
+            description="Ingresos confirmados por laboratorio en el período"
             filters={filterEl}
             preview={previewEl}
-            previewUrl={`/reports/preview/laboratory?${buildQuery()}`}
-            pdfUrl={`/reports/laboratory/pdf?${buildQuery()}`}
-            excelUrl={`/reports/laboratory/excel?${buildQuery()}`}
+            pdfUrl={`/reports/laboratory/pdf?${query}`}
+            excelUrl={`/reports/laboratory/excel?${query}`}
             hasData={data.length > 0}
             total={data.length}
             onPreview={handlePreview}

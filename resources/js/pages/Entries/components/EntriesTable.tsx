@@ -45,7 +45,7 @@ export function EntriesTable({ entries }: Props) {
     const columns: ColumnDef<Entry>[] = [
         {
             accessorKey: 'entry_number',
-            header: 'Nº Ingreso',
+            header: 'N° movimiento',
             cell: ({ row }) => (
                 <span className="font-mono font-bold text-primary tracking-tight">
                     {row.original.entry_number}
@@ -54,14 +54,14 @@ export function EntriesTable({ entries }: Props) {
         },
         {
             accessorKey: 'laboratory.name',
-            header: 'Laboratorio / Proveedor',
+            header: 'Laboratorio',
             cell: ({ row }) => (
                 <span className="text-xs font-bold text-slate-800">{row.original.laboratory?.name ?? '—'}</span>
             ),
         },
         {
             accessorKey: 'invoice_number',
-            header: 'Comprobante / Factura',
+            header: 'Factura',
             cell: ({ row }) => (
                 <div className="flex items-center gap-1.5">
                     {row.original.invoice_number ? (
@@ -79,7 +79,7 @@ export function EntriesTable({ entries }: Props) {
         },
         {
             accessorKey: 'entry_date',
-            header: 'Fecha Emisión',
+            header: 'Fecha',
             cell: ({ row }) => (
                 <span className="text-xs font-semibold text-slate-600">
                     {formatLocalDate(row.original.entry_date)}

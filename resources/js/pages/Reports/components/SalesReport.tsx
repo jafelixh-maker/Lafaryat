@@ -1,11 +1,5 @@
-import { TrendingUp } from 'lucide-react'
 import { useState } from 'react'
-import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-    Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from '@/components/ui/table'
+import { Field, Filters, Totals, controlClass, money, td, th, todayIso } from './report-ui'
 import { ReportWrapper } from './ReportWrapper'
 
 interface SaleRow {
@@ -20,39 +14,23 @@ interface Summary {
 }
 
 const TYPE_LABELS: Record<string, string> = {
-    sale: 'Salida', transfer: 'Transferencia', loss: 'Merma', expired: 'Baja',
+    sale: 'Venta', transfer: 'Transferencia', loss: 'Merma', expired: 'Baja por vencimiento',
 }
 
 export function SalesReport() {
-    const now = new Date()
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-    const firstDay = today
-
-    const [filters, setFilters] = useState({ date_from: firstDay, date_to: today })
+    const today = todayIso()
+    const [filters, setFilters] = useState({ date_from: today, date_to: today })
     const [data, setData] = useState<SaleRow[]>([])
     const [summary, setSummary] = useState<Summary | null>(null)
     const [loading, setLoading] = useState(false)
 
-    function buildQuery() {
-        const p = new URLSearchParams()
-
-        if (filters.date_from) {
-            p.set('date_from', filters.date_from)
-        }
-
-        if (filters.date_to) {
-            p.set('date_to', filters.date_to)
-        }
-
-        return p.toString()
-    }
+    const query = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString()
 
     async function handlePreview() {
         setLoading(true)
 
         try {
-            const res = await fetch(`/reports/preview/sales?${buildQuery()}`)
-            const json = await res.json()
+            const json = await (await fetch(`/reports/preview/sales?${query}`)).json()
             setData(json.departures ?? [])
             setSummary(json.summary)
         } finally {
@@ -61,80 +39,64 @@ export function SalesReport() {
     }
 
     const filterEl = (
-        <div className="space-y-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                <div className="space-y-1">
-                    <Label className="text-[11px] font-medium text-slate-500">Desde</Label>
-                    <Input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className="h-8 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
-                </div>
-                <div className="space-y-1">
-                    <Label className="text-[11px] font-medium text-slate-500">Hasta</Label>
-                    <Input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className="h-8 w-full! text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]" />
-                </div>
-            </div>
-
+        <>
+            <Filters>
+                <Field label="Desde">
+                    <input type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} className={controlClass} />
+                </Field>
+                <Field label="Hasta">
+                    <input type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} className={controlClass} />
+                </Field>
+            </Filters>
             {summary && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-in fade-in duration-300">
-                    {[
-                        { label: 'Total de salidas (S/)', value: `S/ ${summary.total_sales.toFixed(2)}`, color: 'border-l-[#004f7d] bg-sky-50/20 text-slate-900' },
-                        { label: 'Salidas registradas', value: summary.total_departures, color: 'border-l-slate-400 bg-slate-50 text-slate-900' },
-                        { label: 'Ingresos registrados', value: summary.total_entries, color: 'border-l-emerald-500 bg-emerald-50/20 text-emerald-950' },
-                    ].map((s) => (
-                        <div key={s.label} className={`rounded-xl border border-slate-200/70 border-l-4 px-3 py-1.5 shadow-xs ${s.color}`}>
-                            <p className="text-[10px] uppercase tracking-wider font-semibold opacity-75">{s.label}</p>
-                            <p className="text-base font-bold tracking-tight">{s.value}</p>
-                        </div>
-                    ))}
-                </div>
+                <Totals items={[
+                    { label: 'Salidas', value: summary.total_departures },
+                    { label: 'Importe', value: money(summary.total_sales) },
+                    { label: 'Ingresos en el período', value: summary.total_entries },
+                ]} />
             )}
-        </div>
+        </>
     )
 
     const previewEl = (
-        <Table>
-            <TableHeader>
-                <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 border-b border-slate-200">
-                    <TableHead className="font-semibold text-xs py-3 text-slate-700">N° Transación</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Fecha Emisión</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Flujo</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Cliente / Destinatario</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-slate-700">RUC / DNI</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-center text-slate-700">Items</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-right text-slate-700">Total Neto</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-slate-700">Efectuado Por</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {data.map((row, i) => (
-                    <TableRow key={i} className="hover:bg-slate-50/60 transition-colors border-b border-slate-100 text-xs">
-                        <TableCell className="font-mono text-slate-900 font-semibold py-3">{row.number}</TableCell>
-                        <TableCell className="text-slate-500 py-3">{row.date}</TableCell>
-                        <TableCell className="py-3">
-                            <Badge variant="outline" className="text-[10px] font-medium border-slate-200 rounded-md px-1.5 py-0">
-                                {TYPE_LABELS[row.type] ?? row.type}
-                            </Badge>
-                        </TableCell>
-                        <TableCell className="text-slate-800 font-medium py-3">{row.customer}</TableCell>
-                        <TableCell className="font-mono text-slate-400 text-[11px] py-3">{row.document || '-'}</TableCell>
-                        <TableCell className="text-center text-slate-600 py-3">{row.items}</TableCell>
-                        <TableCell className="text-right font-bold text-slate-950 py-3">S/ {row.total.toFixed(2)}</TableCell>
-                        <TableCell className="text-slate-500 py-3">{row.user}</TableCell>
-                    </TableRow>
+        <table className="w-full min-w-[900px]">
+            <thead>
+                <tr>
+                    <th className={th}>N° movimiento</th>
+                    <th className={th}>Fecha</th>
+                    <th className={th}>Tipo</th>
+                    <th className={th}>Cliente</th>
+                    <th className={th}>RUC / DNI</th>
+                    <th className={`${th} text-right`}>Ítems</th>
+                    <th className={`${th} text-right`}>Total</th>
+                    <th className={th}>Realizado por</th>
+                </tr>
+            </thead>
+            <tbody>
+                {data.map((row) => (
+                    <tr key={row.number}>
+                        <td className={`${td} font-medium text-slate-900`}>{row.number}</td>
+                        <td className={td}>{row.date}</td>
+                        <td className={td}>{TYPE_LABELS[row.type] ?? row.type}</td>
+                        <td className={td}>{row.customer}</td>
+                        <td className={`${td} tabular-nums`}>{row.document || '—'}</td>
+                        <td className={`${td} text-right tabular-nums`}>{row.items}</td>
+                        <td className={`${td} text-right tabular-nums`}>{money(row.total)}</td>
+                        <td className={td}>{row.user}</td>
+                    </tr>
                 ))}
-            </TableBody>
-        </Table>
+            </tbody>
+        </table>
     )
 
     return (
         <ReportWrapper
-            title="Libro General de Ventas y Salidas"
-            description="Conciliación de ingresos, valorización de operaciones corrientes y salidas de caja del almacén"
-            icon={<TrendingUp className="h-5 w-5" />}
+            title="Salidas"
+            description="Salidas confirmadas en el período"
             filters={filterEl}
             preview={previewEl}
-            previewUrl={`/reports/preview/sales?${buildQuery()}`}
-            pdfUrl={`/reports/sales/pdf?${buildQuery()}`}
-            excelUrl={`/reports/sales/excel?${buildQuery()}`}
+            pdfUrl={`/reports/sales/pdf?${query}`}
+            excelUrl={`/reports/sales/excel?${query}`}
             hasData={data.length > 0}
             total={data.length}
             onPreview={handlePreview}

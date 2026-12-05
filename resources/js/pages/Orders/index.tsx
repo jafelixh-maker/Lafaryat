@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react'
-import { Check, ChevronDown, ChevronRight, Copy, MessageSquareText, RotateCcw, Search, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, MessageSquareText, RotateCcw, Search, X } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ClientPicker } from '@/components/client-picker'
 import type { ClientOption } from '@/components/client-picker'
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { useCan } from '@/hooks/use-can'
 import type { PageProps } from '@/types'
 import { MessageOrder } from './components/MessageOrder'
-import { money, orderSummaryText, STATUS, stockTone, when } from './shared'
+import { money, STATUS, stockTone, when } from './shared'
 import type { OrderRow, OrderStatus } from './shared'
 
 interface CatalogProduct {
@@ -278,10 +278,7 @@ export default function OrdersIndex({ products, clients, orders }: Props) {
 
                         <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg bg-[#004f7d] px-4 py-3 text-white shadow-lg shadow-[#004f7d]/20">
                             <div className="min-w-0 text-sm">
-                                <p className="truncate font-semibold">{client ? client.name : 'Sin cliente'}</p>
-                                <p className="text-xs text-white/75">
-                                    {lines.length} productos · {units} unidades · {money(total)}
-                                </p>
+                                <p><b>{lines.length}</b> productos · <b>{units}</b> unidades · <b>{money(total)}</b></p>
                             </div>
                             <div className="ml-auto flex items-center gap-2">
                                 {lines.length > 0 && (
@@ -467,18 +464,6 @@ const CatalogSearch = ({ ref, products, onPick }: { ref: React.Ref<HTMLInputElem
 
 function MyOrders({ orders, canCancel, onRepeat }: { orders: OrderRow[]; canCancel: boolean; onRepeat?: (order: OrderRow) => void }) {
     const [expanded, setExpanded] = useState<number | null>(null)
-    const [copied, setCopied] = useState<number | null>(null)
-
-    async function copy(order: OrderRow) {
-        try {
-            await navigator.clipboard.writeText(orderSummaryText(order))
-            setCopied(order.id)
-            setTimeout(() => setCopied(null), 2000)
-        } catch {
-            window.prompt('Copia el resumen:', orderSummaryText(order))
-        }
-    }
-
     const [filter, setFilter] = useState<'all' | 'open' | OrderStatus>('all')
 
     if (orders.length === 0) {
@@ -541,21 +526,13 @@ function MyOrders({ orders, canCancel, onRepeat }: { orders: OrderRow[]; canCanc
                                         <td className={tdClass}><span className={`rounded px-2 py-0.5 text-xs font-semibold ${STATUS[o.status].className}`}>{STATUS[o.status].label}</span></td>
                                         <td className={`${tdClass} text-right`}>
                                             {processed ? (
-                                                <span className="inline-flex items-center gap-2">
-                                                    <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                                                        <span className={`block h-full ${STATUS[o.status].bar}`} style={{ width: `${asked ? Math.round((given / asked) * 100) : 0}%` }} />
-                                                    </span>
-                                                    <span className="tabular-nums">{given} / {asked}</span>
-                                                </span>
+                                                <span className={`tabular-nums ${given < asked ? 'font-semibold text-orange-700 dark:text-orange-300' : ''}`}>{given} / {asked}</span>
                                             ) : (
                                                 <span className="tabular-nums text-slate-500">{asked} unid.</span>
                                             )}
                                         </td>
                                         <td className={`${tdClass} text-right tabular-nums`}>{money(o.total)}</td>
                                         <td className={`${tdClass} whitespace-nowrap text-right`} onClick={(e) => e.stopPropagation()}>
-                                            <button type="button" onClick={() => copy(o)} className="rounded px-2 py-1 text-xs text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5" title="Copiar resumen para WhatsApp">
-                                                <Copy className="mr-1 inline size-3.5" />{copied === o.id ? 'Copiado' : 'Copiar'}
-                                            </button>
                                             {onRepeat && (
                                                 <button type="button" onClick={() => onRepeat(o)} className="rounded px-2 py-1 text-xs text-[#004f7d] hover:bg-slate-100 dark:text-sky-300 dark:hover:bg-white/5" title="Cargar estos productos en un pedido nuevo">
                                                     <RotateCcw className="mr-1 inline size-3.5" />Repetir

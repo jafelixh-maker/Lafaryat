@@ -1,14 +1,6 @@
-import { Package } from 'lucide-react'
 import { useState } from 'react'
-import { Badge } from '@/components/ui/badge'
-import { Label } from '@/components/ui/label'
-import {
-    Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select'
-import {
-    Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from '@/components/ui/table'
 import type { SelectOption } from '@/types'
+import { Field, Filters, Totals, controlClass, td, th, units } from './report-ui'
 import { ReportWrapper } from './ReportWrapper'
 
 interface Props {
@@ -17,157 +9,188 @@ interface Props {
 }
 
 interface StockRow {
-    name: string; category: string; laboratory: string
-    sku: string; current_stock: number; min_stock: number
-    sale_price: string; status: string
+    name: string; category: string; laboratory: string; laboratory_id: number | null
+    sku: string; current_stock: number; min_stock: number; status: string
 }
 
-const STATUS_CLASS: Record<string, string> = {
-    'Normal': 'bg-emerald-50 text-emerald-700 border-emerald-200/60 font-medium',
-    'Stock bajo': 'bg-amber-50 text-amber-700 border-amber-200/60 font-medium',
-    'Sin stock': 'bg-rose-50 text-rose-700 border-rose-200/60 font-medium',
+interface LabRow {
+    laboratory_id: number | null; laboratory: string
+    products: number; with_stock: number; low: number; out: number; units: number
 }
 
+interface Summary { total: number; units: number; low_stock: number; out: number; normal: number }
+
+type Filter = { view: 'product' | 'laboratory'; category_id: string; laboratory_id: string; status: string }
+
+const STATUS_TONE: Record<string, string> = {
+    'Sin stock': 'text-rose-700 font-semibold',
+    'Stock bajo': 'text-amber-700 font-semibold',
+    Normal: 'text-slate-600',
+}
+
+/** Stock actual de todos los productos, o resumido por laboratorio */
 export function StockReport({ categories, laboratories }: Props) {
-    const [filters, setFilters] = useState({ category_id: '', laboratory_id: '', status: '' })
+    const [filters, setFilters] = useState<Filter>({ view: 'product', category_id: '', laboratory_id: '', status: '' })
     const [data, setData] = useState<StockRow[]>([])
-    const [summary, setSummary] = useState<any>(null)
+    const [byLab, setByLab] = useState<LabRow[]>([])
+    const [summary, setSummary] = useState<Summary | null>(null)
     const [loading, setLoading] = useState(false)
 
-    function buildQuery() {
+    const queryOf = (f: Filter) => {
         const p = new URLSearchParams()
+        Object.entries({ category_id: f.category_id, laboratory_id: f.laboratory_id, status: f.status }).forEach(([k, v]) => v && p.set(k, v))
 
-        if (filters.category_id) {
-            p.set('category_id', filters.category_id)
-        }
-
-        if (filters.laboratory_id) {
-            p.set('laboratory_id', filters.laboratory_id)
-        }
-
-        if (filters.status) {
-            p.set('status', filters.status)
+        if (f.view === 'laboratory') {
+            p.set('group', 'laboratory')
         }
 
         return p.toString()
     }
 
-    async function handlePreview() {
+    async function handlePreview(f: Filter = filters) {
         setLoading(true)
 
         try {
-            const res = await fetch(`/reports/preview/stock?${buildQuery()}`)
-            const json = await res.json()
+            const json = await (await fetch(`/reports/preview/stock?${queryOf(f)}`)).json()
             setData(json.data)
+            setByLab(json.by_laboratory ?? [])
             setSummary(json.summary)
         } finally {
             setLoading(false)
         }
     }
 
+    /** Desde el resumen por laboratorio, abre el detalle de sus productos */
+    function openLab(id: number | null) {
+        if (!id) {
+            return
+        }
+
+        const next: Filter = { ...filters, view: 'product', laboratory_id: String(id) }
+        setFilters(next)
+        handlePreview(next)
+    }
+
+    function changeView(view: Filter['view']) {
+        const next = { ...filters, view }
+        setFilters(next)
+        handlePreview(next)
+    }
+
+    const set = (patch: Partial<Filter>) => setFilters({ ...filters, ...patch })
+    const byLaboratory = filters.view === 'laboratory'
+    const rows = byLaboratory ? byLab.length : data.length
+
     const filterEl = (
-        <div className="space-y-2">
-            {/* Formulario de Filtros */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div className="space-y-1">
-                    <Label className="text-[11px] font-medium text-slate-500">Categoría</Label>
-                    <Select value={filters.category_id || 'all'} onValueChange={(v) => setFilters({ ...filters, category_id: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todas" /></SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Todas las categorías</SelectItem>
-                            {categories.map((c) => <SelectItem key={c.id} value={c.id.toString()}>{c.name}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-1">
-                    <Label className="text-[11px] font-medium text-slate-500">Laboratorio</Label>
-                    <Select value={filters.laboratory_id || 'all'} onValueChange={(v) => setFilters({ ...filters, laboratory_id: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todos" /></SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Todos los laboratorios</SelectItem>
-                            {laboratories.map((l) => <SelectItem key={l.id} value={l.id.toString()}>{l.name}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-1">
-                    <Label className="text-[11px] font-medium text-slate-500">Estado de Inventario</Label>
-                    <Select value={filters.status || 'all'} onValueChange={(v) => setFilters({ ...filters, status: v === 'all' ? '' : v })}>
-                        <SelectTrigger className="w-full h-8 text-xs border-slate-200 bg-white shadow-xs focus:ring-[#004f7d]/20 focus:border-[#004f7d]"><SelectValue placeholder="Todos" /></SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">Todos los estados</SelectItem>
-                            <SelectItem value="normal">Normal</SelectItem>
-                            <SelectItem value="low_stock">Stock bajo</SelectItem>
-                            <SelectItem value="out_of_stock">Sin stock</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-            </div>
-
-            {/* Tarjetas KPI de Resumen */}
+        <>
+            <Filters>
+                <Field label="Ver">
+                    <select value={filters.view} onChange={(e) => changeView(e.target.value as Filter['view'])} className={controlClass}>
+                        <option value="product">Por producto</option>
+                        <option value="laboratory">Por laboratorio</option>
+                    </select>
+                </Field>
+                <Field label="Laboratorio" className="min-w-72">
+                    <select value={filters.laboratory_id} onChange={(e) => set({ laboratory_id: e.target.value })} className={controlClass}>
+                        <option value="">Todos</option>
+                        {laboratories.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                    </select>
+                </Field>
+                <Field label="Categoría">
+                    <select value={filters.category_id} onChange={(e) => set({ category_id: e.target.value })} className={controlClass}>
+                        <option value="">Todas</option>
+                        {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                </Field>
+                <Field label="Estado">
+                    <select value={filters.status} onChange={(e) => set({ status: e.target.value })} className={controlClass}>
+                        <option value="">Todos</option>
+                        <option value="normal">Normal</option>
+                        <option value="low_stock">Stock bajo</option>
+                        <option value="out_of_stock">Sin stock</option>
+                    </select>
+                </Field>
+            </Filters>
             {summary && (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 animate-in fade-in duration-200">
-                    {[
-                        { label: 'Total ítems', value: summary.total, color: 'border-l-slate-400 bg-slate-50' },
-                        { label: 'Stock Normal', value: summary.normal, color: 'border-l-emerald-500 bg-emerald-50/40 text-emerald-900' },
-                        { label: 'Stock Bajo', value: summary.low_stock, color: 'border-l-amber-500 bg-amber-50/40 text-amber-900' },
-                        { label: 'Agotados', value: summary.out, color: 'border-l-rose-500 bg-rose-50/40 text-rose-900' },
-                    ].map((s) => (
-                        <div key={s.label} className={`rounded-xl border border-slate-200/60 border-l-4 px-3 py-1.5 shadow-xs transition-all ${s.color}`}>
-                            <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-500">{s.label}</p>
-                            <p className="text-base font-bold tracking-tight">{s.value}</p>
-                        </div>
-                    ))}
-                </div>
+                <Totals items={[
+                    { label: 'Productos', value: summary.total },
+                    { label: 'Unidades en almacén', value: units(summary.units) },
+                    { label: 'Stock bajo', value: summary.low_stock },
+                    { label: 'Sin stock', value: summary.out },
+                ]} />
             )}
-        </div>
+        </>
     )
 
-    const previewEl = (
-        <Table>
-            <TableHeader>
-                <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 text-slate-700">
-                    <TableHead className="font-semibold text-xs py-3">Producto</TableHead>
-                    <TableHead className="font-semibold text-xs py-3">Categoría</TableHead>
-                    <TableHead className="font-semibold text-xs py-3">Laboratorio</TableHead>
-                    <TableHead className="font-semibold text-xs py-3">Código</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-center">Stock actual</TableHead>
-                    <TableHead className="font-semibold text-xs py-3 text-right">Precio Venta</TableHead>
-                    <TableHead className="font-semibold text-xs py-3">Estado</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
+    const productTable = (
+        <table className="w-full min-w-[900px]">
+            <thead>
+                <tr>
+                    <th className={th}>Código</th>
+                    <th className={th}>Producto</th>
+                    <th className={th}>Laboratorio</th>
+                    <th className={th}>Categoría</th>
+                    <th className={`${th} text-right`}>Stock</th>
+                    <th className={`${th} text-right`}>Mínimo</th>
+                    <th className={th}>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
                 {data.map((row, i) => (
-                    <TableRow key={i} className="text-slate-700 hover:bg-slate-50/80 transition-colors border-b border-slate-100">
-                        <TableCell className="font-medium text-slate-900 py-3">{row.name}</TableCell>
-                        <TableCell className="text-slate-500 py-3">{row.category}</TableCell>
-                        <TableCell className="text-slate-500 py-3">{row.laboratory}</TableCell>
-                        <TableCell className="font-mono text-xs text-slate-400 py-3">{row.sku}</TableCell>
-                        <TableCell className="text-center font-bold text-slate-900 py-3">{row.current_stock}</TableCell>
-                        <TableCell className="text-right font-medium text-slate-900 py-3">S/ {parseFloat(row.sale_price).toFixed(2)}</TableCell>
-                        <TableCell className="py-3">
-                            <Badge variant="outline" className={`text-[10px] px-2 py-0.5 rounded-md ${STATUS_CLASS[row.status] ?? ''}`}>
-                                {row.status}
-                            </Badge>
-                        </TableCell>
-                    </TableRow>
+                    <tr key={i}>
+                        <td className={`${td} tabular-nums`}>{row.sku}</td>
+                        <td className={`${td} text-slate-900`}>{row.name}</td>
+                        <td className={td}>{row.laboratory}</td>
+                        <td className={td}>{row.category}</td>
+                        <td className={`${td} text-right font-semibold tabular-nums text-slate-900`}>{row.current_stock}</td>
+                        <td className={`${td} text-right tabular-nums`}>{row.min_stock}</td>
+                        <td className={`${td} ${STATUS_TONE[row.status] ?? ''}`}>{row.status}</td>
+                    </tr>
                 ))}
-            </TableBody>
-        </Table>
+            </tbody>
+        </table>
     )
+
+    const labTable = (
+        <table className="w-full min-w-[760px]">
+            <thead>
+                <tr>
+                    <th className={th}>Laboratorio</th>
+                    <th className={`${th} text-right`}>Productos</th>
+                    <th className={`${th} text-right`}>Con stock</th>
+                    <th className={`${th} text-right`}>Stock bajo</th>
+                    <th className={`${th} text-right`}>Sin stock</th>
+                    <th className={`${th} text-right`}>Unidades</th>
+                </tr>
+            </thead>
+            <tbody>
+                {byLab.map((row) => (
+                    <tr key={row.laboratory} onClick={() => openLab(row.laboratory_id)} className="cursor-pointer hover:bg-slate-50 dark:hover:bg-white/5" title="Ver sus productos">
+                        <td className={`${td} text-slate-900`}>{row.laboratory}</td>
+                        <td className={`${td} text-right tabular-nums`}>{row.products}</td>
+                        <td className={`${td} text-right tabular-nums`}>{row.with_stock}</td>
+                        <td className={`${td} text-right tabular-nums ${row.low ? 'text-amber-700' : ''}`}>{row.low}</td>
+                        <td className={`${td} text-right tabular-nums ${row.out ? 'text-rose-700' : ''}`}>{row.out}</td>
+                        <td className={`${td} text-right font-semibold tabular-nums text-slate-900`}>{units(row.units)}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    )
+
+    const query = queryOf(filters)
 
     return (
         <ReportWrapper
-            title="Inventario de Stock Actual"
-            description="Estado físico, cuantificación de existencias y alertas de reposición"
-            icon={<Package className="h-5 w-5 text-[#004f7d]" />}
+            title="Stock"
+            description="Stock actual de los productos"
             filters={filterEl}
-            preview={previewEl}
-            previewUrl={`/reports/preview/stock?${buildQuery()}`}
-            pdfUrl={`/reports/stock/pdf?${buildQuery()}`}
-            excelUrl={`/reports/stock/excel?${buildQuery()}`}
-            hasData={data.length > 0}
-            total={data.length}
-            onPreview={handlePreview}
+            preview={byLaboratory ? labTable : productTable}
+            pdfUrl={`/reports/stock/pdf?${query}`}
+            excelUrl={`/reports/stock/excel?${query}`}
+            hasData={rows > 0}
+            total={rows}
+            onPreview={() => handlePreview()}
             loading={loading}
         />
     )
