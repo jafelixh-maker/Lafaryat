@@ -17,7 +17,7 @@ class StoreLaboratoryRequest extends FormRequest
             'name' => ['required', 'string', 'max:150', 'unique:laboratories,name'],
             'ruc' => ['required', 'digits:11', 'unique:laboratories,ruc'],
             'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:100'],
             'is_active' => ['boolean'],
         ];
@@ -30,7 +30,6 @@ class StoreLaboratoryRequest extends FormRequest
             'name.unique' => 'Ya existe un laboratorio/proveedor con ese nombre.',
             'ruc.required' => 'El RUC es obligatorio.',
             'ruc.digits' => 'El RUC debe tener 11 dígitos.',
-            'phone.required' => 'El teléfono es obligatorio.',
             'ruc.unique' => 'Ya existe un laboratorio/proveedor con ese RUC.',
             'email.email' => 'El correo electrónico no tiene un formato válido.',
         ];

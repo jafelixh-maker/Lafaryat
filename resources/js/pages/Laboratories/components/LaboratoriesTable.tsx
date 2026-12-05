@@ -1,14 +1,8 @@
-"use client"
-
 import { useForm } from '@inertiajs/react'
-import { MoreVertical, Pencil, Trash2, Mail, Phone, Building2, ShieldCheck, ShieldAlert, PackageCheck } from 'lucide-react'
-import { useState } from 'react'
+import { Pencil, Search, Trash2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { Notice, Panel, tdClass, thClass } from '@/components/doc-form'
 import type { Laboratory } from '@/types'
 
 interface Props {
@@ -16,9 +10,21 @@ interface Props {
     onEdit: (laboratory: Laboratory) => void
 }
 
+const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
 export function LaboratoriesTable({ laboratories, onEdit }: Props) {
     const [deleting, setDeleting] = useState<Laboratory | null>(null)
+    const [query, setQuery] = useState('')
+    const [onlyNoRuc, setOnlyNoRuc] = useState(false)
     const { delete: destroy, processing } = useForm()
+
+    const noRuc = laboratories.filter((l) => !l.ruc).length
+
+    const visible = useMemo(() => {
+        const q = normalize(query.trim())
+
+        return laboratories.filter((l) => (!onlyNoRuc || !l.ruc) && (!q || normalize(`${l.name} ${l.ruc ?? ''}`).includes(q)))
+    }, [laboratories, query, onlyNoRuc])
 
     function handleDelete() {
         if (!deleting) {
@@ -31,134 +37,89 @@ export function LaboratoriesTable({ laboratories, onEdit }: Props) {
     }
 
     if (laboratories.length === 0) {
-        return (
-            <div className="flex flex-col items-center justify-center py-20 bg-white border border-slate-100 rounded-2xl shadow-sm text-slate-400">
-                <Building2 className="h-12 w-12 text-slate-300 stroke-1 mb-3 animate-pulse" />
-                <p className="text-sm font-semibold">No hay laboratorios registrados en el sistema.</p>
-            </div>
-        )
+        return <Notice tone="info">No hay laboratorios registrados.</Notice>
     }
 
     return (
         <>
-            {/* Reemplazamos la tabla plana por una rejilla responsiva ultra llamativa */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 w-full">
-                {laboratories.map((lab) => (
-                    <div
-                        key={lab.id}
-                        className={`group relative bg-white border rounded-2xl  shadow-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 flex flex-col justify-between min-h-[230px] p-5 overflow-hidden ${lab.is_active
-                            ? 'border-slate-100'
-                            : 'border-slate-100 bg-slate-50/40 opacity-75'
-                            }`}
-                    >
-                        {/* Indicador perimetral de Estado en la esquina superior */}
-                        <div className="absolute top-0 right-0 w-24 h-24 overflow-hidden pointer-events-none">
-                            <div className={`absolute top-2 right-2 w-2 h-2 rounded-full ring-4 ${lab.is_active ? 'bg-emerald-500 ring-emerald-50' : 'bg-slate-300 ring-slate-100'
-                                }`} />
-                        </div>
+            <Panel>
+                <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 px-4 py-2.5 dark:border-white/10">
+                    <span className="flex min-w-64 flex-1 items-center gap-2 rounded-md border border-slate-300 bg-white px-2.5 focus-within:border-[#004f7d] focus-within:ring-1 focus-within:ring-[#004f7d] sm:max-w-sm dark:border-white/15 dark:bg-[#0f1d29]">
+                        <Search className="size-4 text-slate-400" />
+                        <input
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Buscar por nombre o RUC"
+                            className="h-9 min-w-0 flex-1 bg-transparent text-sm outline-none"
+                        />
+                    </span>
+                    {noRuc > 0 && (
+                        <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                            <input type="checkbox" checked={onlyNoRuc} onChange={(e) => setOnlyNoRuc(e.target.checked)} className="size-4 accent-[#004f7d]" />
+                            Solo sin RUC ({noRuc})
+                        </label>
+                    )}
+                </div>
 
-                        {/* Cabecera de la Tarjeta */}
-                        <div className="space-y-3">
-                            <div className="flex items-start justify-between gap-2">
-                                <div className={`p-2.5 rounded-xl shrink-0 transition-colors ${lab.is_active
-                                    ? 'bg-primary/5 text-primary group-hover:bg-primary group-hover:text-primary-foreground'
-                                    : 'bg-slate-100 text-slate-400'
-                                    }`}>
-                                    <Building2 className="h-5 w-5" />
-                                </div>
-
-                                {/* Menú de acciones minimalista */}
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-50">
-                                            <MoreVertical className="h-4 w-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end" className="rounded-xl shadow-xl border-slate-100 min-w-[120px]">
-                                        <DropdownMenuItem className="text-xs font-medium cursor-pointer" onClick={() => onEdit(lab)}>
-                                            <Pencil className="h-3.5 w-3.5 mr-2 text-slate-400" />
-                                            Editar Perfil
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                            onClick={() => setDeleting(lab)}
-                                            className="text-xs font-semibold text-rose-600 focus:text-rose-700 focus:bg-rose-50/50 cursor-pointer"
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5 mr-2" />
-                                            Eliminar
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </div>
-
-                            {/* Identificación Corporativa */}
-                            <div className="space-y-0.5 min-w-0">
-                                <h3 className="font-bold text-slate-900 text-xl leading-snug tracking-tight group-hover:text-primary transition-colors" title={lab.name}>
-                                    {lab.name}
-                                </h3>
-                                {lab.ruc ? (
-                                    <p className="text-sm font-medium text-slate-500">RUC {lab.ruc}</p>
-                                ) : (
-                                    <p className="text-sm text-amber-700">Falta el RUC</p>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Canales Operativos de Contacto */}
-                        <div className="space-y-1.5 py-2 border-t border-slate-50 mt-2">
-
-                            <div className="flex flex-col gap-1 text-slate-600 text-sm font-medium">
-                                {lab.phone ? (
-                                    <a href={`tel:${lab.phone}`} className="flex items-center gap-1.5 hover:text-primary transition-colors w-fit">
-                                        <Phone className="h-4 w-4 text-slate-400" />
-                                        {lab.phone}
-                                    </a>
-                                ) : null}
-                                {lab.email ? (
-                                    <a href={`mailto:${lab.email}`} className="flex items-center gap-1.5 hover:text-primary transition-colors truncate max-w-[220px] w-fit" title={lab.email}>
-                                        <Mail className="h-4 w-4 text-slate-400" />
-                                        {lab.email}
-                                    </a>
-                                ) : null}
-                                {!lab.phone && !lab.email && (
-                                    <p className="text-sm text-amber-700">Falta el teléfono</p>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Pie de la Tarjeta con Badges Semánticos */}
-                        <div className="flex items-center justify-between mt-3 pt-2 border-t border-slate-100/70">
-                            {/* Contador de Catálogo Estilizado */}
-                            <div className="flex items-center gap-1.5">
-                                <PackageCheck className="h-5 w-5 text-[#004f7d] dark:text-sky-300" />
-                                <span className="text-2xl font-bold text-slate-900 tabular-nums">
-                                    {lab.products_count ?? 0}
-                                    <span className="text-sm font-medium text-slate-500 ml-1.5">productos</span>
-                                </span>
-                            </div>
-
-                            {/* Badge del Estado General */}
-                            {lab.is_active ? (
-                                <Badge className="bg-emerald-50 hover:bg-emerald-50 text-emerald-700 border-emerald-200 rounded-lg text-sm font-bold px-3 py-1 shadow-none flex items-center gap-1.5">
-                                    <ShieldCheck className="h-4 w-4" /> Activo
-                                </Badge>
-                            ) : (
-                                <Badge className="bg-slate-50 hover:bg-slate-50 text-slate-500 border-slate-300 rounded-lg text-sm font-bold px-3 py-1 shadow-none flex items-center gap-1.5">
-                                    <ShieldAlert className="h-4 w-4" /> Inactivo
-                                </Badge>
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[720px] text-sm">
+                        <thead>
+                            <tr>
+                                <th className={thClass}>Laboratorio</th>
+                                <th className={`${thClass} w-36`}>RUC</th>
+                                <th className={thClass}>Contacto</th>
+                                <th className={`${thClass} w-24 text-right`}>Productos</th>
+                                <th className={`${thClass} w-24`}>Estado</th>
+                                <th className={`${thClass} w-20`} />
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {visible.length === 0 && (
+                                <tr>
+                                    <td colSpan={6} className="px-4 py-8 text-center text-sm text-slate-500">No hay laboratorios con ese dato.</td>
+                                </tr>
                             )}
-                        </div>
+                            {visible.map((lab) => (
+                                <tr key={lab.id} className={lab.is_active ? '' : 'text-slate-400'}>
+                                    <td className={tdClass}>
+                                        <span className="block font-medium text-slate-900 dark:text-white">{lab.name}</span>
+                                        {lab.address && <span className="block text-xs text-slate-500">{lab.address}</span>}
+                                    </td>
+                                    <td className={`${tdClass} tabular-nums`}>
+                                        {lab.ruc ?? <span className="text-xs font-medium text-amber-700 dark:text-amber-400">Falta RUC</span>}
+                                    </td>
+                                    <td className={`${tdClass} text-slate-600 dark:text-slate-300`}>
+                                        {lab.phone && <a href={`tel:${lab.phone}`} className="block hover:text-[#004f7d]">{lab.phone}</a>}
+                                        {lab.email && <a href={`mailto:${lab.email}`} className="block truncate text-xs hover:text-[#004f7d]">{lab.email}</a>}
+                                        {!lab.phone && !lab.email && <span className="text-slate-400">—</span>}
+                                    </td>
+                                    <td className={`${tdClass} text-right tabular-nums`}>{lab.products_count ?? 0}</td>
+                                    <td className={tdClass}>
+                                        <span className={`rounded px-2 py-0.5 text-xs font-semibold ${lab.is_active ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-white/5'}`}>
+                                            {lab.is_active ? 'Activo' : 'Inactivo'}
+                                        </span>
+                                    </td>
+                                    <td className={`${tdClass} whitespace-nowrap text-right`}>
+                                        <button type="button" onClick={() => onEdit(lab)} className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-[#004f7d] dark:hover:bg-white/5" title="Editar">
+                                            <Pencil className="size-4" />
+                                        </button>
+                                        <button type="button" onClick={() => setDeleting(lab)} className="rounded p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Eliminar">
+                                            <Trash2 className="size-4" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </Panel>
 
-                    </div>
-                ))}
-            </div>
-
-            {/* Cuadro de diálogo de confirmación */}
             <ConfirmDialog
                 open={!!deleting}
                 onOpenChange={(open) => !open && setDeleting(null)}
-                title="¿Remover laboratorio / proveedor?"
-                description={`Estás por dar de baja a "${deleting?.name}" del catálogo central. Esta operación de auditoría crítica solo procederá si no cuenta con productos activos en el Kardex comercial.`}
-                confirmLabel={processing ? 'Eliminando...' : 'Eliminar Registro'}
+                title="¿Eliminar laboratorio?"
+                description={`Se eliminará "${deleting?.name}". Solo se puede si no tiene productos activos.`}
+                confirmLabel={processing ? 'Eliminando...' : 'Eliminar'}
                 variant="destructive"
                 onConfirm={handleDelete}
             />

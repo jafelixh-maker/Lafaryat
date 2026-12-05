@@ -95,7 +95,7 @@ export function LaboratoryFormModal({ open, onOpenChange, laboratory }: Props) {
                     {/* Teléfono y Email */}
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5">
-                            <Label htmlFor="lab-phone">Teléfono <span className="text-red-500">*</span></Label>
+                            <Label htmlFor="lab-phone">Teléfono <span className="text-xs font-normal text-slate-400">(opcional)</span></Label>
                             <Input
                                 id="lab-phone"
                                 value={data.phone}

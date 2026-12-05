@@ -19,8 +19,8 @@ class LaboratoryController extends Controller
         $this->authorize('laboratories.view');
 
         $laboratories = Laboratory::withCount('products')
-            ->latest()
-            ->paginate(15)
+            ->orderBy('name')
+            ->paginate(50)
             ->withQueryString();
 
         return Inertia::render('Laboratories/index', [
